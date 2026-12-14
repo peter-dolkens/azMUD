@@ -5,6 +5,7 @@ using AzMud.App.ViewModels;
 using AzMud.Core.Scripting;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
@@ -13,6 +14,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
@@ -40,14 +42,14 @@ public partial class SettingsEditorView : UserControl, IPackageEditorActions
 {
     private const double DefaultTreeWidth = 310;
 
-    private static readonly DataFormat<string> SettingFormat = DataFormat.CreateInProcessFormat<string>("azmud-setting-node");
-    private string? _dragToken;
-    private SettingNodeViewModel? _draggedNode;
-
+    // Dragging a setting is done here, with the pointer captured on the tree, and not with Avalonia's DragDrop: on
+    // macOS that starts an NSDraggingSession, and AppKit raises an Objective-C exception while setting it up (macOS 27)
+    // that ends the app before any managed code can catch it.
     private SettingNodeViewModel? _dragNode;
-    private PointerPressedEventArgs? _dragPress;
+    private List<SettingNodeViewModel>? _dragSet; // the rows selected together when the press was on one of them
     private Point _dragStart;
     private bool _dragging;
+    private ListBoxItem? _dropItem;
 
     static SettingsEditorView()
     {
@@ -81,10 +83,18 @@ public partial class SettingsEditorView : UserControl, IPackageEditorActions
         Tree.DoubleTapped += OnTreeDoubleTapped;
         Tree.AddHandler(PointerPressedEvent, OnTreePointerPressed, RoutingStrategies.Tunnel);
         Tree.AddHandler(PointerMovedEvent, OnTreePointerMoved, RoutingStrategies.Tunnel);
-        Tree.AddHandler(PointerReleasedEvent, (_, _) => ResetDrag(), RoutingStrategies.Tunnel);
-        DragDrop.SetAllowDrop(Tree, true);
-        Tree.AddHandler(DragDrop.DragOverEvent, OnTreeDragOver);
-        Tree.AddHandler(DragDrop.DropEvent, OnTreeDrop);
+        Tree.AddHandler(PointerReleasedEvent, OnTreePointerReleased, RoutingStrategies.Tunnel);
+        Tree.AddHandler(PointerCaptureLostEvent, (_, _) => ResetDrag(), RoutingStrategies.Direct);
+        Tree.AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Key != Key.Escape || !_dragging) return;
+            ResetDrag();
+            e.Handled = true;
+        }, RoutingStrategies.Tunnel);
+        Tree.Styles.Add(new Style(x => x.OfType<ListBoxItem>().Class("dropTarget").Template().OfType<ContentPresenter>())
+        {
+            Setters = { new Setter(ContentPresenter.BackgroundProperty, new SolidColorBrush(Color.FromArgb(80, 90, 150, 255))) },
+        });
         SearchBox.AddHandler(KeyDownEvent, (_, e) =>
         {
             if (DataContext is not SettingsEditorViewModel vm) return;
@@ -348,7 +358,16 @@ public partial class SettingsEditorView : UserControl, IPackageEditorActions
     private void OnTreeSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_syncingTreeSelection || ViewModel is not { } vm) return;
-        if (Tree.SelectedItem is SettingNodeViewModel node && !ReferenceEquals(node, vm.Selected)) vm.Selected = node;
+        var picked = Tree.SelectedItems?.OfType<SettingNodeViewModel>().ToList() ?? new List<SettingNodeViewModel>();
+        if (picked.Count == 0)
+        {
+            vm.SetSelectedNodes(Array.Empty<SettingNodeViewModel>()); // the last selected row was ⌘-clicked off: the editor keeps its selection, the commands act on it alone
+            return;
+        }
+        // The form follows the row clicked last (the one just added), as long as it is still in the selection.
+        if (vm.Selected is null || !picked.Contains(vm.Selected))
+            vm.Selected = e.AddedItems.OfType<SettingNodeViewModel>().LastOrDefault() ?? picked[0];
+        vm.SetSelectedNodes(picked);
     }
 
     /// <summary>
@@ -364,7 +383,9 @@ public partial class SettingsEditorView : UserControl, IPackageEditorActions
         {
             vm.TreeRows.Refresh();
             var selected = vm.Selected is { } s && vm.TreeRows.Rows.Contains(s) ? s : null;
-            if (!ReferenceEquals(Tree.SelectedItem, selected)) Tree.SelectedItem = selected;
+            // Several rows selected together stay selected while the editor's selection is one of them.
+            var keepsSeveral = selected is not null && Tree.SelectedItems is { Count: > 1 } items && items.Contains(selected);
+            if (!keepsSeveral && !ReferenceEquals(Tree.SelectedItem, selected)) Tree.SelectedItem = selected;
             if (scroll && selected is not null) Tree.ScrollIntoView(selected);
         }
         finally
@@ -719,74 +740,68 @@ public partial class SettingsEditorView : UserControl, IPackageEditorActions
         if (source.FindAncestorOfType<ToggleButton>(includeSelf: true) is not null) return;
         if (source.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext is not SettingNodeViewModel node) return;
         _dragNode = node;
-        _dragPress = e;
         _dragStart = e.GetPosition(Tree);
+        // A press on one of several selected rows drags them all; the list itself narrows the selection to the pressed row, so take it now.
+        var plain = (e.KeyModifiers & (KeyModifiers.Shift | KeyModifiers.Control | KeyModifiers.Meta)) == 0;
+        _dragSet = plain && Tree.SelectedItems is { Count: > 1 } selected && selected.Contains(node)
+            ? selected.OfType<SettingNodeViewModel>().ToList()
+            : null;
     }
 
-    private async void OnTreePointerMoved(object? sender, PointerEventArgs e)
+    private void OnTreePointerMoved(object? sender, PointerEventArgs e)
     {
-        if (_dragNode is null || _dragPress is null || _dragging) return;
-        var delta = e.GetPosition(Tree) - _dragStart;
-        if (Math.Abs(delta.X) < 6 && Math.Abs(delta.Y) < 6) return;
-        _dragging = true;
-        // The drop finds the node by this token (settings read from some files have no id), and the drag also carries
-        // the setting's name as text: macOS's drag session needs at least one item it can put on the pasteboard, and a
-        // drag with only an in-process item aborts the app inside AppKit.
-        _dragToken = Guid.NewGuid().ToString("N");
-        _draggedNode = _dragNode;
-        var data = new DataTransfer();
-        data.Add(DataTransferItem.Create(SettingFormat, _dragToken));
-        data.Add(DataTransferItem.CreateText(_dragNode.Label is { Length: > 0 } label ? label : _dragNode.KindName));
-        try { await DragDrop.DoDragDropAsync(_dragPress, data, DragDropEffects.Move | DragDropEffects.Copy); }
-        finally
+        if (_dragNode is null) return;
+        if (!e.GetCurrentPoint(Tree).Properties.IsLeftButtonPressed) { ResetDrag(); return; }
+        if (!_dragging)
         {
-            ResetDrag();
-            _draggedNode = null;
-            _dragToken = null;
+            var delta = e.GetPosition(Tree) - _dragStart;
+            if (Math.Abs(delta.X) < 6 && Math.Abs(delta.Y) < 6) return;
+            _dragging = true;
+            e.Pointer.Capture(Tree);
         }
+        var copy = IsCopyDrop(e.KeyModifiers);
+        var item = ItemAt(e);
+        var valid = item?.DataContext is SettingNodeViewModel target && !ReferenceEquals(target, _dragNode);
+        if (!ReferenceEquals(item, _dropItem))
+        {
+            _dropItem?.Classes.Set("dropTarget", false);
+            _dropItem = valid ? item : null;
+            _dropItem?.Classes.Set("dropTarget", true);
+        }
+        Tree.Cursor = new Cursor(!valid ? StandardCursorType.No : copy ? StandardCursorType.DragCopy : StandardCursorType.DragMove);
+        e.Handled = true;
+    }
+
+    private void OnTreePointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        var dragged = _dragNode;
+        var set = _dragSet;
+        var drop = _dragging && dragged is not null && e.InitialPressMouseButton == MouseButton.Left;
+        var target = ItemAt(e)?.DataContext as SettingNodeViewModel;
+        var copy = IsCopyDrop(e.KeyModifiers);
+        ResetDrag();
+        if (!drop || dragged is null || ReferenceEquals(dragged, target)) return;
+        e.Handled = true;
+        try { ViewModel?.DropNodes(set ?? new List<SettingNodeViewModel> { dragged }, target, copy); }
+        catch (Exception ex) { CrashReporter.Current?.ReportNonFatal("Dropping a setting in the package editor", ex); }
     }
 
     private void ResetDrag()
     {
+        var wasDragging = _dragging;
         _dragNode = null;
-        _dragPress = null;
+        _dragSet = null;
         _dragging = false;
+        _dropItem?.Classes.Set("dropTarget", false);
+        _dropItem = null;
+        if (wasDragging) Tree.Cursor = null;
     }
 
-    private (SettingNodeViewModel Dragged, SettingNodeViewModel? Target)? DropInfo(DragEventArgs e)
-    {
-        if (ViewModel is null || e.DataTransfer.TryGetValue(SettingFormat) is not { } token || token != _dragToken) return null;
-        if (_draggedNode is not { } dragged) return null;
-        var target = (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext as SettingNodeViewModel;
-        return (dragged, target);
-    }
+    private ListBoxItem? ItemAt(PointerEventArgs e) =>
+        (Tree.InputHitTest(e.GetPosition(Tree)) as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true);
 
     /// <summary>Shift (or ⌥/Alt) held while dropping: copy the setting rather than move it.</summary>
-    private static bool IsCopyDrop(DragEventArgs e) => (e.KeyModifiers & (KeyModifiers.Shift | KeyModifiers.Alt)) != 0;
-
-    private void OnTreeDragOver(object? sender, DragEventArgs e) =>
-        e.DragEffects = DropInfo(e) is { } info && !ReferenceEquals(info.Dragged, info.Target)
-            ? IsCopyDrop(e) ? DragDropEffects.Copy : DragDropEffects.Move
-            : DragDropEffects.None;
-
-    private void OnTreeDrop(object? sender, DragEventArgs e)
-    {
-        if (ViewModel is not { } vm || DropInfo(e) is not { } info || ReferenceEquals(info.Dragged, info.Target)) return;
-        var copy = IsCopyDrop(e);
-        void Drop(ClassNodeViewModel? target, int? index = null)
-        {
-            if (copy) vm.CopyTo(info.Dragged, target, index);
-            else vm.MoveTo(info.Dragged, target, index);
-        }
-        if (info.Target is ClassNodeViewModel folder) Drop(folder);
-        else if (info.Target is { } leaf)
-        {
-            var siblings = leaf.Parent?.Children ?? vm.Nodes;
-            Drop(leaf.Parent, siblings.IndexOf(leaf) + 1);
-        }
-        else Drop(null);
-        e.Handled = true;
-    }
+    private static bool IsCopyDrop(KeyModifiers modifiers) => (modifiers & (KeyModifiers.Shift | KeyModifiers.Alt)) != 0;
 }
 
 /// <summary>A tree row's indent: 16 for each level, as a TreeView's.</summary>
