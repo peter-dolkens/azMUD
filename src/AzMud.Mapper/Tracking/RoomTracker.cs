@@ -578,7 +578,10 @@ public sealed class RoomTracker
         return Finish(result, target, observation, exit is not null && exit.ToId == target.Id ? exit : null, fromId);
     }
 
-    /// <summary><c>#LOOK</c>: loads the observed name, description and exits into the current room.</summary>
+    /// <summary>
+    /// <c>#LOOK</c>: loads the observed name, description and exits into the current room. Unexplored stubs the MUD does not
+    /// list go; links to other rooms stay, as the MUD may leave out a hidden exit.
+    /// </summary>
     private TrackResult ReloadFromLook(RoomObservation obs)
     {
         var room = CurrentRoom;
@@ -605,7 +608,7 @@ public sealed class RoomTracker
                 Editor.SetProperty(room, nameof(MapRoom.Flags), room.Flags | RoomFlags.RealVnum);
             }
             if (obs.Flags is { } flags && room.UserString != flags) Editor.SetProperty(room, nameof(MapRoom.UserString), flags);
-            if (obs.Exits is not null) AddObservedExits(room, obs);
+            if (obs.Exits is not null) ReloadExits(room, obs);
             var cleared = room.Flags & ~RoomFlags.ReloadAll;
             if (cleared != room.Flags) Editor.SetProperty(room, nameof(MapRoom.Flags), cleared);
         }
