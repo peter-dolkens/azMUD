@@ -923,12 +923,8 @@ public sealed class SessionLayout : ObservableObject
         if (tool.OriginalOwner is not null) tool.OriginalOwner = null;
         var window = Factory.CreateWindowFrom(tool);
         if (window is null) return;
-        // Dock copies the old dock's id and header mode to the window's dock: it is a plain tool dock.
-        if (window.Layout?.VisibleDockables?.FirstOrDefault() is IToolDock floatingDock)
-        {
-            floatingDock.Id = "";
-            floatingDock.GripMode = GripMode.Visible;
-        }
+        // Dock copies the old dock's id to the window's dock: it is a plain tool dock.
+        if (window.Layout?.VisibleDockables?.FirstOrDefault() is IToolDock floatingDock) floatingDock.Id = "";
         var size = bounds.HasSize ? bounds : DefaultFloatBounds(tool);
         window.X = bounds.HasPosition ? bounds.X : double.NaN;
         window.Y = bounds.HasPosition ? bounds.Y : double.NaN;
@@ -1141,7 +1137,7 @@ public sealed class SessionLayout : ObservableObject
         return split;
     }
 
-    /// <summary>A tool dock; the home docks (<see cref="DockIds"/>) get their edge, share and, for the status bar and window, size limits.</summary>
+    /// <summary>A tool dock; the home docks (<see cref="DockIds"/>) get their edge, share and, for the status window, a least width.</summary>
     private IToolDock NewToolDock(string? id, string? alignment)
     {
         var dock = Factory.CreateToolDock();
@@ -1164,19 +1160,17 @@ public sealed class SessionLayout : ObservableObject
                 dock.Alignment = Alignment.Top;
                 dock.Proportion = 0.4;
                 break;
+            // The status strip and the button bars are as thick as their content while they are alone in their dock
+            // (Controls/DockSplitPanel); the share is for when they are not.
             case DockIds.StatusStrip:
                 dock.Alignment = Alignment.Bottom;
                 dock.Proportion = 0.05;
-                dock.MinHeight = 28;
-                dock.MaxHeight = 120;
-                dock.GripMode = GripMode.AutoHide;
                 break;
             case DockIds.StatusWindow:
                 dock.Alignment = Alignment.Right;
                 dock.Proportion = 0.2;
                 dock.MinWidth = 120;
                 break;
-            // As thick as its buttons while the bar is alone in it (Controls/DockSplitPanel); the share is for when it is not.
             case var bar when DockIds.IsButtonBar(bar):
                 var edge = EdgeOf(bar!);
                 if (edge is ButtonBarEdge.Left or ButtonBarEdge.Right)

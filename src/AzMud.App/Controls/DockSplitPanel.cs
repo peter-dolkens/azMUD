@@ -14,14 +14,14 @@ namespace AzMud.App.Controls;
 
 /// <summary>
 /// The panel of a dock split (<c>Styles/Dock.axaml</c>'s <c>ProportionalDockControl</c>): Dock's own, whose panes take
-/// shares of the split, except that a button bar on its own in a pane is as thick as its buttons, as cMUD's bars are. The
-/// other panes share the rest in the proportions they had, and a splitter beside a bar moves the border between the panes
+/// shares of the split, except that a bar (a button bar or the status strip) on its own in a pane is as thick as its
+/// content (<see cref="BarView"/>), as cMUD's bars are. The other panes share the rest in the proportions they had, and a splitter beside a bar moves the border between the panes
 /// around the bar. Such a pane has the <see cref="FitClass"/> class (a grip in place of the tool header). A bar tabbed
 /// with another tool, lying across its split or floating is an ordinary pane.
 /// </summary>
 public sealed class DockSplitPanel : ProportionalStackPanel
 {
-    /// <summary>The class of a tool dock that fits its button bar (with <see cref="VerticalClass"/> for a bar down a side).</summary>
+    /// <summary>The class of a tool dock that fits its bar (with <see cref="VerticalClass"/> for a bar down a side).</summary>
     public const string FitClass = "fitBar";
 
     public const string VerticalClass = "vertical";
@@ -29,7 +29,7 @@ public sealed class DockSplitPanel : ProportionalStackPanel
     /// <summary>The class of a splitter beside a fitted bar with no pane to resize on one of its sides.</summary>
     private const string FixedClass = "fixed";
 
-    /// <summary>The most of the split a bar takes, however many buttons it has.</summary>
+    /// <summary>The most of the split a bar takes, however much it shows.</summary>
     private const double MaxShare = 0.5;
 
     /// <summary>The least share a pane gets when it stops being a fitted bar (another tool was tabbed with it).</summary>
@@ -67,12 +67,13 @@ public sealed class DockSplitPanel : ProportionalStackPanel
     private bool IsRow => Orientation == Orientation.Horizontal;
 
     /// <summary>
-    /// The button bar <paramref name="bar"/> needs another thickness: the split it is in is laid out again. Everything
+    /// The bar <paramref name="bar"/> needs another thickness: if it is a fitted one, its split is laid out again. Everything
     /// between them is measured again too: limited to the old thickness, it would not have noticed.
     /// </summary>
     internal static void OnBarThicknessChanged(Control bar)
     {
-        if (bar.FindAncestorOfType<DockSplitPanel>() is not { _fitting: false } panel) return;
+        if (bar.FindAncestorOfType<DockSplitPanel>() is not { _fitting: false } panel
+            || !panel.IsFittedBar(bar.FindAncestorOfType<ToolDockControl>()?.DataContext)) return;
         foreach (var visual in bar.GetVisualAncestors())
         {
             (visual as Layoutable)?.InvalidateMeasure();
@@ -100,7 +101,7 @@ public sealed class DockSplitPanel : ProportionalStackPanel
 
     // ------------------------------------------------------------------ fitting
 
-    /// <summary>Finds the fitted bars, limits their panes to the thickness their buttons need and shares the split out.</summary>
+    /// <summary>Finds the fitted bars, limits their panes to the thickness their content needs and shares the split out.</summary>
     private void FitBars(Size constraint)
     {
         var available = Available(constraint);
@@ -172,9 +173,9 @@ public sealed class DockSplitPanel : ProportionalStackPanel
         return (IsRow ? size.Width : size.Height) - splitters;
     }
 
-    /// <summary>A dock with a button bar alone in it, lying along the edge the bar is made for, in a session's window.</summary>
+    /// <summary>A dock with a bar alone in it, lying along the edge the bar is made for (the strip: any row), in a session's window.</summary>
     private bool IsFittedBar(object? dock) =>
-        dock is IToolDock { VisibleDockables: { Count: 1 } tools } && tools[0] is ButtonBarTool bar && bar.Bar.IsVertical == IsRow
+        dock is IToolDock { VisibleDockables: { Count: 1 } tools } && (tools[0] is ButtonBarTool bar ? bar.Bar.IsVertical == IsRow : tools[0] is StatusStripTool && !IsRow)
         && TopLevel.GetTopLevel(this) is not HostWindow;
 
     /// <summary>The share the base panel starts from.</summary>

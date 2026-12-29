@@ -51,10 +51,10 @@
               <ContentControl.ContentTemplate>
                 <DataTemplate x:DataType="dmc:IToolDock">
                   <DockPanel>
-                    <!-- A docked button bar's grip, in place of the header (see barGrip below). -->
+                    <!-- The grip of a docked button bar or status strip, in place of the header (see barGrip below). -->
                     <Border Classes="barGrip" DockProperties.IsDragArea="True"
                             ContextFlyout="{DynamicResource ToolChromeControlContextMenu}"
-                            ToolTip.Tip="Drag to move the button bar (right-click for more)">
+                            ToolTip.Tip="Drag to move the bar (right-click for more)">
                       <PathIcon Data="{StaticResource CommandLineIconGrip}" />
                     </Border>
                     <ToolChromeControl IsActive="{Binding IsActive}">
@@ -69,7 +69,7 @@
       </Setter>
     </ControlTheme>
 
-    <!-- A split as Dock's Fluent theme draws it, with azMUD's panel: a docked button bar is as thick as its buttons. -->
+    <!-- A split as Dock's Fluent theme draws it, with azMUD's panel: a docked button bar or status strip is as thick as its content. -->
     <ControlTheme x:Key="{x:Type ProportionalDockControl}" TargetType="ProportionalDockControl" x:DataType="dmc:IProportionalDock">
       <Setter Property="(AutomationProperties.AutomationId)" Value="{Binding Id}" />
       <Setter Property="(AutomationProperties.Name)" Value="{Binding Title}" />
@@ -270,12 +270,12 @@
     <Setter Property="Background" Value="{DynamicResource DockSplitterHoverBrush}" />
   </Style>
 
-  <!-- Beside a button bar with no pane on its other side: nothing to resize. -->
+  <!-- Beside a bar with no pane on its other side: nothing to resize. -->
   <Style Selector="ProportionalStackPanelSplitter.fixed:pointerover">
     <Setter Property="Background" Value="{DynamicResource DockSplitterIdleBrush}" />
   </Style>
 
-  <!-- A docked button bar (Controls/DockSplitPanel): a grip at its start, always there and beside the buttons, in place
+  <!-- A docked button bar or status strip (Controls/DockSplitPanel): a grip at its start, always there and beside the buttons, in place
        of the tool header, which would be as tall as the bar or cover it. -->
   <Style Selector="Border.barGrip">
     <Setter Property="IsVisible" Value="False" />

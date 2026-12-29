@@ -74,7 +74,8 @@ Text that arrives through MXP (`<DEST>` and `<FRAME>`) also goes to named window
 ## The status bar
 
 The status bar is the thin strip under the output. It shows gauges and the items you define with [[#STATUS]]. It only
-shows while it has something to show.
+shows while it has something to show, and is as tall as its rows of gauges and items. The dots at its start are its grip, as
+on a [button bar](buttons.md): drag them to move it, or right-click them for **Float**, **Auto Hide** and **Close**.
 
 ```
 #STATUS {Gold: @gold  Tank: @tank}

@@ -1573,7 +1573,7 @@ Each session tab is a dock layout (`Docking/SessionLayout`, on [Dock.Avalonia](h
 |---|---|---|
 | Map | docked at the right | open by default when the profile has a map (or the map was last shown); Tools › AutoMapper (⇧⌘M) opens and closes it, Tools › Map › Mapper Window (⌥⌘M) floats it |
 | Named windows (#WIN, #CAPTURE, MXP `<DEST>`) | docked below the output, tabbed together | created by the first text; the ×, #CLOSE or Layout › Panels closes the window (a later #WIN makes it again) |
-| Status bar (#GAUGE, #STATUS, MXP `<GAUGE>`/`<STAT>`) | a thin strip under the output | shows while it has gauges or items; closed with Layout › Panels it stays closed until opened there |
+| Status bar (#GAUGE, #STATUS, MXP `<GAUGE>`/`<STAT>`) | a strip under the output, as tall as its rows of gauges and items | shows while it has gauges or items; closed with Layout › Panels it stays closed until opened there |
 | Status window (#STWIN) | a column at the right | shows while it has lines; closed, it stays closed until opened again |
 | Button bars 1–4 (#BUTTON) | strips as thick as their buttons on the edges `Toolbar1`–`Toolbar4` name (top, bottom, left, right) | each shows while it has buttons; a bar whose edge changes moves there (if it is still in its home dock); none when `ButtonBarStyle` is fixed (the bars are then on the output's edges) |
 | Script debugger (#DEBUG) | its own window | docks at the bottom when docked |
@@ -1586,12 +1586,13 @@ from Layout › Panels ▸ — where it was: a tool closed while floating opens 
 document next to the output shows the document tabs; otherwise they are hidden. Layout › Reset Layout puts the open tools
 back at their homes.
 
-A **button bar** alone in its pane, along the edge it is made for, takes the thickness its buttons need rather than a share
-of the window (as cMUD's bars do; `Controls/DockSplitPanel`, the panel of every split, asks the `ButtonBarView`): it follows
-the buttons' sizes and wrapping (up to half the split), whatever share a saved layout gives it, and the panes around it share
-the rest. A splitter beside a bar resizes the panes on either side of the bar. In place of the tool header it has a grip at
-its start (`barGrip` in `Styles/Dock.axaml`), beside the buttons: Dock's drag area, with the header's ▾ menu on right-click.
-Floating, or tabbed with another tool, a bar is an ordinary tool with a header.
+A **button bar** alone in its pane, along the edge it is made for, or the **status bar** above or below other panes,
+takes the thickness its content needs rather than a share of the window (as cMUD's bars do; `Controls/DockSplitPanel`,
+the panel of every split, asks the `BarView`): it follows the content's sizes and wrapping (up to half the split),
+whatever share a saved layout gives it, and the panes around it share the rest. A splitter beside a bar resizes the
+panes on either side of the bar. In place of the tool header it has a grip at its start (`barGrip` in
+`Styles/Dock.axaml`), beside the content: Dock's drag area, with the header's ▾ menu on right-click. Floating, or tabbed
+with another tool, a bar is an ordinary tool with a header.
 
 The header's ▾ menu also has **Dock At ▸ Top / Right / Bottom** (`SessionLayout.DockAt(tool, dockId)`): the tool goes to
 that home dock of the main window (`dock.top` above the output, `dock.right`, `dock.bottom`) from wherever it is; a

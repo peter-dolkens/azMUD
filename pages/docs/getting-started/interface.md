@@ -159,11 +159,12 @@ The output and command line are always in the middle. Everything else is a **pan
 | **Package editor** | Opens in a window of its own the first time; dock it like any other pane. Use it to edit aliases, triggers and the rest. |
 | **Status window** | A column at the right, for `#STWIN` text. |
 | **Button bars** | Strips on the window's edges, as thick as their buttons, shown while they have buttons. Each has a grip of dots at its start in place of a header. |
+| **Status strip** | Under the output, as tall as its gauges and status items, shown while it has any. It has a grip like a button bar's. |
 | **Script Debugger** | Its own window by default; it can be docked. |
 
 Any pane can be:
 
-- **dragged** by its header (a button bar: its grip) to another edge, or into another pane as a tab;
+- **dragged** by its header (a button bar or the status strip: its grip) to another edge, or into another pane as a tab;
 - **floated** into a window of its own (**Float** in the header's ▾ menu, or **Layout › Float Panel**);
 - **pinned** to an edge as a tab that slides out when you point at it (**Auto Hide** in the ▾ menu, or the pin button);
 - **closed** with **×**, and brought back from **Layout › Panels**.
