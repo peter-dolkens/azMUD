@@ -90,11 +90,11 @@ public static class MapPreferenceCatalog
             new(null, false, "ShowTested", "ShowRoomNum"), new(null, false, "DrawDoNotEnter"), new(null, false, "TrackWindow"),
             new(null, false, "ColorvNum", "RealCol"),
             new("Set Map Font", false, "FontName", "FontSize", "FontStyle", "FontCol"),
-            new(AzMud, true, "UseRoomName", "ShowGrid")),
+            new(AzMud, true, "ClassicLook", "UseRoomName", "ShowGrid")),
         new("Appearance", "Colors",
             new(null, false, "Color", "RoomCol", "LineCol", "BelowCol", "AboveCol", "SelectCol"),
             new(null, false, "FillBelow", "FillAbove"),
-            new(AzMud, true, "GridCol", "MapCmudColors")),
+            new(AzMud, true, "GridCol", "EdgeLightCol", "EdgeDarkCol", "MapCmudColors")),
         new("Configuration", "Room Name",
             new(null, false, "MapCaptureName", "MapNameLine", "MapVnumPattern"), new(null, false, "MapNameAfterPrompt"),
             new(null, false, "MapNamePeriod", "MapNameProperCase"),
@@ -205,6 +205,17 @@ public static class MapPreferenceCatalog
         Switch("TrackWindow", "Appearance", "General", "Track session window changes", p => p.TrackWindow, (p, v) => p.TrackWindow = v,
             "When several sessions share this map, the map follows the location of whichever session window is active. " +
             "The status bar's Select tracking location chooses one by hand.", "follow active session shared map tracker");
+        list.Add(new MapIniOption(
+            new PreferenceDefinition("ClassicLook", "Appearance", "General", "Map style", PreferenceKind.Choice, defaults.ClassicLook ? "zMUD" : "azMUD")
+            {
+                Scope = PreferenceScope.Profile,
+                Choices = [new("azMUD", "azMUD"), new("zMUD", "Classic zMUD")],
+                Help = "azMUD: rooms with an outline, smooth links that thicken as you zoom in. Classic zMUD: rooms with a raised " +
+                       "1-pixel edge (the colours on the Colors tab) and crisp 1-pixel links, as zMUD 7 draws them. " +
+                       "Saved in the map's .ini under azMUD's own key, ClassicLook.",
+                Keywords = "map ini ClassicLook style look classic zmud cmud border outline edge bevel raised line width thickness",
+            },
+            p => p.ClassicLook ? "zMUD" : "azMUD", (p, v) => p.ClassicLook = v == "zMUD"));
         Switch("UseRoomName", "Appearance", "General", "Show room names on the map", p => p.UseRoomName, (p, v) => p.UseRoomName = v);
         Switch("ShowGrid", "Appearance", "General", "Show the grid", p => p.ShowGrid, (p, v) => p.ShowGrid = v,
             "In edit mode too. Also View › Grid › Grid.");
@@ -260,6 +271,10 @@ public static class MapPreferenceCatalog
         Colour("GridCol", "Appearance", "Colors", "Grid color", p => p.GridColor, (p, v) => p.GridColor = v,
             "The grid (Show the grid, and edit mode). The map's GridCol key, which cMUD's window has no control for; a zone's own " +
             "grid colour wins.");
+        Colour("EdgeLightCol", "Appearance", "Colors", "Room edge light color", p => p.EdgeLightColor, (p, v) => p.EdgeLightColor = v,
+            "Map style Classic zMUD: the top and left edge of rooms (zMUD: white).");
+        Colour("EdgeDarkCol", "Appearance", "Colors", "Room edge dark color", p => p.EdgeDarkColor, (p, v) => p.EdgeDarkColor = v,
+            "Map style Classic zMUD: the bottom and right edge of rooms (zMUD: grey).");
         Switch("FillBelow", "Appearance", "Colors", "Solid below", p => p.FillBelow, (p, v) => p.FillBelow = v,
             "Shades the level below.", "Shade the level below");
         Switch("FillAbove", "Appearance", "Colors", "Solid above", p => p.FillAbove, (p, v) => p.FillAbove = v,

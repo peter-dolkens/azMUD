@@ -87,6 +87,8 @@ public class MapPreferencesTests
             "TrackWindow", "DoorString", "LockedDoorString",
             // "Open doors while walking" moved off cMUD's AutoDoor (Auto Door creation) to a key of its own (October 2026).
             "OpenDoors",
+            // The classic zMUD look (Map style) and its room edge colours (December 2026).
+            "ClassicLook", "EdgeLightCol", "EdgeDarkCol",
         ];
         // Preferences › Mapper (Room capture, Failed moves, Walking and display) and Protocols › GMCP room data, with
         // cMUD's Slow walking options (also on Preferences › Scripting).
@@ -100,8 +102,8 @@ public class MapPreferencesTests
 
         // On their tabs, cMUD's options first (in cMUD's order), then azMUD's own.
         Assert.Equal(["ShowTested", "ShowRoomNum", "DrawDoNotEnter", "TrackWindow", "ColorvNum", "RealCol", "FontName", "FontSize", "FontStyle", "FontCol",
-            "UseRoomName", "ShowGrid"], byTab["Appearance/General"]);
-        Assert.Equal(["Color", "RoomCol", "LineCol", "BelowCol", "AboveCol", "SelectCol", "FillBelow", "FillAbove", "GridCol", "MapCmudColors"],
+            "ClassicLook", "UseRoomName", "ShowGrid"], byTab["Appearance/General"]);
+        Assert.Equal(["Color", "RoomCol", "LineCol", "BelowCol", "AboveCol", "SelectCol", "FillBelow", "FillAbove", "GridCol", "EdgeLightCol", "EdgeDarkCol", "MapCmudColors"],
             byTab["Appearance/Colors"]);
         Assert.Equal(["MapCaptureName", "MapNameLine", "MapVnumPattern", "MapNameAfterPrompt", "MapNamePeriod", "MapNameProperCase", "MapNameColor",
             "MapNamePattern"], byTab["Configuration/Room Name"]);
