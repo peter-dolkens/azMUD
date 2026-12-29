@@ -398,6 +398,35 @@ public sealed class MapAppearanceAndWalkOptionsTests
     });
 
     [Fact]
+    public Task Kept_paths_draw_the_same_map_as_a_first_frame() => HeadlessRenderApp.Session.Dispatch(() =>
+    {
+        if (TestMaps.Reference(TestMaps.AardMap2009) is not { } file) return;
+        var db = MapDatabase.Load(file);
+        var vm = new MapViewModel { Database = db, FollowCurrentRoom = false, Settings = MapRenderSettings.FromPreferences(new MapPreferences(), MapTheme.Dark) };
+        vm.ShowZone(db.Zones.OrderByDescending(z => db.RoomsInZone(z.Id).Count).First().Id);
+        var size = new Size(900, 700);
+        vm.ZoomToZone(size);
+        byte[] Draw(MapRenderer renderer)
+        {
+            using var bmp = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize(900, 700));
+            using (var ctx = bmp.CreateDrawingContext()) renderer.Render(ctx, vm.State(size)!, size);
+            var pixels = new byte[900 * 700 * 4];
+            var pin = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+            try { bmp.CopyPixels(new PixelRect(0, 0, 900, 700), pin.AddrOfPinnedObject(), pixels.Length, 900 * 4); }
+            finally { pin.Free(); }
+            return pixels;
+        }
+        var kept = new MapRenderer();
+        Draw(kept);
+        for (var i = 0; i < 4; i++)
+        {
+            vm.PanBy(new Vector(7.3, -4.6));
+            byte[] first = Draw(new MapRenderer()), again = Draw(kept);
+            Assert.InRange(Enumerable.Range(0, first.Length / 4).Count(p => !first.AsSpan(p * 4, 4).SequenceEqual(again.AsSpan(p * 4, 4))), 0, 0);
+        }
+    }, CancellationToken.None);
+
+    [Fact]
     public void The_cmud_look_is_the_default_and_uses_cmuds_own_ini_keys()
     {
         var settings = MapRenderSettings.FromPreferences(new MapPreferences());
