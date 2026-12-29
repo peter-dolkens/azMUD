@@ -1141,7 +1141,7 @@ public sealed class SessionLayout : ObservableObject
         return split;
     }
 
-    /// <summary>A tool dock; the home docks (<see cref="DockIds"/>) get their edge, share and, for the strips, size limits.</summary>
+    /// <summary>A tool dock; the home docks (<see cref="DockIds"/>) get their edge, share and, for the status bar and window, size limits.</summary>
     private IToolDock NewToolDock(string? id, string? alignment)
     {
         var dock = Factory.CreateToolDock();
@@ -1176,22 +1176,18 @@ public sealed class SessionLayout : ObservableObject
                 dock.Proportion = 0.2;
                 dock.MinWidth = 120;
                 break;
+            // As thick as its buttons while the bar is alone in it (Controls/DockSplitPanel); the share is for when it is not.
             case var bar when DockIds.IsButtonBar(bar):
                 var edge = EdgeOf(bar!);
-                dock.GripMode = GripMode.AutoHide;
                 if (edge is ButtonBarEdge.Left or ButtonBarEdge.Right)
                 {
                     dock.Alignment = edge == ButtonBarEdge.Left ? Alignment.Left : Alignment.Right;
                     dock.Proportion = 0.08;
-                    dock.MinWidth = 44;
-                    dock.MaxWidth = 280;
                 }
                 else
                 {
                     dock.Alignment = edge == ButtonBarEdge.Bottom ? Alignment.Bottom : Alignment.Top;
                     dock.Proportion = 0.06;
-                    dock.MinHeight = 36;
-                    dock.MaxHeight = 160;
                 }
                 break;
             default:
