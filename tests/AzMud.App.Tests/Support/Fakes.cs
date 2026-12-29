@@ -74,6 +74,20 @@ public sealed class FakeWindowService : IWindowService, IScriptDialogService, IM
         return Task.FromResult(TextAnswers.Count > 0 ? TextAnswers.Dequeue() : null);
     }
 
+    /// <summary>What to choose in New Zone / Move Zone; a new zone's name comes from <see cref="TextAnswers"/>.</summary>
+    public Action<ZonePlaceViewModel>? ZonePlaceDialog { get; set; }
+
+    public Task<bool> ShowZonePlaceAsync(ZonePlaceViewModel place)
+    {
+        if (place.IsNew)
+        {
+            if (TextAnswers.Count == 0) return Task.FromResult(false);
+            place.Name = TextAnswers.Dequeue() ?? "";
+        }
+        ZonePlaceDialog?.Invoke(place);
+        return Task.FromResult(place.OkCommand.CanExecute(null));
+    }
+
     public Task<bool> ShowZonePropertiesAsync(ZonePropertiesViewModel zone)
     {
         EditZoneDialog?.Invoke(zone);

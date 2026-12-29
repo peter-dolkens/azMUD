@@ -80,17 +80,18 @@ public sealed class MapRenderer
         if (settings.ShowGrid) DrawGrid(ctx, s, viewport, visible, zone, settings);
 
         // Shadows of adjacent levels (cMUD FillBelow / FillAbove).
-        if (settings.FillBelow && s.Geometry.GetLevel(s.Level - 1) is { } below) DrawShadow(ctx, s, viewport, below, cull, visible, settings.BelowColor);
-        if (settings.FillAbove && s.Geometry.GetLevel(s.Level + 1) is { } above) DrawShadow(ctx, s, viewport, above, cull, visible, settings.AboveColor);
+        // In cMUD's look they are always drawn, and the options only choose between solid and outlined.
+        if ((settings.FillBelow || settings.RaisedRoomEdges) && s.Geometry.GetLevel(s.Level - 1) is { } below) DrawShadow(ctx, s, viewport, below, cull, visible, settings.BelowColor, -1, settings.FillBelow);
+        if ((settings.FillAbove || settings.RaisedRoomEdges) && s.Geometry.GetLevel(s.Level + 1) is { } above) DrawShadow(ctx, s, viewport, above, cull, visible, settings.AboveColor, 1, settings.FillAbove);
 
         var level = s.Geometry.GetLevel(s.Level);
         if (level is null) return;
 
         // Large parts of big levels on screen (zone overview): rooms and links are drawn from cached geometry, one
         // path per colour, under the view transform, instead of one draw call per item.
-        // zMUD 7 look (RaisedRoomEdges): links are crisp 1-pixel lines, centred on a pixel so they are not blurred over two.
-        // Its lines and raised edges sit on whole pixels, which a path in map units can't give: it is always drawn item by
-        // item, or the look would change as more or less of a big level comes into view.
+        // cMUD's look (RaisedRoomEdges): links are crisp 1-pixel lines, centred on a pixel so they are not blurred over two.
+        // Its lines and raised edges sit on whole pixels, which a path in map units can't give: its paths (one per colour) are
+        // built for each frame, from the items in view.
         var crisp = settings.RaisedRoomEdges;
         var cache = !crisp && UseBatch(level, visible, s.Scale) ? CacheFor(level) : null;
         var scaledLinePx = Math.Clamp(s.Scale * 10, 1, 2.5);
@@ -106,7 +107,7 @@ public sealed class MapRenderer
         var linkLabels = new List<(CachedText Text, Point At)>();
         var linkLabelPx = FontSizePx(crisp ? settings.FontSize : settings.FontSize * 0.85, s);
         HashSet<string> namedZones = [];
-        List<Rect> taken = []; // zMUD 7 look: what the map's own labels keep clear of, besides rooms
+        List<Rect> taken = []; // cMUD's look: what the map's own labels keep clear of, besides rooms
         var arrows = new Dictionary<IBrush, (StreamGeometry G, StreamGeometryContext C)>();
         var doors = new Dictionary<(uint Fill, uint Border), (StreamGeometry G, StreamGeometryContext C)>();
         var pens = new Dictionary<(LinkLook, double), (IPen? Outer, IPen? Inner)>();
@@ -126,8 +127,10 @@ public sealed class MapRenderer
                     if (inner is not null) ctx.DrawGeometry(null, inner, geometry);
                 }
         }
-        // zMUD 7 look: no smoothing on links, so diagonals stay one pixel wide as in zMUD.
+        // cMUD's look: no smoothing on links, so diagonals stay one pixel wide as in cMUD.
         DrawingContext.PushedState? aliased = crisp ? ctx.PushRenderOptions(new RenderOptions { EdgeMode = EdgeMode.Aliased }) : null;
+        var pixelLines = new Dictionary<IBrush, (StreamGeometry G, StreamGeometryContext C)>();
+        var highlightedLines = new Dictionary<IBrush, (StreamGeometry G, StreamGeometryContext C)>();
         foreach (var link in level.Links)
         {
             if (!link.Bounds.Intersects(cull)) continue;
@@ -154,7 +157,7 @@ public sealed class MapRenderer
                     if (linePen is null) continue;
                     for (var i = 0; i + 1 < pts.Length; i++)
                         if (innerPen is null && crisp && linePen.DashStyle is null && linePen.Brush is { } pixelBrush)
-                            DrawPixelLine(ctx, pixelBrush, ToScreen(pts[i], s, viewport), ToScreen(pts[i + 1], s, viewport));
+                            AddPixelLine(Pixels(highlighted ? highlightedLines : pixelLines, pixelBrush), ToScreen(pts[i], s, viewport), ToScreen(pts[i + 1], s, viewport));
                         else if (innerPen is null)
                             ctx.DrawLine(linePen, Px(ToScreen(pts[i], s, viewport)), Px(ToScreen(pts[i + 1], s, viewport)));
                         else ctx.DrawLine(linePen, ToScreen(pts[i], s, viewport), ToScreen(pts[i + 1], s, viewport));
@@ -163,7 +166,7 @@ public sealed class MapRenderer
                 AddArrow(Batch(arrows, arrowBrush), ToScreen(pts[^2], s, viewport), ToScreen(pts[^1], s, viewport), s.Scale);
             foreach (var (at, fill, _, border) in link.Doors)
                 AddDoor(Batch(doors, (fill.ToUInt32(), (border ?? settings.LineColor).ToUInt32())), ToScreen(at, s, viewport), s.Scale);
-            // zMUD 7 marks a link to another zone with a solid square at its end, and labels it "to <zone>".
+            // cMUD marks a link to another zone with a solid square at its end, and labels it "to <zone>".
             Rect? zoneSquare = null;
             if (crisp && link is { IsStub: true, TargetZoneId: not null })
             {
@@ -182,7 +185,7 @@ public sealed class MapRenderer
                 var dir = link.Exit.Direction.Delta();
                 if (zoneSquare is { } square)
                 {
-                    // zMUD 7: beyond the square, level with the text above or below the square's row.
+                    // cMUD: beyond the square, level with the text above or below the square's row.
                     var at = new Point(dir.Dx < 0 ? square.Left - text.Width - 3 : dir.Dx > 0 ? square.Right + 3 : square.Center.X - text.Width / 2,
                                        dir.Dy < 0 ? square.Top - text.Height : dir.Dy > 0 ? square.Bottom : square.Center.Y - text.Height / 2);
                     var box = new Rect(at, new Size(text.Width, text.Height));
@@ -205,6 +208,8 @@ public sealed class MapRenderer
                 if (labelGrid.TryAdd(new Rect(pos, new Size(text.Width, text.Height)))) linkLabels.Add((text, pos));
             }
         }
+        DrawPixels(ctx, pixelLines);
+        DrawPixels(ctx, highlightedLines);
         aliased?.Dispose();
         foreach (var (brush, (g, gc)) in arrows)
         {
@@ -230,20 +235,16 @@ public sealed class MapRenderer
         {
             using (ctx.PushTransform(MapToScreen(s, viewport)))
             {
-                var pen = settings.RaisedRoomEdges ? new Pen(Brush(settings.RoomEdgeDark), 1 / s.Scale)
-                    : new Pen(Brush(settings.RoomBorderColor), borderPen.Thickness / s.Scale);
+                var pen = new Pen(Brush(settings.RoomBorderColor), borderPen.Thickness / s.Scale);
                 foreach (var (fill, geometry) in cache.Rooms) ctx.DrawGeometry(Brush(Color.FromUInt32(fill)), pen, geometry);
             }
         }
+        if (crisp) DrawRaisedRooms(ctx, level, s, viewport, cull, settings);
         foreach (var room in level.Rooms)
         {
             if (!room.Bounds.Intersects(cull)) continue;
             var r = ToScreen(room.Bounds, s, viewport);
-            if (cache is null)
-            {
-                if (settings.RaisedRoomEdges) DrawRaisedRoom(ctx, Brush(room.Fill), r, settings);
-                else ctx.DrawRectangle(Brush(room.Fill), borderPen, r);
-            }
+            if (cache is null && !crisp) ctx.DrawRectangle(Brush(room.Fill), borderPen, r);
             if (pathSet is not null && pathSet.Contains(room.Room.Id))
                 ctx.DrawRectangle(null, new Pen(Brush(settings.PathColor), 2), r.Inflate(1));
             DrawMarkers(ctx, room, r, s, settings);
@@ -261,7 +262,7 @@ public sealed class MapRenderer
             if (markersByRoom is not null && markersByRoom.TryGetValue(room.Room.Id, out var marks)) (markedRooms ??= []).Add((room, marks));
         }
 
-        if (crisp) foreach (var (text, at) in linkLabels) text.Draw(ctx, at); // zMUD 7: over the rooms
+        if (crisp) foreach (var (text, at) in linkLabels) text.Draw(ctx, at); // cMUD: over the rooms
 
         foreach (var label in level.Labels)
         {
@@ -430,70 +431,99 @@ public sealed class MapRenderer
     }
 
     /// <summary>
-    /// A room as zMUD 7 draws it: the fill, snapped to whole pixels, with a 1-pixel white edge at the top and left and
-    /// a grey one at the bottom and right.
+    /// The rooms in view as cMUD draws them: the fill, on whole pixels, with a 1-pixel light edge at the top and left and a
+    /// dark one at the bottom and right. One path per colour, as a big zone has thousands of rooms in view.
     /// </summary>
-    private void DrawRaisedRoom(DrawingContext ctx, IBrush fill, Rect r, MapRenderSettings settings)
+    private void DrawRaisedRooms(DrawingContext ctx, LevelGeometry level, MapRenderState s, Size viewport, Rect cull, MapRenderSettings settings)
     {
-        double x0 = Math.Round(r.Left), y0 = Math.Round(r.Top), x1 = Math.Round(r.Right), y1 = Math.Round(r.Bottom);
-        if (x1 - x0 < 2 || y1 - y0 < 2)
+        var fills = new Dictionary<IBrush, (StreamGeometry G, StreamGeometryContext C)>();
+        var edges = new Dictionary<IBrush, (StreamGeometry G, StreamGeometryContext C)>();
+        var light = Pixels(edges, Brush(settings.RoomEdgeLight));
+        var dark = Pixels(edges, Brush(settings.RoomEdgeDark));
+        foreach (var room in level.Rooms)
         {
-            ctx.FillRectangle(fill, r);
-            return;
+            if (!room.Bounds.Intersects(cull)) continue;
+            var r = OnPixels(ToScreen(room.Bounds, s, viewport));
+            AddRect(Pixels(fills, Brush(room.Fill)), r);
+            if (r.Width < 3 || r.Height < 3) continue;
+            AddRect(light, new Rect(r.X, r.Y, r.Width - 1, 1));
+            AddRect(light, new Rect(r.X, r.Y + 1, 1, r.Height - 2));
+            AddRect(dark, new Rect(r.X, r.Bottom - 1, r.Width, 1));
+            AddRect(dark, new Rect(r.Right - 1, r.Y, 1, r.Height - 1));
         }
-        double w = x1 - x0, h = y1 - y0;
-        ctx.FillRectangle(fill, new Rect(x0, y0, w, h));
-        var light = Brush(settings.RoomEdgeLight);
-        var dark = Brush(settings.RoomEdgeDark);
-        ctx.FillRectangle(light, new Rect(x0, y0, w - 1, 1));
-        ctx.FillRectangle(light, new Rect(x0, y0, 1, h - 1));
-        ctx.FillRectangle(dark, new Rect(x0, y1 - 1, w, 1));
-        ctx.FillRectangle(dark, new Rect(x1 - 1, y0, 1, h));
+        using (ctx.PushRenderOptions(new RenderOptions { EdgeMode = EdgeMode.Aliased }))
+        {
+            DrawPixels(ctx, fills);
+            DrawPixels(ctx, edges);
+        }
+    }
+
+    /// <summary>A box on whole pixels, at least one wide and high.</summary>
+    private static Rect OnPixels(Rect r)
+    {
+        double x = Math.Round(r.Left), y = Math.Round(r.Top);
+        return new Rect(x, y, Math.Max(1, Math.Round(r.Right) - x), Math.Max(1, Math.Round(r.Bottom) - y));
+    }
+
+    /// <summary>The path of a colour, for boxes on whole pixels that may overlap (<see cref="DrawPixels"/>).</summary>
+    private static StreamGeometryContext Pixels(Dictionary<IBrush, (StreamGeometry G, StreamGeometryContext C)> paths, IBrush brush)
+    {
+        if (paths.TryGetValue(brush, out var path)) return path.C;
+        var geometry = new StreamGeometry();
+        var context = geometry.Open();
+        context.SetFillRule(FillRule.NonZero);
+        paths[brush] = (geometry, context);
+        return context;
+    }
+
+    private static void DrawPixels(DrawingContext ctx, Dictionary<IBrush, (StreamGeometry G, StreamGeometryContext C)> paths)
+    {
+        foreach (var (brush, (geometry, context)) in paths)
+        {
+            context.Dispose();
+            ctx.DrawGeometry(brush, null, geometry);
+        }
     }
 
     /// <summary>
-    /// A solid line exactly one pixel wide, as zMUD draws it (Bresenham's line, one pixel per step). An aliased 1-pixel
+    /// A solid line exactly one pixel wide, as cMUD draws it (Bresenham's line, one pixel per step). An aliased 1-pixel
     /// stroke is not enough: a diagonal stroke is about 1.4 pixels across, so at some zooms it covers two pixels per row.
     /// Runs of pixels in a row or column are filled as one rectangle.
     /// </summary>
     internal static void DrawPixelLine(DrawingContext ctx, IBrush brush, Point from, Point to)
     {
+        var paths = new Dictionary<IBrush, (StreamGeometry G, StreamGeometryContext C)>();
+        AddPixelLine(Pixels(paths, brush), from, to);
+        DrawPixels(ctx, paths);
+    }
+
+    /// <summary>The line of <see cref="DrawPixelLine"/>, added to a path.</summary>
+    private static void AddPixelLine(StreamGeometryContext g, Point from, Point to)
+    {
         int x0 = (int)Math.Floor(from.X), y0 = (int)Math.Floor(from.Y), x1 = (int)Math.Floor(to.X), y1 = (int)Math.Floor(to.Y);
         int dx = Math.Abs(x1 - x0), dy = -Math.Abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
         if (dx > 20000 || -dy > 20000) return; // far off screen
-        var geometry = new StreamGeometry();
-        using (var g = geometry.Open())
+        void Rect(int x, int y, int w, int h) => AddRect(g, new Rect(x, y, w, h));
+        var horizontal = dx >= -dy;
+        int runX = x0, runY = y0, runLength = 0, err = dx + dy, x = x0, y = y0;
+        while (true)
         {
-            void Rect(int x, int y, int w, int h)
+            // Extend the run while the line keeps to its row (mostly horizontal) or column (mostly vertical).
+            if (runLength == 0) { runX = x; runY = y; runLength = 1; }
+            else if (horizontal ? y == runY : x == runX) runLength++;
+            else
             {
-                g.BeginFigure(new Point(x, y), true);
-                g.LineTo(new Point(x + w, y));
-                g.LineTo(new Point(x + w, y + h));
-                g.LineTo(new Point(x, y + h));
-                g.EndFigure(true);
+                if (horizontal) Rect(Math.Min(runX, runX + sx * (runLength - 1)), runY, runLength, 1);
+                else Rect(runX, Math.Min(runY, runY + sy * (runLength - 1)), 1, runLength);
+                runX = x; runY = y; runLength = 1;
             }
-            var horizontal = dx >= -dy;
-            int runX = x0, runY = y0, runLength = 0, err = dx + dy, x = x0, y = y0;
-            while (true)
-            {
-                // Extend the run while the line keeps to its row (mostly horizontal) or column (mostly vertical).
-                if (runLength == 0) { runX = x; runY = y; runLength = 1; }
-                else if (horizontal ? y == runY : x == runX) runLength++;
-                else
-                {
-                    if (horizontal) Rect(Math.Min(runX, runX + sx * (runLength - 1)), runY, runLength, 1);
-                    else Rect(runX, Math.Min(runY, runY + sy * (runLength - 1)), 1, runLength);
-                    runX = x; runY = y; runLength = 1;
-                }
-                if (x == x1 && y == y1) break;
-                var e2 = 2 * err;
-                if (e2 >= dy) { err += dy; x += sx; }
-                if (e2 <= dx) { err += dx; y += sy; }
-            }
-            if (horizontal) Rect(Math.Min(runX, runX + sx * (runLength - 1)), runY, runLength, 1);
-            else Rect(runX, Math.Min(runY, runY + sy * (runLength - 1)), 1, runLength);
+            if (x == x1 && y == y1) break;
+            var e2 = 2 * err;
+            if (e2 >= dy) { err += dy; x += sx; }
+            if (e2 <= dx) { err += dx; y += sy; }
         }
-        ctx.DrawGeometry(brush, null, geometry);
+        if (horizontal) Rect(Math.Min(runX, runX + sx * (runLength - 1)), runY, runLength, 1);
+        else Rect(runX, Math.Min(runY, runY + sy * (runLength - 1)), 1, runLength);
     }
 
     internal static Rect ToScreen(Rect map, MapRenderState s, Size viewport)
@@ -505,7 +535,7 @@ public sealed class MapRenderer
     private static double FontSizePx(double points, MapRenderState s) => FontSizePx(points, s.Scale, s.Settings);
 
     /// <summary>
-    /// A font size in pixels at a zoom. cMUD's text grows with the map; in the zMUD 7 look it stays at its own size when
+    /// A font size in pixels at a zoom. azMUD's text grows with the map; in cMUD's look it stays at its own size when
     /// the map is zoomed in, so zooming in gives labels room.
     /// </summary>
     internal static double FontSizePx(double points, double scale, MapRenderSettings settings)
@@ -514,14 +544,14 @@ public sealed class MapRenderer
         return Math.Max(1, points * 96.0 / 72.0 * (settings.RaisedRoomEdges ? Math.Min(1, zoom) : zoom));
     }
 
-    /// <summary>zMUD 7 places a label as it does a room: its point is the centre of a cell, the text starts at the cell's left side.</summary>
+    /// <summary>cMUD places a label as it does a room: its point is the centre of a cell, the text starts at the cell's left side.</summary>
     internal const double ClassicLabelInset = 60;
 
-    /// <summary>Where a label of this size is drawn in the zMUD 7 look: from half a cell left of its point, centred on it vertically.</summary>
+    /// <summary>Where a label of this size is drawn in cMUD's look: from half a cell left of its point, centred on it vertically.</summary>
     private static Point ClassicLabelAt(Point p, Size size, MapRenderState s) => new(p.X - ClassicLabelInset * s.Scale, p.Y - size.Height / 2);
 
     /// <summary>
-    /// The zMUD 7 look: text keeps its size when the map is zoomed out, so a label placed beside a room can run into it.
+    /// The cMUD look: text keeps its size when the map is zoomed out, so a label placed beside a room can run into it.
     /// Moves such a label by the shortest way that is clear of rooms and other text; it stays when there is none.
     /// </summary>
     private static Point KeepClear(Point at, Size size, LevelGeometry level, List<Rect> taken, MapRenderState s, Size viewport)
@@ -529,7 +559,11 @@ public sealed class MapRenderer
         var box = new Rect(at, size);
         var near = box.Inflate(new Thickness(size.Width + 40, size.Height * 2 + 40));
         if (!near.Intersects(new Rect(viewport))) return at;
-        var rooms = level.Rooms.Select(r => ToScreen(r.Bounds, s, viewport)).Where(near.Intersects).Concat(taken.Where(near.Intersects)).ToList();
+        // Compared in map units: this runs for every label of a zone that may have thousands of rooms.
+        var nearOnMap = new Rect(ToMap(near.TopLeft, s, viewport), ToMap(near.BottomRight, s, viewport));
+        var rooms = taken.Where(near.Intersects).ToList();
+        foreach (var r in level.Rooms)
+            if (r.Bounds.Intersects(nearOnMap)) rooms.Add(ToScreen(r.Bounds, s, viewport));
         if (!rooms.Any(box.Intersects)) return at;
         Point? best = null;
         var shortest = double.MaxValue;
@@ -566,13 +600,35 @@ public sealed class MapRenderer
         }
     }
 
-    private void DrawShadow(DrawingContext ctx, MapRenderState s, Size viewport, LevelGeometry level, Rect cull, Rect visible, Color color)
+    /// <summary>The level above (<paramref name="dz"/> 1) or below (-1) the one shown.</summary>
+    private void DrawShadow(DrawingContext ctx, MapRenderState s, Size viewport, LevelGeometry level, Rect cull, Rect visible, Color color, int dz, bool solid)
     {
         if (s.Settings.RaisedRoomEdges)
         {
-            // zMUD 7: thin outlines, which leave the text over them legible.
+            // cMUD: a quarter of a room to the lower right (below) or the upper left (above), with its links, solid or outlined.
+            var shift = -dz * Math.Max(1, Math.Floor(MapZone.DefaultRoomSize * s.Scale / 4));
+            var paths = new Dictionary<IBrush, (StreamGeometry G, StreamGeometryContext C)>();
+            var path = Pixels(paths, Brush(color));
             foreach (var room in level.Rooms)
-                if (room.Bounds.Intersects(cull)) DrawOutline(ctx, Brush(color), ToScreen(room.Bounds, s, viewport));
+            {
+                if (!room.Bounds.Intersects(cull)) continue;
+                var r = OnPixels(ToScreen(room.Bounds, s, viewport).Translate(new Vector(shift, shift)));
+                if (solid || r.Width < 3 || r.Height < 3) AddRect(path, r);
+                else
+                {
+                    AddRect(path, new Rect(r.X, r.Y, r.Width, 1));
+                    AddRect(path, new Rect(r.X, r.Bottom - 1, r.Width, 1));
+                    AddRect(path, new Rect(r.X, r.Y + 1, 1, r.Height - 2));
+                    AddRect(path, new Rect(r.Right - 1, r.Y + 1, 1, r.Height - 2));
+                }
+            }
+            foreach (var link in level.Links)
+            {
+                if (link.IsStub || !link.Bounds.Intersects(cull)) continue;
+                for (var i = 0; i + 1 < link.Points.Length; i++)
+                    AddPixelLine(path, ToScreen(link.Points[i], s, viewport) + new Vector(shift, shift), ToScreen(link.Points[i + 1], s, viewport) + new Vector(shift, shift));
+            }
+            using (ctx.PushRenderOptions(new RenderOptions { EdgeMode = EdgeMode.Aliased })) DrawPixels(ctx, paths);
             return;
         }
         var brush = Brush(Color.FromArgb(110, color.R, color.G, color.B));
@@ -584,21 +640,6 @@ public sealed class MapRenderer
         }
         foreach (var room in level.Rooms)
             if (room.Bounds.Intersects(cull)) ctx.FillRectangle(brush, ToScreen(room.Bounds, s, viewport));
-    }
-
-    /// <summary>A crisp 1-pixel outline.</summary>
-    private static void DrawOutline(DrawingContext ctx, IBrush brush, Rect r)
-    {
-        double x = Math.Round(r.Left), y = Math.Round(r.Top), w = Math.Round(r.Right) - x, h = Math.Round(r.Bottom) - y;
-        if (w < 3 || h < 3)
-        {
-            ctx.FillRectangle(brush, new Rect(x, y, Math.Max(1, w), Math.Max(1, h)));
-            return;
-        }
-        ctx.FillRectangle(brush, new Rect(x, y, w, 1));
-        ctx.FillRectangle(brush, new Rect(x, y + h - 1, w, 1));
-        ctx.FillRectangle(brush, new Rect(x, y + 1, 1, h - 2));
-        ctx.FillRectangle(brush, new Rect(x + w - 1, y + 1, 1, h - 2));
     }
 
     // ------------------------------------------------------------------ batched drawing (large levels)
@@ -727,7 +768,7 @@ public sealed class MapRenderer
 
     /// <summary>
     /// The box of the up or down arrow. cMUD: up and down links are small arrows just left of the room, up by its top and
-    /// down by its bottom. zMUD 7: larger, and clear of the row of a link west (or its zone square).
+    /// down by its bottom. cMUD: larger, and clear of the row of a link west (or its zone square).
     /// </summary>
     private static Rect ArrowBox(Rect r, bool up, bool classic)
     {

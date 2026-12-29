@@ -43,6 +43,7 @@ A map whose `.ini` never set a colour keeps following azMUD's light or dark them
 | **Color rooms without Real vNum** | Draws rooms whose number the MUD has not given yet in one colour, so you can see which still need a visit |
 | **Color of rooms without Real vNum** | The colour for those rooms |
 | **Font**, **Size**, **Font style**, **Color** (Set Map Font) | The font of room names, room numbers and labels without a style of their own. The size is at 100% zoom and grows with the zoom. Style is Regular, Bold, Italic or Bold italic |
+| **Map style** | **cMUD and zMUD** (the default) draws rooms with raised edges, thin links, and the levels above and below offset behind the one shown. **azMUD** draws bordered rooms and links that get thicker as you zoom in |
 | **Show room names on the map** | azMUD's own |
 | **Show the grid** | Draws the grid, in edit mode too. Also **View › Grid › Grid** |
 
@@ -55,7 +56,8 @@ A map whose `.ini` never set a colour keeps following azMUD's light or dark them
 | **Line color** | Links whose link kind has no colour of its own |
 | **Level below color**, **Level above color** | The rooms of the neighbouring levels |
 | **Selected color** | Selected rooms and links, and drag previews |
-| **Solid below**, **Solid above** | Shades the level below, or above |
+| **Solid below**, **Solid above** | On, the rooms of the level below, or above, are solid. Off, they are outlines, or not shown in the azMUD map style |
+| **Room edge light color**, **Room edge dark color** | The top and left, and the bottom and right edges of rooms, in the cMUD and zMUD map style |
 | **Grid color** | The grid. A zone's own grid colour wins |
 | **Use cMUD's colours (a white map) instead of the app theme** | Session option. Maps with a background colour in the `.ini`, and zones with their own colour, always use cMUD's colours |
 
@@ -124,6 +126,7 @@ The three prompt-wait options are saved in the map's `.ini`.
 | **Only autoconnect using keypad** | Auto Connect links only rooms made with Zone › Keyboard Creation |
 | **Only autoconnect stub exits** | A move to where a room of the same name stands links to it, if its exit back is a stub or missing |
 | **Hint** | The room tooltip. Use `@vars`, `%func`, `\n`, `<id>`, `<vnum>`, `<name>`, `<x>` and `<y>`. Empty uses azMUD's own tooltip (name, key, vnum, zone) |
+| **Flat view of the zone list** | Lists all zones by name. Off, sub-zones are listed under their zone |
 | **Drag to select rooms** | Dragging empty space selects rooms. Off, it scrolls the map |
 | **Always link to an existing room in that direction** | A move to where a room already is links to it, whatever its name |
 | **Grid X spacing**, **Grid Y spacing** | The grid of the zone you are viewing, in map units. Rooms are 120 by default. Also on Zone Properties |
@@ -142,6 +145,7 @@ See [Walking](walking.md) for what these do.
 |---|---|---|
 | **Speedwalking Mode** | Session | Fast, Safe, Slow, or the map's default |
 | **Automatic step confirmation** | Session | Match first line of room Description, Match Room Name or Disable automatic confirmation |
+| **Center map after every movement** | Map | Keeps you in the middle of the map. Off, the map scrolls only as needed |
 | **Speedwalk when double-click on room** | Map | Off, a double-click only selects |
 | **Update map on each step** | Map | The map scrolls with you at each step of a Safe or Slow walk. Off, it scrolls to you when the walk ends |
 | **Highlight speedwalk path** | Map | Highlights the walk in progress. [[#PATHHIGH]] highlights either way |

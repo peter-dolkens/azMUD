@@ -53,7 +53,7 @@ public sealed class MapEditLockTests
         foreach (var (menu, header) in new[]
                  {
                      ("Edit", "Move…"), ("Edit", "Move Rooms to Zone…"), ("Edit", "Merge Rooms"), ("Edit", "Delete"), ("Edit", "Add Link"),
-                     ("Edit", "Add Room"), ("Edit", "Portals…"), ("Edit", "Link Kinds…"), ("Zone", "New Zone…"), ("Zone", "Rename…"),
+                     ("Edit", "Add Room"), ("Edit", "Portals…"), ("Edit", "Link Kinds…"), ("Zone", "New Zone…"), ("Zone", "Rename…"), ("Zone", "Move Zone…"),
                      ("Zone", "Delete Zone…"), ("Zone", "Keyboard Creation"),
                  })
         {

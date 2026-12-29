@@ -79,18 +79,20 @@ public class MapPreferencesTests
             "ConnectStub", "AlwaysConnect", "AutoDoor", "SaveDoorPath", "LookCommand", "GridXInc", "GridYInc",
             // Added with the Auto Connect, door and interface options (October 2026).
             "ShowOutput", "AutoConnect", "AutoConnectKeypad", "RoomHint", "DefDoor", "SendDoorDir",
-            // Follow my location: centre on every move (cMUD's AutoCenter key, December 2026).
+            // Center map after every movement (December 2026).
             "AutoCenter",
             // Added with the appearance and speedwalking options (October 2026).
             "ColorvNum", "RealCol", "FontName", "FontSize", "FontStyle", "FontCol", "Color", "RoomCol", "LineCol", "BelowCol", "AboveCol",
             "SelectCol", "GridCol", "PromptStepSafe", "PromptStepSlow", "BlankPrompt", "DoubleSpeed", "WalkRefresh", "ShowPath", "WarnWalk",
             "WarnWalkSteps",
+            // Zone list: nested or flat (December 2026).
+            "FlatZone",
             // Added with the shared maps and the door strings (October 2026).
             "TrackWindow", "DoorString", "LockedDoorString",
             // "Open doors while walking" moved off cMUD's AutoDoor (Auto Door creation) to a key of its own (October 2026).
             "OpenDoors",
-            // The classic zMUD look (Map style) and its room edge colours (December 2026).
-            "ClassicLook", "EdgeLightCol", "EdgeDarkCol",
+            // The look of cMUD and zMUD (Map style) and its room edge colours (December 2026).
+            "ClassicLook", "MapHighlightColor", "MapDimColor",
         ];
         // Preferences › Mapper (Room capture, Failed moves, Walking and display) and Protocols › GMCP room data, with
         // cMUD's Slow walking options (also on Preferences › Scripting).
@@ -105,7 +107,7 @@ public class MapPreferencesTests
         // On their tabs, cMUD's options first (in cMUD's order), then azMUD's own.
         Assert.Equal(["ShowTested", "ShowRoomNum", "DrawDoNotEnter", "TrackWindow", "ColorvNum", "RealCol", "FontName", "FontSize", "FontStyle", "FontCol",
             "ClassicLook", "UseRoomName", "ShowGrid"], byTab["Appearance/General"]);
-        Assert.Equal(["Color", "RoomCol", "LineCol", "BelowCol", "AboveCol", "SelectCol", "FillBelow", "FillAbove", "GridCol", "EdgeLightCol", "EdgeDarkCol", "MapCmudColors"],
+        Assert.Equal(["Color", "RoomCol", "LineCol", "BelowCol", "AboveCol", "SelectCol", "FillBelow", "FillAbove", "GridCol", "MapHighlightColor", "MapDimColor", "MapCmudColors"],
             byTab["Appearance/Colors"]);
         Assert.Equal(["MapCaptureName", "MapNameLine", "MapVnumPattern", "MapNameAfterPrompt", "MapNamePeriod", "MapNameProperCase", "MapNameColor",
             "MapNamePattern"], byTab["Configuration/Room Name"]);
@@ -115,10 +117,10 @@ public class MapPreferencesTests
             byTab["Configuration/MUD Prompt"]);
         Assert.Equal("MapCapture", byTab["Configuration/Room data"][0]);
         Assert.Equal(["MapFailures"], byTab["Configuration/Failed moves"]);
-        Assert.Equal(["Snap", "AutoCenter", "ShowOutput", "AutoConnect", "AutoConnectKeypad", "ConnectStub", "RoomHint", "DragSelect", "AlwaysConnect",
+        Assert.Equal(["Snap", "ShowOutput", "AutoConnect", "AutoConnectKeypad", "ConnectStub", "RoomHint", "FlatZone", "DragSelect", "AlwaysConnect",
             "GridXInc", "GridYInc"], byTab["Interface/Interface"]);
         Assert.Equal(["DoorString", "LockedDoorString", "DefDoor", "SendDoorDir", "AutoDoor", "LookCommand", "OpenDoors"], byTab["Strings and Doors/Strings and Doors"]);
-        Assert.Equal(["MapWalkMode", "MapStepConfirm", "DoubleSpeed", "WalkRefresh", "ShowPath", "SaveDoorPath", "WarnWalk", "MapUseVnum",
+        Assert.Equal(["MapWalkMode", "MapStepConfirm", "AutoCenter", "DoubleSpeed", "WalkRefresh", "ShowPath", "SaveDoorPath", "WarnWalk", "MapUseVnum",
             "MapSafeBurst", "SpeedwalkRun", "MapMazeStop", "WarnWalkSteps", "MapRecordVnums", "WalkTimeout", "AbortWalk"], byTab["Speedwalking/Speedwalking"]);
 
         // cMUD's labels, and azMUD's own options marked; the IDs say where the value is kept.
@@ -155,7 +157,7 @@ public class MapPreferencesTests
         Assert.Equal("Saved with this session.", vm.Item("MapCmudColors")!.SourceNote);
         Assert.Equal("", vm.Item("FillBelow")!.SourceNote);
         vm.ShowPage("Speedwalking");
-        Assert.StartsWith("Saved with this session. Speedwalk when double-click on room, Update map on each step, Highlight speedwalk path, " +
+        Assert.StartsWith("Saved with this session. Center map after every movement, Speedwalk when double-click on room, Update map on each step, Highlight speedwalk path, " +
                           "Add door commands to Saved Paths, Warn about long speedwalks, A long speedwalk has more than: saved in ", vm.ScopeText);
         Assert.Equal($"Saved in {ini}.", vm.Item("SaveDoorPath")!.SourceNote);
         Assert.Contains("Preferences › Scripting › Slow walking", vm.Item("WalkTimeout")!.SourceNote);

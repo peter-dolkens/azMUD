@@ -164,7 +164,7 @@ public sealed partial class MapViewModel : INotifyPropertyChanged
     public void PauseFollow() => _followPaused = true;
 
     /// <summary>
-    /// Map preference Interface › Follow my location (the map's <c>AutoCenter</c> key): on, follow mode centres the view
+    /// Map preference Speedwalking › Center map after every movement (<c>AutoCenter</c>): on, follow mode centres the view
     /// on the current room after every move; off, the view only scrolls when the room would leave it.
     /// </summary>
     public bool CentreEveryMove { get; set; }

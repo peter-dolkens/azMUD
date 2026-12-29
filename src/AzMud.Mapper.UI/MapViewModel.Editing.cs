@@ -415,7 +415,7 @@ public sealed partial class MapViewModel
         var points = label.Style?.FontSize > 0 ? label.Style.FontSize : _settings.FontSize;
         if (_settings.RaisedRoomEdges)
         {
-            // The zMUD 7 look: text of its own size, placed as MapRenderer draws it.
+            // cMUD's look: text of its own size, placed as MapRenderer draws it.
             var h = MapRenderer.FontSizePx(points, _scale, _settings) * 1.3 / _scale;
             return new Rect(label.Position.X - MapRenderer.ClassicLabelInset, label.Position.Y - h / 2, Math.Max(1, label.Label.Text.Length) * h * 0.45, h);
         }

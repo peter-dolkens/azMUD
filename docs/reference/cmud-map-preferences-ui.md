@@ -133,11 +133,12 @@ and on the right two hue controls and two check boxes.
 | Marker colo[r] | colour | blue | the tracked location's colour (INFERRED) | partly: markers are drawn in their `#LOCATION` colour (`MapLocationMarker`); the current room's marker is always blue (`MapRenderSettings.CurrentRoomColor`) |
 | *right:* Overall Hue | choice | Red | `[Colors] MapHue` (INFERRED: with the fine tune, one hue value; -1 = none) | — (`MapHue` is read and kept, not used: the schemes are not known, see below) |
 | Fine tune Hue | number (spin) | -1 | `[Colors] MapHue` | — |
-| Solid below | checkbox | [x] | `FillBelow` | map: `FillBelow`, "Shade the level below" |
-| Solid above | checkbox | [ ] | `FillAbove` | map: `FillAbove`, "Shade the level above" |
+| Solid below | checkbox | [x] | `FillBelow` | map: `FillBelow`: on, the level below is solid; off, outlined |
+| Solid above | checkbox | [ ] | `FillAbove` | map: `FillAbove`: on, the level above is solid; off, outlined |
 
 The `.ini` has three more colours with no control here: `GridCol`, `HighlightColor` and `DimColor`. azMUD draws
-`GridCol` and edits it among its own options ("Grid color"); the other two are read and not used. azMUD adds
+`GridCol` and edits it among its own options ("Grid color"); the other two are the light and dark edges of rooms, also edited
+among its own options. azMUD adds
 `MapCmudColors` (session: "Use cMUD's colours (a white map) instead of the app theme"; without it the map follows azMUD's
 theme except for colours the `.ini` changed). In azMUD's window the colours are colour rows (a swatch, `#RRGGBB` and the
 16 standard colours), written to the `.ini` as `TColor` numbers; only the keys changed are written, so a map whose
@@ -314,7 +315,7 @@ MUD shows in brackets in the exit line (`(north)`) becomes a door stub when the 
 |---|---|---|---|---|
 | **Speedwalking Mode** (group): FAST (ignore MUD output) / SAFE (send all commands, but step map movement) / SLOW (use slowwalking commands) | radio | (•) FAST | `MapSpeed` (`%walkmode`: 0 Fast, 1 Safe, 2 Slow) | session over map: `MapWalkMode` (`azmud.mapper.walk`; empty = the map's `MapSpeed`), also Actions › Speedwalk Mode and the Tracking toolbar |
 | **Automatic step confirmation** (group): Match first line of room Description / Match Room Name / Disable automatic confirmation | radio | (•) Match Room Name | no `.ini` key (the help: "Match Room description during speedwalk", on the Speedwalk page of the configuration) | session, partly: `MapStepConfirm` (`azmud.mapper.walk.confirm`, `TrackerOptions.StepConfirmation`), a choice. During a Safe or Slow walk in Follow mode, Match Room Name recognises the step's room by its name (and vnum), Match first line of room Description by the first line of its description (by the name when the MUD sends none), and Disable takes no room from the MUD: only `#OK` confirms the step (your own trigger, the Slow walking timeout). Partly: as azMUD has always done with names, a room whose name or first line differs from the expected one still confirms the step (the map is trusted, the mismatch reported), where cMUD's confirmation trigger would not match |
-| Center map after every movement | checkbox | [ ] | `AutoCenter` | partly: the map panel's Follow toggle (◎, per session view state) centres on every move; `AutoCenter` is not read |
+| Center map after every movement | checkbox | [ ] | `AutoCenter` | map: `AutoCenter` (December 2026): on, the map is centred after every movement; off, the panel's Follow toggle scrolls it only as needed |
 | Speedwalk when double-click on room | checkbox | [x] | `DoubleSpeed` (INFERRED: `DoubleSpeed=1`; `cmud-other-files.md` reads it as "Fast speedwalk") | map: `DoubleSpeed`: off, a double-click selects the room (Speedwalk to room in its menu still walks) |
 | Update map on each step | checkbox | [ ] | `WalkRefresh` (INFERRED) | map: `WalkRefresh`, INFERRED meaning: on, the map view scrolls with the marker at every step of a Safe or Slow walk; off, the marker moves and the view scrolls to it when the walk ends (`MapViewModel.HoldFollow`; a Fast walk jumps there at once either way) |
 | Highlight speedwalk path | checkbox | [x] | `ShowPath` | map: `ShowPath`: the walk's rooms and links are highlighted (`#PATHHIGH` highlights either way) |
@@ -327,7 +328,7 @@ azMUD adds `WarnWalkSteps` (map, azMUD's own key: "A long speedwalk has more tha
 (session: record the MUD's room numbers while walking in Follow mode), and `WalkTimeout` and `AbortWalk` (session;
 cMUD's Preferences › Scripting › Slow walking, which cMUD's Slow walks also use).
 
-**Not implemented in azMUD**: `AutoCenter` (the panel's Follow toggle instead). (October 2026: Automatic step
+(December 2026: `AutoCenter`. October 2026: Automatic step
 confirmation, in part; Speedwalk when double-click on room, Update map on each step, Highlight speedwalk path and Warn
 about long speedwalks.)
 
@@ -366,7 +367,7 @@ speedwalk path and Warn about long speedwalks became the same setting; Automatic
 - **Interface**: the Allow speedwalking in Map mode switch, Use Room ID value instead of vNum (Icon in task bar and
   Transparent: N/A).
 - **Strings and Doors**: Auto Door creation.
-- **Speedwalking**: reading `AutoCenter`; Automatic step confirmation's strict matching (a mismatched room still
+- **Speedwalking**: Automatic step confirmation's strict matching (a mismatched room still
   confirms a step in azMUD).
 
 ## azMUD's Map Preferences window
@@ -399,8 +400,8 @@ only where they are shown moved.
 
 | Tab | Scope | cMUD's options (cMUD's labels) | azMUD's options |
 |---|---|---|---|
-| Appearance › General | map | Show untested links as gray (`ShowTested`), Show room numbers (`ShowRoomNum`); Draw X in Do Not Enter rooms (`DrawDoNotEnter`); Track session window changes (`TrackWindow`); Color rooms without Real vNum (`ColorvNum`), Color of rooms without Real vNum (`RealCol`); Set Map Font: Font (`FontName`), Size (`FontSize`), Font style (`FontStyle`), Color (`FontCol`) | Show room names on the map (`UseRoomName`), Show the grid (`ShowGrid`) |
-| Appearance › Colors | map | Background color (`Color`), Room color (`RoomCol`), Line color (`LineCol`), Level below color (`BelowCol`), Level above color (`AboveCol`), Selected color (`SelectCol`); Solid below (`FillBelow`), Solid above (`FillAbove`) | Grid color (`GridCol`), Use cMUD's colours (a white map) instead of the app theme (`MapCmudColors`, session) |
+| Appearance › General | map | Show untested links as gray (`ShowTested`), Show room numbers (`ShowRoomNum`); Draw X in Do Not Enter rooms (`DrawDoNotEnter`); Track session window changes (`TrackWindow`); Color rooms without Real vNum (`ColorvNum`), Color of rooms without Real vNum (`RealCol`); Set Map Font: Font (`FontName`), Size (`FontSize`), Font style (`FontStyle`), Color (`FontCol`) | Map style (`ClassicLook`: cMUD's look, the default, or azMUD's), Show room names on the map (`UseRoomName`), Show the grid (`ShowGrid`) |
+| Appearance › Colors | map | Background color (`Color`), Room color (`RoomCol`), Line color (`LineCol`), Level below color (`BelowCol`), Level above color (`AboveCol`), Selected color (`SelectCol`); Solid below (`FillBelow`), Solid above (`FillAbove`) | Grid color (`GridCol`), light and dark room edges (`HighlightColor`, `DimColor`), Use cMUD's colours (a white map) instead of the app theme (`MapCmudColors`, session) |
 | Configuration › Room Name | session | Room Name (`MapCaptureName`), Name Start Line (`MapNameLine`), Parse vNum in Name (`MapVnumPattern`, a pattern); Match Room Name at End of line (`MapNameAfterPrompt`); Name ends with period (`MapNamePeriod`), Room Name uses Proper-case (`MapNameProperCase`) | Room name colour (`MapNameColor`), Room name pattern (`MapNamePattern`) |
 | Configuration › Room Description | session | Room Description (`MapCaptureDesc`) | – |
 | Configuration › Room Exits | session | Multiline Exits (`MapExitsMultiline`), Exit in Prompt (`MapExitsInPrompt`), Exit in Room Name (`MapExitsInName`); Exit line keyword (a pattern) (`MapExitPattern`) | Exits come before the description (`MapExitsFirst`) |

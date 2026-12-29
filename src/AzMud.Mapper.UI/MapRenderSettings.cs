@@ -19,15 +19,15 @@ public sealed class MapRenderSettings
     public Color RoomBorderColor { get; set; } = Colors.Black;
 
     /// <summary>
-    /// The classic zMUD 7 look (map preference Map style): rooms with a raised 1-pixel edge (<see cref="RoomEdgeLight"/>
+    /// The look of cMUD and zMUD (map preference Map style): rooms with a raised 1-pixel edge (<see cref="RoomEdgeLight"/>
     /// top and left, <see cref="RoomEdgeDark"/> bottom and right) instead of an outline, and links as crisp 1-pixel lines.
     /// </summary>
     public bool RaisedRoomEdges { get; set; }
 
-    /// <summary>The light (top, left) edge of a raised room (zMUD: white).</summary>
+    /// <summary>The light (top, left) edge of a raised room (cMUD <c>HighlightColor</c>: white).</summary>
     public Color RoomEdgeLight { get; set; } = Colors.White;
 
-    /// <summary>The dark (bottom, right) edge of a raised room (zMUD: 160 grey).</summary>
+    /// <summary>The dark (bottom, right) edge of a raised room (cMUD <c>DimColor</c>: 160 grey).</summary>
     public Color RoomEdgeDark { get; set; } = Color.FromRgb(160, 160, 160);
 
     /// <summary>Link colour (cMUD <c>LineCol</c>: black).</summary>
@@ -157,8 +157,8 @@ public sealed class MapRenderSettings
             FontItalic = (p.FontStyle & MapPreferences.FontItalic) != 0,
             ColorRoomsWithoutRealVnum = p.ColorRoomsWithoutRealVnum,
             RaisedRoomEdges = p.ClassicLook,
-            RoomEdgeLight = ToColor(p.EdgeLightColor),
-            RoomEdgeDark = ToColor(p.EdgeDarkColor),
+            RoomEdgeLight = ToColor(p.HighlightColor),
+            RoomEdgeDark = p.DimColor == new MapPreferences().DimColor ? Color.FromRgb(160, 160, 160) : ToColor(p.DimColor), // the button shadow of today's Windows,
             RealVnumColor = p.RealVnumColor.IsNone ? Color.FromRgb(128, 128, 128) : ToColor(p.RealVnumColor),
             Background = palette.Background,
             GridColor = palette.Grid,

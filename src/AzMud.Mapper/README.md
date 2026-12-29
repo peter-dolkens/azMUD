@@ -527,7 +527,13 @@ checkout above it.
   panning the zone overview 8.6 ms (12.4; it was 33.4 ms before batching), panning at 100% 3.6 ms (9.5), at 300% 3.9 ms
   (7.4), a continuous zoom from the overview to 300% and back 13.6 ms (26.7), edit mode with a 20-room drag preview
   7.3 ms (10.1). The zone's geometry builds in about 35 ms (after each edit).
-- Drawing follows cMUD:
+- Drawing follows cMUD. The map style (`MapPreferences.ClassicLook`) is cMUD's look by default; azMUD's own look is kept as an option:
+  - cMUD's look: rooms have a light edge at the top and left and a dark one at the bottom and right (`HighlightColor`,
+    `DimColor`), links are one pixel wide, and a link to another zone ends in a filled square labelled "to <zone>". The
+    levels above and below are always drawn with their links, a quarter of a room to the upper left and lower right, solid
+    or outlined (`FillAbove`, `FillBelow`). Everything sits on whole pixels, as one path per colour built for each frame.
+  - azMUD's look: bordered rooms, links that get thicker with the zoom, and the neighbouring levels shaded in place when
+    `FillAbove` or `FillBelow` is on. Big levels are drawn from cached paths.
   - Rooms are boxes at their centre coordinates, `DefSize` wide, filled with room colour, then kind colour, then
     `RoomCol`.
   - Links run between room edges, with MetaTbl bends (`MapExit.Bends` of the drawn half). Two-way pairs are drawn once
@@ -538,7 +544,7 @@ checkout above it.
   - Unexplored, broken, cross-level and zone links are drawn as stubs. A zone-link stub carries the destination zone
     name, and overlapping labels are skipped.
   - DrawTbl labels use their StyleTbl font and colour. Room labels (`LabelDir`) use the short name.
-  - Do Not Enter rooms get a red cross, and the level below is shaded (`FillBelow`). The current room gets the blue
+  - Do Not Enter rooms get a red cross, and the neighbouring levels are drawn behind (see the map styles). The current room gets the blue
     location marker (a thick outline and a dot), drawn last. Every other location marker on the level is a ring with a
     dot in its colour, centred on its room; several on one room, or one on the current room, become small rings in
     the room's corners (then in a row to its right). The grid is drawn when the map's ShowGrid is on (in edit mode too), selected links and labels are outlined, and selected links
