@@ -35,12 +35,16 @@ public sealed class RoomVisual
     public MapStyle? LabelStyle { get; init; }
     // Most rooms have no loops or "other" links: the lists are only created for those that do (a large zone has
     // thousands of rooms, and its geometry is rebuilt when one of them is edited).
-    private List<MapDir>? _loops;
+    private List<(MapDir Side, MapExit Exit)>? _loops;
+    private List<MapExit>? _vertical;
     private List<(MapDir Side, MapExit Exit)>? _otherSides;
     private List<MapExit>? _otherExits;
 
-    /// <summary>Sides on which a self-loop is drawn as a small circle.</summary>
-    public IReadOnlyList<MapDir> Loops => (IReadOnlyList<MapDir>?)_loops ?? [];
+    /// <summary>Self-loops, each drawn as a small circle on its side.</summary>
+    public IReadOnlyList<(MapDir Side, MapExit Exit)> Loops => (IReadOnlyList<(MapDir, MapExit)>?)_loops ?? [];
+
+    /// <summary>The up and down links and stubs (the arrows beside the room).</summary>
+    public IReadOnlyList<MapExit> VerticalExits => (IReadOnlyList<MapExit>?)_vertical ?? [];
 
     /// <summary>
     /// cMUD's "other" links with a side: an exit with a direction and a command of its own (north = "enter underbrush"),
@@ -51,7 +55,9 @@ public sealed class RoomVisual
     /// <summary>The "other" links without a direction (the dot at the lower right).</summary>
     public IReadOnlyList<MapExit> OtherExits => (IReadOnlyList<MapExit>?)_otherExits ?? [];
 
-    internal void AddLoop(MapDir side) => (_loops ??= new List<MapDir>(1)).Add(side);
+    internal void AddLoop(MapDir side, MapExit exit) => (_loops ??= new List<(MapDir, MapExit)>(1)).Add((side, exit));
+
+    internal void AddVertical(MapExit exit) => (_vertical ??= new List<MapExit>(2)).Add(exit);
 
     internal void AddOtherSide(MapDir side, MapExit exit) => (_otherSides ??= new List<(MapDir, MapExit)>(1)).Add((side, exit));
 
@@ -286,11 +292,13 @@ public sealed class ZoneGeometry
         if (dir == MapDir.Up)
         {
             from.Markers |= stub ? RoomMarkers.UpStub : RoomMarkers.Up;
+            from.AddVertical(exit);
             return;
         }
         if (dir == MapDir.Down)
         {
             from.Markers |= stub ? RoomMarkers.DownStub : RoomMarkers.Down;
+            from.AddVertical(exit);
             return;
         }
 
@@ -303,7 +311,7 @@ public sealed class ZoneGeometry
 
         if (exit.IsLoop)
         {
-            from.AddLoop(dir);
+            from.AddLoop(dir, exit);
             return;
         }
 

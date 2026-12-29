@@ -844,13 +844,15 @@ keeping the rest of the file. They are listed here because they complete the pre
 | `ShowGrid`, `GridInc`, `GridIncY` | Grid display and spacing | **Partial**: `ShowGrid` is used (View › Grid › Grid, Map Preferences › Appearance); the spacing comes from the zone's grid (Map Preferences › Interface, Zone Properties), as in cMUD 3 maps, so `GridInc`/`GridIncY` are read but not used |
 | `Snap`, `DragSelect` | Snap to Grid; Drag to Select rooms | **Implemented** (October 2026): View › Grid › Snap to Grid and View › Drag to Select rooms, and Map Preferences › Interface |
 | `UseRoomName`, `ShowRoomNum`, `ShowTested`, `DrawDoNotEnter` | Room labels, room numbers, tested exits, Do Not Enter marks | **Implemented** (`MapRenderSettings`) |
-| `FillAbove`, `FillBelow`, `AboveCol`, `BelowCol` | Shade the levels above and below | **Implemented** (`MapRenderer`) |
-| `AutoCenter` | Centre on the current room | **Partial**: the Follow toggle does this; the key is read but not used |
+| `FillAbove`, `FillBelow`, `AboveCol`, `BelowCol` | Draw the levels above and below solid | **Implemented** (`MapRenderer`). In cMUD's look (the default since December 2026) both levels are always drawn, a quarter of a room to the upper left and lower right, and the keys choose solid or outlined |
+| `AutoCenter` | Centre on the current room | **Implemented** (December 2026; `MapViewModel.CentreEveryMove`): on, the map is centred after every movement; off, following scrolls it only as needed. Map Preferences › Speedwalking |
 | `ShowPath` | Highlight the walk path | **Partial**: always shown |
 | `LookCommand`, `MapSpeed`, `ParseMode` | Look command; walk mode (`%walkmode`); parse mode (`%parsemode`) | **Implemented** |
 | `FontName`, `FontSize`, `FontStyle`, `FontCol` | Map label font (Set Map Font) | **Partial**: the name, size and colour are drawn (`MapRenderSettings`); `FontStyle` is not applied and there is no font picker |
 | `Color`, `RoomCol`, `LineCol`, `SelectCol`, `GridCol` | Map colours | **Partial**: drawn ("use cMUD colours", or automatically when the `.ini` sets them), but there are no controls to change them (cMUD's Appearance › Colors) |
-| `HighlightColor`, `DimColor`, `MapHue` | Highlight and dim colours; hue shift | **Missing**: read, not used |
+| `HighlightColor`, `DimColor` | The light and dark edges of rooms | **Implemented** (December 2026), in cMUD's look; Map Preferences › Appearance › Colors |
+| `FlatZone` | The zone list without its tree | **Implemented** (December 2026): off, sub-zones are listed under their zone; Map Preferences › Interface |
+| `MapHue` | Hue shift | **Missing**: read, not used |
 | `StartRoom`, `DoStart`, `RecallRoom` | Start and recall rooms | **Implemented** (`#RECALL` and Actions › Recall through `MapService.RecallRoomId`; Actions › Set recall location, Set start location and Clear start location write them; with a start location a session opening the map starts there, `MapService.StartRoomId`). `PrevRoom` is not used: each session remembers its own room in its profile |
 
 ### 19.18 SSH

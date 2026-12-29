@@ -78,9 +78,10 @@ Both are one undo step.
 
 A map is made of **zones**, and each zone has levels, numbered up and down from 0. Rooms have a position in their zone: X, Y and level (Z). Up and down exits change the level by one.
 
-* The zone row's drop-down switches zone. **Up zone** on the toolbar goes to the parent zone.
-* **Lvl** with ▲ and ▼ (or ++page-up++ and ++page-down++) changes the level you view. With **Solid below** or **Solid above** (Map Preferences › Appearance › Colors), the neighbouring level is shaded.
-* **Zone › New Zone…**, **Rename…** and **Delete Zone…**. Deleting asks first. The zone's rooms and labels go, child zones move up to its parent, and links from other zones become unexplored exits. It is one undo step.
+* The zone row's drop-down switches zone. Sub-zones are listed under their zone, unless **Flat view of the zone list** is on in [Map Preferences](preferences.md#interface). **Up zone** on the toolbar goes to the parent zone.
+* **Lvl** with ▲ and ▼ (or ++page-up++ and ++page-down++) changes the level you view. The levels above and below show behind the one you view, offset to the upper left and lower right. **Solid below** and **Solid above** (Map Preferences › Appearance › Colors) choose between filled rooms and outlines.
+* **Zone › New Zone…** asks for a name and the zone it goes under. **Move Zone…** puts the zone, with its sub-zones, under another one.
+* **Zone › Rename…** and **Delete Zone…**. Deleting asks first. The zone's rooms and labels go, child zones move up to its parent, and links from other zones become unexplored exits. It is one undo step.
 * **Zone Properties…** (right-click empty space, or **⋯** on the zone row) edits the zone's name, parent zone, background colour, and grid spacing and colour.
 * **Edit › Move Rooms to Zone…** moves the selected rooms to a zone you pick, or to **New Zone…**. In a room's right-click menu it is **Edit › Move to Zone**.
 * **Zone › Zone Script…** opens the zone's script folder in the Settings editor. Entering the zone runs its script, and leaving it switches it off.
