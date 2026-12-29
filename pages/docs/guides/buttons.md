@@ -51,6 +51,10 @@ There are four bars. A button goes on the bar its **Toolbar** field names, and o
 bars are at the top, bottom, left and right of the output; **Preferences › User Interface › Buttons** sets where each
 bar goes (or hides it) and the default button size. A bar shows only while it has buttons.
 
+A bar is as tall as its buttons (as wide, at the left or right), and grows when they wrap onto another row. The dots at its
+start are its grip: drag them to move the bar to another edge or out into a window of its own, or right-click them for
+**Float**, **Auto Hide** and **Close**. A closed bar comes back from **Layout › Panels**.
+
 A button's **Toolbar** can also be `0`. The button then floats over the output at its **Left** and **Top**, and the text
 under it still takes the mouse.
 

@@ -4,9 +4,11 @@
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dm="using:Dock.Model.Core"
         xmlns:dmc="using:Dock.Model.Controls"
         xmlns:docking="using:AzMud.App.Docking"
         xmlns:v="using:AzMud.App.Views"
+        xmlns:c="using:AzMud.App.Controls"
         xmlns:overlays="using:Dock.Avalonia.Controls.Overlays">
 
   <Styles.Resources>
@@ -31,6 +33,7 @@
       <Setter Property="MaxWidth" Value="{Binding MaxWidth}" />
       <Setter Property="MinHeight" Value="{Binding MinHeight}" />
       <Setter Property="MaxHeight" Value="{Binding MaxHeight}" />
+      <Setter Property="(c:DockSplitPanel.ToolCount)" Value="{Binding VisibleDockables.Count, FallbackValue=0}" />
       <Setter Property="Template">
         <ControlTemplate>
           <DockableControl Name="PART_DockableControl"
@@ -47,12 +50,61 @@
               </ContentControl.Content>
               <ContentControl.ContentTemplate>
                 <DataTemplate x:DataType="dmc:IToolDock">
-                  <ToolChromeControl IsActive="{Binding IsActive}">
-                    <ToolControl />
-                  </ToolChromeControl>
+                  <DockPanel>
+                    <!-- A docked button bar's grip, in place of the header (see barGrip below). -->
+                    <Border Classes="barGrip" DockProperties.IsDragArea="True"
+                            ContextFlyout="{DynamicResource ToolChromeControlContextMenu}"
+                            ToolTip.Tip="Drag to move the button bar (right-click for more)">
+                      <PathIcon Data="{StaticResource CommandLineIconGrip}" />
+                    </Border>
+                    <ToolChromeControl IsActive="{Binding IsActive}">
+                      <ToolControl />
+                    </ToolChromeControl>
+                  </DockPanel>
                 </DataTemplate>
               </ContentControl.ContentTemplate>
             </ContentControl>
+          </DockableControl>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+
+    <!-- A split as Dock's Fluent theme draws it, with azMUD's panel: a docked button bar is as thick as its buttons. -->
+    <ControlTheme x:Key="{x:Type ProportionalDockControl}" TargetType="ProportionalDockControl" x:DataType="dmc:IProportionalDock">
+      <Setter Property="(AutomationProperties.AutomationId)" Value="{Binding Id}" />
+      <Setter Property="(AutomationProperties.Name)" Value="{Binding Title}" />
+      <Setter Property="(DockProperties.IsDragEnabled)" Value="{Binding CanDrag}" />
+      <Setter Property="(DockProperties.IsDropEnabled)" Value="{Binding CanDrop}" />
+      <Setter Property="(DockProperties.DockGroup)" Value="{Binding DockGroup}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <DockableControl TrackingMode="Visible">
+            <ItemsControl Name="PART_ItemsControl" Classes="ProportionalStackPanel" ItemsSource="{Binding VisibleDockables}">
+              <ItemsControl.Styles>
+                <Style Selector="ItemsControl.ProportionalStackPanel > ContentPresenter" x:DataType="dm:IDockable">
+                  <Setter Property="(ProportionalStackPanel.Proportion)" Value="{Binding Proportion, Mode=TwoWay}" />
+                  <Setter Property="(ProportionalStackPanel.CollapsedProportion)" Value="{Binding CollapsedProportion, Mode=TwoWay}" />
+                  <Setter Property="(ProportionalStackPanel.IsCollapsed)">
+                    <Setter.Value>
+                      <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="IsCollapsable" />
+                        <Binding Path="IsEmpty" />
+                      </MultiBinding>
+                    </Setter.Value>
+                  </Setter>
+                  <Setter Property="MinWidth" Value="{Binding MinWidth}" />
+                  <Setter Property="MaxWidth" Value="{Binding MaxWidth}" />
+                  <Setter Property="MinHeight" Value="{Binding MinHeight}" />
+                  <Setter Property="MaxHeight" Value="{Binding MaxHeight}" />
+                </Style>
+              </ItemsControl.Styles>
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <c:DockSplitPanel DockProperties.IsDropArea="True" Background="Transparent"
+                                    Orientation="{Binding Orientation, Converter={x:Static OrientationConverter.Instance}}" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
           </DockableControl>
         </ControlTemplate>
       </Setter>
@@ -216,6 +268,42 @@
   </Style>
   <Style Selector="ProportionalStackPanelSplitter:pointerover">
     <Setter Property="Background" Value="{DynamicResource DockSplitterHoverBrush}" />
+  </Style>
+
+  <!-- Beside a button bar with no pane on its other side: nothing to resize. -->
+  <Style Selector="ProportionalStackPanelSplitter.fixed:pointerover">
+    <Setter Property="Background" Value="{DynamicResource DockSplitterIdleBrush}" />
+  </Style>
+
+  <!-- A docked button bar (Controls/DockSplitPanel): a grip at its start, always there and beside the buttons, in place
+       of the tool header, which would be as tall as the bar or cover it. -->
+  <Style Selector="Border.barGrip">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="DockPanel.Dock" Value="Left" />
+    <Setter Property="Background" Value="{DynamicResource InputAreaBackgroundBrush}" />
+    <Setter Property="Cursor" Value="SizeAll" />
+    <Setter Property="Padding" Value="2,0,0,0" />
+  </Style>
+  <Style Selector="Border.barGrip PathIcon">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Foreground" Value="{DynamicResource SubtleForegroundBrush}" />
+  </Style>
+  <Style Selector="ToolDockControl.fitBar Border.barGrip">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="ToolDockControl.fitBar.vertical Border.barGrip">
+    <Setter Property="DockPanel.Dock" Value="Top" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ToolDockControl.fitBar.vertical Border.barGrip PathIcon">
+    <Setter Property="RenderTransform" Value="rotate(90deg)" />
+  </Style>
+  <Style Selector="ToolDockControl.fitBar ToolChromeControl /template/ Border#PART_Border">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="ToolDockControl.fitBar ToolChromeControl /template/ Panel#PART_Panel">
+    <Setter Property="IsVisible" Value="False" />
   </Style>
 
   <!-- Tool headers in the app's font size. -->

@@ -158,12 +158,12 @@ The output and command line are always in the middle. Everything else is a **pan
 | **Named windows** | Created by `#WIN` and `#CAPTURE`, or by the MUD. They dock below the output, tabbed together. |
 | **Package editor** | Opens in a window of its own the first time; dock it like any other pane. Use it to edit aliases, triggers and the rest. |
 | **Status window** | A column at the right, for `#STWIN` text. |
-| **Button bars** | Thin strips on the window's edges, shown while they have buttons. |
+| **Button bars** | Strips on the window's edges, as thick as their buttons, shown while they have buttons. Each has a grip of dots at its start in place of a header. |
 | **Script Debugger** | Its own window by default; it can be docked. |
 
 Any pane can be:
 
-- **dragged** by its header to another edge, or into another pane as a tab;
+- **dragged** by its header (a button bar: its grip) to another edge, or into another pane as a tab;
 - **floated** into a window of its own (**Float** in the header's ▾ menu, or **Layout › Float Panel**);
 - **pinned** to an edge as a tab that slides out when you point at it (**Auto Hide** in the ▾ menu, or the pin button);
 - **closed** with **×**, and brought back from **Layout › Panels**.

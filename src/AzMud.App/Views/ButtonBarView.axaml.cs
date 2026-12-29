@@ -1,3 +1,4 @@
+using AzMud.App.Controls;
 using AzMud.App.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
@@ -48,6 +49,34 @@ public partial class ButtonBarView : UserControl
     }
 
     private ButtonBarViewModel? Bar => DataContext as ButtonBarViewModel;
+
+    /// <summary>The thickness the buttons need and its direction, as last measured where the view is now.</summary>
+    private (double Thickness, bool Vertical) _needs = (double.NaN, false);
+
+    /// <summary>
+    /// The bar asks for the thickness its buttons need, not for what it is given: a docked bar's pane is made that thick
+    /// (<see cref="DockSplitPanel"/>, told here when it changes).
+    /// </summary>
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (Bar is not { IsFloating: false } bar) return base.MeasureOverride(availableSize);
+        var size = base.MeasureOverride(bar.IsVertical ? availableSize.WithWidth(double.PositiveInfinity) : availableSize.WithHeight(double.PositiveInfinity));
+        var needs = (bar.IsVertical ? size.Width : size.Height, bar.IsVertical);
+        if (needs != _needs)
+        {
+            _needs = needs;
+            DockSplitPanel.OnBarThicknessChanged(this);
+        }
+        return size;
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        // Dock keeps the view when the bar moves: its new pane has not been fitted to it.
+        _needs = (double.NaN, false);
+        InvalidateMeasure();
+    }
 
     /// <summary>Where the bar's buttons with Auto Position off are placed: Left and Top are from its top left.</summary>
     internal Control PositionSurface => PositionedItems;
