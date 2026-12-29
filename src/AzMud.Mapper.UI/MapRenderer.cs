@@ -247,7 +247,8 @@ public sealed class MapRenderer
             if (pathSet is not null && pathSet.Contains(room.Room.Id))
                 ctx.DrawRectangle(null, new Pen(Brush(settings.PathColor), 2), r.Inflate(1));
             DrawMarkers(ctx, room, r, s, settings);
-            foreach (var loop in room.Loops) DrawLoop(ctx, defaultLinePen, r, loop);
+            foreach (var (side, exit) in room.Loops)
+                ctx.DrawEllipse(null, IsSelectedLink(s, exit) ? new Pen(Brush(settings.SelectColor), linePx) : defaultLinePen, LoopCentre(r, side), LoopRadius(r), LoopRadius(r));
             if (room.Label is { Length: > 0 } && roomLabelPx >= MinTextPixels) DrawRoomLabel(ctx, room, r, s, settings);
             if (settings.ShowRoomNumbers && r.Width > 18)
             {
@@ -495,7 +496,7 @@ public sealed class MapRenderer
         ctx.DrawGeometry(brush, null, geometry);
     }
 
-    private static Rect ToScreen(Rect map, MapRenderState s, Size viewport)
+    internal static Rect ToScreen(Rect map, MapRenderState s, Size viewport)
     {
         var tl = ToScreen(map.TopLeft, s, viewport);
         return new Rect(tl.X, tl.Y, Math.Max(2, map.Width * s.Scale), Math.Max(2, map.Height * s.Scale));
@@ -698,62 +699,82 @@ public sealed class MapRenderer
     /// <summary>The radius of an "other" link's circle (on a side, or the dot off the lower-right corner).</summary>
     private static double OtherRadius(Rect room) => Math.Max(2, Math.Min(room.Width, room.Height) * 0.22);
 
-    /// <summary>cMUD's "other" links with a side: a circle just outside that side of the room.</summary>
-    private void DrawOtherSides(DrawingContext ctx, RoomVisual room, Rect r, MapRenderState s, MapRenderSettings settings)
+    /// <summary>The circle of an "other" link with a side: just outside that side of the room.</summary>
+    private static Point OtherSideCentre(Rect r, MapDir side)
     {
-        if (room.OtherSides.Count == 0) return;
         var rad = OtherRadius(r);
-        foreach (var (side, exit) in room.OtherSides)
+        var edge = ZoneGeometry.Edge(r, side);
+        var (dx, dy, _) = side.Delta();
+        var length = Math.Sqrt(dx * dx + dy * dy);
+        return length > 0 ? new Point(edge.X + dx / length * rad, edge.Y + dy / length * rad) : edge;
+    }
+
+    /// <summary>The dot of the "other" links without a side: a little off the lower-right corner, diagonally.</summary>
+    private static Point OtherDotCentre(Rect r)
+    {
+        var off = OtherRadius(r) * 1.35 / Math.Sqrt(2);
+        return new Point(r.Right + off, r.Bottom + off);
+    }
+
+    private static double LoopRadius(Rect r) => Math.Max(2, r.Width * 0.18);
+
+    private static Point LoopCentre(Rect r, MapDir side)
+    {
+        var e = ZoneGeometry.Edge(r, side);
+        var (dx, dy, _) = side.Delta();
+        return new Point(e.X + dx * LoopRadius(r), e.Y + dy * LoopRadius(r));
+    }
+
+    /// <summary>
+    /// The box of the up or down arrow. cMUD: up and down links are small arrows just left of the room, up by its top and
+    /// down by its bottom. zMUD 7: larger, and clear of the row of a link west (or its zone square).
+    /// </summary>
+    private static Rect ArrowBox(Rect r, bool up, bool classic)
+    {
+        var arrow = Math.Max(2, Math.Min(r.Width, r.Height) * (classic ? 0.2 : 0.11));
+        var x = r.Left - arrow * (classic ? 1.5 : 1.6);
+        var top = classic ? up ? r.Center.Y - r.Height * 0.25 - arrow : r.Center.Y + r.Height * 0.25
+            : up ? r.Top + r.Height * 0.2 : r.Bottom - r.Height * 0.2 - arrow;
+        return new Rect(x - arrow, top, arrow * 2, arrow);
+    }
+
+    /// <summary>
+    /// The links drawn as a mark beside a room instead of a line, with the box of each mark on the screen: up and down
+    /// arrows, the circles of "other" links and loops. The "other" links without a side share one dot.
+    /// </summary>
+    internal static IEnumerable<(Rect Box, IReadOnlyList<MapExit> Exits)> MarkedLinks(RoomVisual room, Rect r, MapRenderSettings settings)
+    {
+        static Rect Around(Point c, double rad) => new(c.X - rad, c.Y - rad, rad * 2, rad * 2);
+        foreach (var up in new[] { true, false })
         {
-            var edge = ZoneGeometry.Edge(r, side);
-            var (dx, dy) = side switch
-            {
-                MapDir.North => (0.0, -1.0), MapDir.NorthEast => (1.0, -1.0), MapDir.East => (1.0, 0.0), MapDir.SouthEast => (1.0, 1.0),
-                MapDir.South => (0.0, 1.0), MapDir.SouthWest => (-1.0, 1.0), MapDir.West => (-1.0, 0.0), _ => (-1.0, -1.0),
-            };
-            var length = Math.Sqrt(dx * dx + dy * dy);
-            var centre = length > 0 ? new Point(edge.X + dx / length * rad, edge.Y + dy / length * rad) : edge;
-            ctx.DrawEllipse(Brush(IsSelectedLink(s, exit) ? settings.SelectColor : settings.LineColor), null, centre, rad, rad);
+            var exits = room.VerticalExits.Where(x => x.Direction == MapDir.Up == up).OrderBy(x => x.IsStub).ToList();
+            if (exits.Count > 0) yield return (ArrowBox(r, up, settings.RaisedRoomEdges), exits);
         }
+        foreach (var (side, exit) in room.OtherSides) yield return (Around(OtherSideCentre(r, side), OtherRadius(r)), [exit]);
+        foreach (var (side, exit) in room.Loops) yield return (Around(LoopCentre(r, side), LoopRadius(r)), [exit]);
+        if (room.OtherExits.Count > 0) yield return (Around(OtherDotCentre(r), OtherRadius(r)), room.OtherExits);
     }
 
     private void DrawMarkers(DrawingContext ctx, RoomVisual room, Rect r, MapRenderState s, MapRenderSettings settings)
     {
-        DrawOtherSides(ctx, room, r, s, settings);
+        foreach (var (side, exit) in room.OtherSides)
+            ctx.DrawEllipse(Brush(IsSelectedLink(s, exit) ? settings.SelectColor : settings.LineColor), null, OtherSideCentre(r, side), OtherRadius(r), OtherRadius(r));
         var m = room.Markers;
         if (m == RoomMarkers.None) return;
-        // The up/down arrows and the "other" dot sit on the map background: link colour.
-        var lineInk = Brush(settings.LineColor);
-        // cMUD: up and down links are small arrows just left of the room, up by its top and down by its bottom, in the
-        // link colour (on the map background); a stub's arrow is an outline.
-        var arrow = Math.Max(2, Math.Min(r.Width, r.Height) * 0.11);
-        var ax = r.Left - arrow * 1.6;
-        // zMUD 7: larger, and clear of the row of a link west (or its zone square).
-        var classic = settings.RaisedRoomEdges;
-        if (classic)
+        // The up/down arrows and the "other" dot sit on the map background: link colour. A stub's arrow is an outline.
+        foreach (var up in new[] { true, false })
         {
-            arrow = Math.Max(2, Math.Min(r.Width, r.Height) * 0.2);
-            ax = r.Left - arrow * 1.5;
-        }
-        if ((m & (RoomMarkers.Up | RoomMarkers.UpStub)) != 0)
-        {
-            var top = classic ? r.Center.Y - r.Height * 0.25 - arrow : r.Top + r.Height * 0.2;
-            var tri = Triangle(new Point(ax - arrow, top + arrow), new Point(ax + arrow, top + arrow), new Point(ax, top));
-            ctx.DrawGeometry((m & RoomMarkers.Up) != 0 ? lineInk : null, new Pen(lineInk, 1), tri);
-        }
-        if ((m & (RoomMarkers.Down | RoomMarkers.DownStub)) != 0)
-        {
-            var bottom = classic ? r.Center.Y + r.Height * 0.25 + arrow : r.Bottom - r.Height * 0.2;
-            var tri = Triangle(new Point(ax - arrow, bottom - arrow), new Point(ax + arrow, bottom - arrow), new Point(ax, bottom));
-            ctx.DrawGeometry((m & RoomMarkers.Down) != 0 ? lineInk : null, new Pen(lineInk, 1), tri);
+            var (link, stub) = up ? (RoomMarkers.Up, RoomMarkers.UpStub) : (RoomMarkers.Down, RoomMarkers.DownStub);
+            if ((m & (link | stub)) == 0) continue;
+            var ink = Brush(room.VerticalExits.Any(x => x.Direction == MapDir.Up == up && IsSelectedLink(s, x)) ? settings.SelectColor : settings.LineColor);
+            var box = ArrowBox(r, up, settings.RaisedRoomEdges);
+            var tri = up ? Triangle(box.BottomLeft, box.BottomRight, new Point(box.Center.X, box.Top)) : Triangle(box.TopLeft, box.TopRight, new Point(box.Center.X, box.Bottom));
+            ctx.DrawGeometry((m & link) != 0 ? ink : null, new Pen(ink, 1), tri);
         }
         if ((m & RoomMarkers.Other) != 0)
         {
-            // The size of a side's circle (DrawOtherSides), a little off the lower-right corner, diagonally.
-            var rad = OtherRadius(r);
-            var off = (rad * 1.35) / Math.Sqrt(2);
             var selected = room.OtherExits.Any(x => IsSelectedLink(s, x));
-            ctx.DrawEllipse(selected ? Brush(settings.SelectColor) : lineInk, null, new Point(r.Right + off, r.Bottom + off), rad, rad);
+            ctx.DrawEllipse(Brush(selected ? settings.SelectColor : settings.LineColor), null, OtherDotCentre(r), OtherRadius(r), OtherRadius(r));
         }
         if ((m & RoomMarkers.DoNotEnter) != 0 && settings.DrawDoNotEnter)
         {
@@ -833,14 +854,6 @@ public sealed class MapRenderer
         gc.LineTo(c);
         gc.EndFigure(true);
         return g;
-    }
-
-    private static void DrawLoop(DrawingContext ctx, IPen pen, Rect r, MapDir side)
-    {
-        var e = ZoneGeometry.Edge(r, side);
-        var (dx, dy, _) = side.Delta();
-        var rad = Math.Max(2, r.Width * 0.18);
-        ctx.DrawEllipse(null, pen, new Point(e.X + dx * rad, e.Y + dy * rad), rad, rad);
     }
 
     /// <summary>

@@ -102,6 +102,84 @@ public class MapperEditingTests
 
     private static IEnumerable<MenuItem> Children(MenuItem item) => item.ItemsSource?.OfType<MenuItem>() ?? [];
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Up_down_loop_and_other_links_are_clicked_on_their_marks(bool classic)
+    {
+        using var f = new Fixture();
+        var (window, panel) = await f.OpenAsync(1004);
+        var mapper = f.Mapper;
+        mapper.EditMode = true;
+        var prefs = mapper.Map!.Preferences.Clone();
+        prefs.ClassicLook = classic;
+        mapper.Map.ApplyPreferences(prefs);
+        var editor = mapper.Map.Editor;
+        var zone = f.Room(1004).ZoneId;
+        var room = editor.AddRoom(zone, 6000, 6000, 0, "Hall");
+        var above = editor.AddRoom(zone, 6000, 6000, 1, "Loft");
+        var (up, _) = editor.LinkRooms(room.Id, MapDir.Up, above.Id, MapDir.Down, true);
+        var down = editor.AddStub(room.Id, MapDir.Down);
+        var (loop, _) = editor.LinkRooms(room.Id, MapDir.North, room.Id, MapDir.North, false);
+        var (hut, _) = editor.LinkRooms(room.Id, MapDir.Other, above.Id, MapDir.Other, false);
+        editor.SetProperty(hut, nameof(MapExit.Command), "enter hut");
+        var (well, _) = editor.LinkRooms(room.Id, MapDir.Other, above.Id, MapDir.Other, false);
+        editor.SetProperty(well, nameof(MapExit.Command), "climb well");
+        mapper.View.Scale = 0.3;
+        mapper.View.Center = new Point(room.X, room.Y);
+        Ui.Drain();
+        using (var frame = window.CaptureRenderedFrame()!) TestShots.Save(frame, $"map-marks-{(classic ? "classic" : "azmud")}.png");
+
+        // The middle of each mark, from the room's box as it is drawn.
+        var view = panel.MapView;
+        var half = mapper.View.Geometry!.GetRoom(room.Id)!.Bounds.Width * 0.3 / 2;
+        var arrow = 2 * half * (classic ? 0.2 : 0.11);
+        var arrowX = -half - arrow * (classic ? 1.5 : 1.6);
+        var arrowY = classic ? half / 2 + arrow / 2 : half - 2 * half * 0.2 - arrow / 2;
+        void Click(double dx, double dy)
+        {
+            ResetClicks(window);
+            window.MouseDown(At(window, panel, dx, dy), MouseButton.Left);
+            window.MouseUp(At(window, panel, dx, dy), MouseButton.Left);
+            Ui.Drain();
+        }
+        var rooms = f.Db.Rooms.Count();
+        Click(arrowX, -arrowY);
+        Assert.Equal([up.Id], mapper.View.SelectedExitIds);
+        using (var frame = window.CaptureRenderedFrame()!) TestShots.Save(frame, $"map-marks-{(classic ? "classic" : "azmud")}-up.png");
+        Click(arrowX, arrowY);
+        Assert.Equal([down.Id], mapper.View.SelectedExitIds);
+        Click(0, -half - 2 * half * 0.18);
+        Assert.Equal([loop.Id], mapper.View.SelectedExitIds);
+
+        // Two links share the dot: each click takes the next, and the menu names them.
+        var dot = half + 2 * half * 0.22 * 1.35 / Math.Sqrt(2);
+        Click(dot, dot);
+        Assert.Equal([hut.Id], mapper.View.SelectedExitIds);
+        Click(dot, dot);
+        Assert.Equal([well.Id], mapper.View.SelectedExitIds);
+        var menu = RightClick(window, panel, At(window, panel, dot, dot));
+        Assert.True(Find(menu, "climb well").IsChecked);
+        Assert.False(Find(menu, "enter hut").IsChecked);
+
+        // The link menu: Delete link removes the up link, and only that.
+        menu = RightClick(window, panel, At(window, panel, arrowX, -arrowY));
+        Assert.Equal([up.Id], mapper.View.SelectedExitIds);
+        Assert.False(Find(menu, "Add bend").IsEnabled);
+        Find(menu, "Delete link").Command?.Execute(null);
+        if (f.Db.Exits.Get(up.Id) is not null) Find(menu, "Delete link").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Ui.Drain();
+        Assert.DoesNotContain(f.Db.ExitsFrom(room.Id), x => x.Direction == MapDir.Up && !x.IsStub);
+        Assert.NotNull(f.Db.Exits.Get(down.Id));
+        Assert.Equal(rooms, f.Db.Rooms.Count());
+
+        // Relink the down stub: the way back is up.
+        mapper.StartRelink(down.Id);
+        Assert.True(mapper.FinishRelink(above.Id));
+        Assert.Contains(f.Db.ExitsFrom(above.Id), x => x.ToId == room.Id && x.Direction == MapDir.Up);
+        window.Close();
+    }
+
     [AvaloniaFact]
     public async Task Relink_Link_turns_a_stub_into_a_link_to_the_room_clicked_next()
     {

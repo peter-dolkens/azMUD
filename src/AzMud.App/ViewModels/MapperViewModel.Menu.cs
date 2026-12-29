@@ -259,7 +259,8 @@ public sealed partial class MapperViewModel
             ActionText = "Relink cancelled.";
             return false;
         }
-        var toward = AzMud.Mapper.UI.MapViewModel.DirectionFromVector(from.Bounds.Center.X - to.Bounds.Center.X, from.Bounds.Center.Y - to.Bounds.Center.Y);
+        // An up link comes back down, wherever the room is; others arrive at the side that faces the room they leave.
+        var toward = exit.Direction is MapDir.Up or MapDir.Down ? exit.Direction.Reverse() : AzMud.Mapper.UI.MapViewModel.DirectionFromVector(from.Bounds.Center.X - to.Bounds.Center.X, from.Bounds.Center.Y - to.Bounds.Center.Y);
         var done = exit.IsStub
             ? View.LinkRooms(exit.FromId, exit.Direction, roomId, toward, twoWay: true) is not null
             : View.MoveLinkEndTo(exit.Id, atTarget: true, roomId, to.Bounds.Center);

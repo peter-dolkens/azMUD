@@ -274,6 +274,40 @@ public sealed partial class MapViewModel
         return found;
     }
 
+    /// <summary>
+    /// The links whose mark is at a viewport point: an up or down arrow, or the circle of a loop or an "other" link, which
+    /// have no line. More than one when they share the dot at a room's lower right; empty when there is none.
+    /// </summary>
+    public IReadOnlyList<MapExit> HitTestMarkedLinks(Point viewportPoint, Size viewport, double slopPixels = 2)
+    {
+        var s = State(viewport);
+        var level = s?.Geometry.GetLevel(_level);
+        if (s is null || level is null) return [];
+        var p = MapRenderer.ToMap(viewportPoint, s, viewport);
+        IReadOnlyList<MapExit> found = [];
+        var best = double.MaxValue;
+        foreach (var room in level.Rooms)
+        {
+            // The marks are drawn within a room's size of its box (never smaller than a few pixels).
+            if (!room.Bounds.Inflate(Math.Max(room.Bounds.Width, room.Bounds.Height) + (slopPixels + 8) / _scale).Contains(p)) continue;
+            foreach (var (box, exits) in MapRenderer.MarkedLinks(room, MapRenderer.ToScreen(room.Bounds, s, viewport), _settings))
+            {
+                var d = Distance(viewportPoint, box.Center);
+                if (d >= best || !box.Inflate(slopPixels).Contains(viewportPoint)) continue;
+                best = d;
+                found = exits;
+            }
+        }
+        return found;
+    }
+
+    /// <summary>Selects the link of a mark (<see cref="HitTestMarkedLinks"/>); where links share one, each click takes the next.</summary>
+    public void SelectMarkedLink(IReadOnlyList<MapExit> exits, bool toggle = false)
+    {
+        var at = _selectedExits.Count == 1 ? exits.ToList().FindIndex(x => _selectedExits.Contains(x.Id)) : -1;
+        SelectExit(exits[toggle ? Math.Max(at, 0) : (at + 1) % exits.Count].Id, toggle);
+    }
+
     /// <summary>The label at a viewport point on the displayed level, or null.</summary>
     public MapLabel? HitTestLabel(Point viewportPoint, Size viewport)
     {
