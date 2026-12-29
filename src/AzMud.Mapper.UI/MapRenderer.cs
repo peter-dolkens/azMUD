@@ -8,7 +8,7 @@ using Avalonia.Media.TextFormatting;
 namespace AzMud.Mapper.UI;
 
 /// <summary>What to draw: a level of a zone at a given scale and centre, plus highlights.</summary>
-public sealed class MapRenderState
+public sealed record MapRenderState
 {
     public required ZoneGeometry Geometry { get; init; }
     public int Level { get; init; }
@@ -68,6 +68,7 @@ public sealed class MapRenderer
     public void Render(DrawingContext ctx, MapRenderState s, Size viewport)
     {
         NextTriangleFrame();
+        if (s.Settings.RaisedRoomEdges) s = s with { Center = OnWholePixels(s.Center, s.Scale, viewport) };
         var zone = s.Geometry.Zone;
         var settings = s.Settings.ForZone(zone);
         var bg = zone is not null && !zone.Color.IsNone ? MapRenderSettings.ToColor(zone.Color) : settings.Background;
@@ -91,9 +92,10 @@ public sealed class MapRenderer
         // path per colour, under the view transform, instead of one draw call per item.
         // cMUD's look (RaisedRoomEdges): links are crisp 1-pixel lines, centred on a pixel so they are not blurred over two.
         // Its lines and raised edges sit on whole pixels, which a path in map units can't give: its paths (one per colour) are
-        // built for each frame, from the items in view.
+        // in pixels, kept while the zoom stays the same (PixelPathsFor), or built for the frame from the items in view.
         var crisp = settings.RaisedRoomEdges;
         var cache = !crisp && UseBatch(level, visible, s.Scale) ? CacheFor(level) : null;
+        var pixels = crisp && UseBatch(level, visible, s.Scale) ? PixelPathsFor(level, s.Scale) : null;
         var scaledLinePx = Math.Clamp(s.Scale * 10, 1, 2.5);
         var linePx = crisp ? 1 : scaledLinePx;
         Point Px(Point p) => crisp ? new Point(Math.Floor(p.X) + 0.5, Math.Floor(p.Y) + 0.5) : p;
@@ -131,6 +133,11 @@ public sealed class MapRenderer
         DrawingContext.PushedState? aliased = crisp ? ctx.PushRenderOptions(new RenderOptions { EdgeMode = EdgeMode.Aliased }) : null;
         var pixelLines = new Dictionary<IBrush, (StreamGeometry G, StreamGeometryContext C)>();
         var highlightedLines = new Dictionary<IBrush, (StreamGeometry G, StreamGeometryContext C)>();
+        if (pixels is not null)
+            using (ctx.PushTransform(PixelsToScreen(s, viewport)))
+                foreach (var (look, geometry) in pixels.Links)
+                    if (PensOf(look, linePx) is { Inner: null, Outer: { DashStyle: null, Brush: { } lineBrush } })
+                        ctx.DrawGeometry(lineBrush, null, geometry);
         foreach (var link in level.Links)
         {
             if (!link.Bounds.Intersects(cull)) continue;
@@ -155,6 +162,7 @@ public sealed class MapRenderer
                 foreach (var linePen in new[] { pen, innerPen })
                 {
                     if (linePen is null) continue;
+                    if (pixels is not null && !highlighted && innerPen is null && linePen is { DashStyle: null, Brush: not null }) continue; // drawn above
                     for (var i = 0; i + 1 < pts.Length; i++)
                         if (innerPen is null && crisp && linePen.DashStyle is null && linePen.Brush is { } pixelBrush)
                             AddPixelLine(Pixels(highlighted ? highlightedLines : pixelLines, pixelBrush), ToScreen(pts[i], s, viewport), ToScreen(pts[i + 1], s, viewport));
@@ -239,7 +247,17 @@ public sealed class MapRenderer
                 foreach (var (fill, geometry) in cache.Rooms) ctx.DrawGeometry(Brush(Color.FromUInt32(fill)), pen, geometry);
             }
         }
-        if (crisp) DrawRaisedRooms(ctx, level, s, viewport, cull, settings);
+        if (pixels is not null)
+        {
+            using (ctx.PushRenderOptions(new RenderOptions { EdgeMode = EdgeMode.Aliased }))
+            using (ctx.PushTransform(PixelsToScreen(s, viewport)))
+            {
+                foreach (var (fill, geometry) in pixels.Rooms) ctx.DrawGeometry(Brush(Color.FromUInt32(fill)), null, geometry);
+                ctx.DrawGeometry(Brush(settings.RoomEdgeLight), null, pixels.LightEdges);
+                ctx.DrawGeometry(Brush(settings.RoomEdgeDark), null, pixels.DarkEdges);
+            }
+        }
+        else if (crisp) DrawRaisedRooms(ctx, level, s, viewport, cull, settings);
         foreach (var room in level.Rooms)
         {
             if (!room.Bounds.Intersects(cull)) continue;
@@ -445,11 +463,7 @@ public sealed class MapRenderer
             if (!room.Bounds.Intersects(cull)) continue;
             var r = OnPixels(ToScreen(room.Bounds, s, viewport));
             AddRect(Pixels(fills, Brush(room.Fill)), r);
-            if (r.Width < 3 || r.Height < 3) continue;
-            AddRect(light, new Rect(r.X, r.Y, r.Width - 1, 1));
-            AddRect(light, new Rect(r.X, r.Y + 1, 1, r.Height - 2));
-            AddRect(dark, new Rect(r.X, r.Bottom - 1, r.Width, 1));
-            AddRect(dark, new Rect(r.Right - 1, r.Y, 1, r.Height - 1));
+            AddEdges(light, dark, r);
         }
         using (ctx.PushRenderOptions(new RenderOptions { EdgeMode = EdgeMode.Aliased }))
         {
@@ -458,15 +472,95 @@ public sealed class MapRenderer
         }
     }
 
+    private static void AddEdges(StreamGeometryContext light, StreamGeometryContext dark, Rect r)
+    {
+        if (r.Width < 3 || r.Height < 3) return;
+        AddRect(light, new Rect(r.X, r.Y, r.Width - 1, 1));
+        AddRect(light, new Rect(r.X, r.Y + 1, 1, r.Height - 2));
+        AddRect(dark, new Rect(r.X, r.Bottom - 1, r.Width, 1));
+        AddRect(dark, new Rect(r.Right - 1, r.Y, 1, r.Height - 1));
+    }
+
+    /// <summary>The links and rooms of a level in cMUD's look at one zoom, in pixels from the map's origin.</summary>
+    private sealed class PixelPaths
+    {
+        public double Scale;
+        public bool Built;
+        public readonly List<(LinkLook Look, StreamGeometry Geometry)> Links = [];
+        public readonly List<(uint Fill, StreamGeometry Geometry)> Rooms = [];
+        public StreamGeometry LightEdges = new(), DarkEdges = new();
+    }
+
+    // Per renderer, as each view has its own zoom; the paths go with their level.
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<LevelGeometry, PixelPaths> _pixelPaths = new();
+
+    /// <summary>
+    /// The kept paths of a level at this zoom. Null on the first frame at a zoom: while zooming every frame has another one,
+    /// and the whole level is more work than the part in view.
+    /// </summary>
+    private PixelPaths? PixelPathsFor(LevelGeometry level, double scale)
+    {
+        if (!_pixelPaths.TryGetValue(level, out var paths) || paths.Scale != scale)
+        {
+            _pixelPaths.AddOrUpdate(level, new PixelPaths { Scale = scale });
+            return null;
+        }
+        if (paths.Built) return paths;
+        paths.Built = true;
+        var links = new Dictionary<LinkLook, (StreamGeometry G, StreamGeometryContext C)>();
+        foreach (var link in level.Links)
+            for (var i = 0; i + 1 < link.Points.Length; i++)
+                AddPixelLine(Pixels(links, LinkLook.Of(link)), link.Points[i] * scale, link.Points[i + 1] * scale);
+        foreach (var (look, (geometry, context)) in links)
+        {
+            context.Dispose();
+            paths.Links.Add((look, geometry));
+        }
+        var rooms = new Dictionary<uint, (StreamGeometry G, StreamGeometryContext C)>();
+        using (var light = paths.LightEdges.Open())
+        using (var dark = paths.DarkEdges.Open())
+        {
+            light.SetFillRule(FillRule.NonZero);
+            dark.SetFillRule(FillRule.NonZero);
+            foreach (var room in level.Rooms)
+            {
+                var b = room.Bounds;
+                var r = OnPixels(new Rect(b.X * scale, b.Y * scale, Math.Max(2, b.Width * scale), Math.Max(2, b.Height * scale)));
+                AddRect(Pixels(rooms, room.Fill.ToUInt32()), r);
+                AddEdges(light, dark, r);
+            }
+        }
+        foreach (var (fill, (geometry, context)) in rooms)
+        {
+            context.Dispose();
+            paths.Rooms.Add((fill, geometry));
+        }
+        return paths;
+    }
+
+    /// <summary>
+    /// The centre moved by less than a pixel, so that the map's origin is on a whole pixel: panning then moves every line and
+    /// room by the same number of pixels, and their paths stay as they are.
+    /// </summary>
+    private static Point OnWholePixels(Point center, double scale, Size viewport) =>
+        new((viewport.Width / 2 - Math.Round(viewport.Width / 2 - center.X * scale)) / scale,
+            (viewport.Height / 2 - Math.Round(viewport.Height / 2 - center.Y * scale)) / scale);
+
+    private static Matrix PixelsToScreen(MapRenderState s, Size viewport) =>
+        Matrix.CreateTranslation(Math.Round(viewport.Width / 2 - s.Center.X * s.Scale), Math.Round(viewport.Height / 2 - s.Center.Y * s.Scale));
+
+    /// <summary>The pixel a coordinate is in. One on the border of two is in the second, whatever the rounding errors of its sum.</summary>
+    private static double PixelOf(double v) => Math.Floor(v + 1e-6);
+
     /// <summary>A box on whole pixels, at least one wide and high.</summary>
     private static Rect OnPixels(Rect r)
     {
-        double x = Math.Round(r.Left), y = Math.Round(r.Top);
-        return new Rect(x, y, Math.Max(1, Math.Round(r.Right) - x), Math.Max(1, Math.Round(r.Bottom) - y));
+        double x = PixelOf(r.Left + 0.5), y = PixelOf(r.Top + 0.5);
+        return new Rect(x, y, Math.Max(1, PixelOf(r.Right + 0.5) - x), Math.Max(1, PixelOf(r.Bottom + 0.5) - y));
     }
 
     /// <summary>The path of a colour, for boxes on whole pixels that may overlap (<see cref="DrawPixels"/>).</summary>
-    private static StreamGeometryContext Pixels(Dictionary<IBrush, (StreamGeometry G, StreamGeometryContext C)> paths, IBrush brush)
+    private static StreamGeometryContext Pixels<TKey>(Dictionary<TKey, (StreamGeometry G, StreamGeometryContext C)> paths, TKey brush) where TKey : notnull
     {
         if (paths.TryGetValue(brush, out var path)) return path.C;
         var geometry = new StreamGeometry();
@@ -500,7 +594,7 @@ public sealed class MapRenderer
     /// <summary>The line of <see cref="DrawPixelLine"/>, added to a path.</summary>
     private static void AddPixelLine(StreamGeometryContext g, Point from, Point to)
     {
-        int x0 = (int)Math.Floor(from.X), y0 = (int)Math.Floor(from.Y), x1 = (int)Math.Floor(to.X), y1 = (int)Math.Floor(to.Y);
+        int x0 = (int)PixelOf(from.X), y0 = (int)PixelOf(from.Y), x1 = (int)PixelOf(to.X), y1 = (int)PixelOf(to.Y);
         int dx = Math.Abs(x1 - x0), dy = -Math.Abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
         if (dx > 20000 || -dy > 20000) return; // far off screen
         void Rect(int x, int y, int w, int h) => AddRect(g, new Rect(x, y, w, h));

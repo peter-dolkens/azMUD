@@ -531,7 +531,9 @@ checkout above it.
   - cMUD's look: rooms have a light edge at the top and left and a dark one at the bottom and right (`HighlightColor`,
     `DimColor`), links are one pixel wide, and a link to another zone ends in a filled square labelled "to <zone>". The
     levels above and below are always drawn with their links, a quarter of a room to the upper left and lower right, solid
-    or outlined (`FillAbove`, `FillBelow`). Everything sits on whole pixels, as one path per colour built for each frame.
+    or outlined (`FillAbove`, `FillBelow`). Everything sits on whole pixels, as one path per colour. When
+    much of a big level is in view its paths are kept while the zoom stays the same: the view is centred to a whole pixel,
+    so panning moves them as they are.
   - azMUD's look: bordered rooms, links that get thicker with the zoom, and the neighbouring levels shaded in place when
     `FillAbove` or `FillBelow` is on. Big levels are drawn from cached paths.
   - Rooms are boxes at their centre coordinates, `DefSize` wide, filled with room colour, then kind colour, then
