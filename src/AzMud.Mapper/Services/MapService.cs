@@ -1070,6 +1070,8 @@ public sealed class MapService : IMapService
 
     public bool SetCurrentRoom(int id, bool clearQueue) => Tracker.SetCurrentRoom(id, clearQueue);
 
+    public void IgnoreRoomInfo(int count) => Tracker.IgnoreRoomInfo(count);
+
     int IMapService.GetRoomLink(int roomId, string direction)
     {
         var exit = Database.GetRoom(roomId) is null ? null : FindExit(roomId, direction);
