@@ -79,6 +79,8 @@ public class MapPreferencesTests
             "ConnectStub", "AlwaysConnect", "AutoDoor", "SaveDoorPath", "LookCommand", "GridXInc", "GridYInc",
             // Added with the Auto Connect, door and interface options (October 2026).
             "ShowOutput", "AutoConnect", "AutoConnectKeypad", "RoomHint", "DefDoor", "SendDoorDir",
+            // Follow my location: centre on every move (cMUD's AutoCenter key, December 2026).
+            "AutoCenter",
             // Added with the appearance and speedwalking options (October 2026).
             "ColorvNum", "RealCol", "FontName", "FontSize", "FontStyle", "FontCol", "Color", "RoomCol", "LineCol", "BelowCol", "AboveCol",
             "SelectCol", "GridCol", "PromptStepSafe", "PromptStepSlow", "BlankPrompt", "DoubleSpeed", "WalkRefresh", "ShowPath", "WarnWalk",
@@ -113,7 +115,7 @@ public class MapPreferencesTests
             byTab["Configuration/MUD Prompt"]);
         Assert.Equal("MapCapture", byTab["Configuration/Room data"][0]);
         Assert.Equal(["MapFailures"], byTab["Configuration/Failed moves"]);
-        Assert.Equal(["Snap", "ShowOutput", "AutoConnect", "AutoConnectKeypad", "ConnectStub", "RoomHint", "DragSelect", "AlwaysConnect",
+        Assert.Equal(["Snap", "AutoCenter", "ShowOutput", "AutoConnect", "AutoConnectKeypad", "ConnectStub", "RoomHint", "DragSelect", "AlwaysConnect",
             "GridXInc", "GridYInc"], byTab["Interface/Interface"]);
         Assert.Equal(["DoorString", "LockedDoorString", "DefDoor", "SendDoorDir", "AutoDoor", "LookCommand", "OpenDoors"], byTab["Strings and Doors/Strings and Doors"]);
         Assert.Equal(["MapWalkMode", "MapStepConfirm", "DoubleSpeed", "WalkRefresh", "ShowPath", "SaveDoorPath", "WarnWalk", "MapUseVnum",

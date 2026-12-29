@@ -132,6 +132,7 @@ public sealed partial class MapperViewModel : ViewModelBase
         View.Settings = MapRenderSettings.FromPreferences(prefs, _theme, UseCmudColors);
         View.SnapToGrid = prefs.Snap;
         View.DragSelect = prefs.DragSelect;
+        View.CentreEveryMove = prefs.AutoCenter;
         View.WalkOnDoubleClick = prefs.DoubleSpeed;
         // Map Preferences › Interface › Hint (RoomHint): the room tooltip, its @vars and %functions expanded by the session.
         var hint = prefs.RoomHint;

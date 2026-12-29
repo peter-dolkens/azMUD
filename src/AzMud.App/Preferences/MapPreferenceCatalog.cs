@@ -115,7 +115,7 @@ public static class MapPreferenceCatalog
         new("Configuration", FailedMovesPage,
             new MapPreferenceGroup(null, true, "MapFailures")),
         new("Interface", "Interface",
-            new(null, false, "Snap", "ShowOutput"),
+            new(null, false, "Snap", "AutoCenter", "ShowOutput"),
             new("Auto Connect", false, "AutoConnect", "AutoConnectKeypad", "ConnectStub"),
             new(null, false, "RoomHint"),
             new(AzMud, true, "DragSelect", "AlwaysConnect"),
@@ -281,6 +281,16 @@ public static class MapPreferenceCatalog
             "Shades the level above.", "Shade the level above");
         Switch("Snap", "Interface", "Interface", "Snap to grid", p => p.Snap, (p, v) => p.Snap = v,
             "Dragged rooms, new rooms and bends snap to the zone's grid. Also View › Grid › Snap to Grid.", "Snap rooms and bends to the grid");
+        list.Add(new MapIniOption(
+            new PreferenceDefinition("AutoCenter", "Interface", "Interface", "Follow my location", PreferenceKind.Choice, defaults.AutoCenter ? "1" : "0")
+            {
+                Scope = PreferenceScope.Profile,
+                Choices = [new("0", "Scroll when it reaches the edge"), new("1", "Keep it centred on every move")],
+                Help = "With Keep My Location Centred on (the map's right-click menu), how the map follows you: it scrolls only when " +
+                       "your room would go off the edge of the view, or it centres on your room after every move. Saved as the map's AutoCenter key.",
+                Keywords = "map ini AutoCenter auto centre center follow location scroll edge every move",
+            },
+            p => p.AutoCenter ? "1" : "0", (p, v) => p.AutoCenter = v == "1"));
         Switch("ConnectStub", "Interface", "Interface", "Only autoconnect stub exits", p => p.ConnectStub, (p, v) => p.ConnectStub = v,
             "When mapping, a move to where a room of the same name already is links to it, if its exit back is unexplored (a stub) or missing.",
             "Connect new rooms to unexplored exits");
