@@ -451,6 +451,7 @@ public sealed class RoomTracker
         if (Options.FastMoves && Mode == MapperMode.Follow && _queue.Count == 0 && PendingLook is null)
         {
             LastObservation = observation;
+            if (_ignoreRoomInfo > 0) _ignoreRoomInfo--; // one of a Fast walk's rooms, which a later #LOOK does not wait for
             // cMUD: "In Fast mode, the vNum will only update if you move one step at a time."
             if (_fastInFlight.TryDequeue(out var step) && step.Single && Database.GetRoom(step.RoomId) is { } reached)
                 UpdateVnumOnWalk(reached, observation);
@@ -1003,6 +1004,7 @@ public sealed class RoomTracker
     private void Enqueue(PendingMove move)
     {
         PendingLook = null; // a #LOOK/#FIND answers only the room it was asked in: a move makes it stale
+        _ignoreRoomInfo = 0; // a new move: the MUD's room output is tracked again (see IgnoreRoomInfo)
         if (Options.FastMoves && Mode == MapperMode.Follow)
         {
             // Fast: the move is taken as made, along the map's link, without waiting for the MUD. Nothing is queued.
@@ -1021,7 +1023,6 @@ public sealed class RoomTracker
             }
             return;
         }
-        _ignoreRoomInfo = 0; // a new move: the MUD's room output is tracked again (see IgnoreRoomInfo)
         _queue.Add(move);
         QueueChanged?.Invoke(this, EventArgs.Empty);
         ConfirmForcedMoves();

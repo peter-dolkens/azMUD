@@ -443,10 +443,18 @@ public sealed class MoveFailureDetector
         return false;
     }
 
-    /// <summary>Cancels the last queued move of <paramref name="tracker"/> when <paramref name="line"/> is a failure message. Returns true if it did.</summary>
+    /// <summary>
+    /// Cancels the last queued move of <paramref name="tracker"/> when <paramref name="line"/> is a failure message. Returns true
+    /// if it did. After a Fast walk nothing is queued: the failed step brings no room, so one fewer is passed over.
+    /// </summary>
     public bool Process(string line, RoomTracker tracker)
     {
-        if (tracker.Queue.Count == 0 || !IsFailure(line)) return false;
+        if ((tracker.Queue.Count == 0 && tracker.IgnoredRoomInfo == 0) || !IsFailure(line)) return false;
+        if (tracker.Queue.Count == 0)
+        {
+            tracker.IgnoreRoomInfo(tracker.IgnoredRoomInfo - 1);
+            return false;
+        }
         tracker.CancelMove();
         return true;
     }
