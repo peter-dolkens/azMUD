@@ -22,7 +22,10 @@ Under each timer are its buttons: start, pause, stop, reset, edit and delete. [[
 ```
 
 The Timers window floats at the top right of the output until you move or dock it, and its timers fill it. Set a font or a
-fixed size in the timers editor. A running timer goes on while azMUD is closed.
+fixed size in the timers editor. A running timer goes on while azMUD is closed or your
+computer sleeps. If it ends meanwhile it shows Done, and its commands do not run.
+
+In a condition, put a name with spaces in quotes: `#IF (%countdown("Ice Shield") > 0) {…}`.
 
 ## Alarms
 

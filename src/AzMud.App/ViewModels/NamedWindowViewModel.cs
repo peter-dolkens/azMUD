@@ -107,6 +107,9 @@ public sealed partial class NamedWindowViewModel(string name, int capacity, Acti
     /// <summary>The countdown timers shown at its top (the session's that name this window).</summary>
     public System.Collections.ObjectModel.ObservableCollection<CountdownViewModel> Timers { get; } = [];
 
+    /// <summary>It was opened to show timers (Layout › Panels), not by a script's #WIN.</summary>
+    public bool OpenedForTimers { get; set; }
+
     /// <summary>Opens the timers editor (the session's).</summary>
     public Action? EditTimers { get; set; }
 

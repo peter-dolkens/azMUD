@@ -307,7 +307,8 @@ internal static partial class CommandRegistrations
             return;
         }
         var window = c.Text(3).Trim();
-        ui.StartCountdown(name, duration, c.HasValue(2) ? c.Stored(2) : null, window.Length > 0 ? window : null);
+        if (!ui.StartCountdown(name, duration, c.HasValue(2) ? c.Stored(2) : null, window.Length > 0 ? window : null))
+            c.Error($"there are too many timers to add \"{name}\": delete some with #DELETETIMER");
     }
 
     /// <summary>Raises the <see cref="ZScriptEvents.Ui"/> fallback event (no user interface).</summary>

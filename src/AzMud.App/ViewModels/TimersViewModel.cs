@@ -29,7 +29,7 @@ public sealed partial class TimersViewModel : ViewModelBase
 
     public ObservableCollection<CountdownViewModel> Timers => _session.Countdowns;
 
-    public IReadOnlyList<string> Fonts { get; }
+    public ObservableCollection<string> Fonts { get; }
 
     /// <summary>The timer edited, or null for a new one.</summary>
     [ObservableProperty]
@@ -78,7 +78,9 @@ public sealed partial class TimersViewModel : ViewModelBase
     private void ShowFont()
     {
         var (font, size) = _session.NamedWindowFont(Window);
-        Font = font.Length == 0 ? SessionFont : Fonts.FirstOrDefault(f => string.Equals(f, font, StringComparison.OrdinalIgnoreCase)) ?? font;
+        var listed = font.Length == 0 ? SessionFont : Fonts.FirstOrDefault(f => string.Equals(f, font, StringComparison.OrdinalIgnoreCase));
+        if (listed is null) Fonts.Add(listed = font); // not on this computer: Save keeps it
+        Font = listed;
         FontSize = size > 0 ? (decimal)size : null;
     }
 
@@ -123,7 +125,8 @@ public sealed partial class TimersViewModel : ViewModelBase
             _session.SaveCountdowns();
             OnPropertyChanged(nameof(Heading));
         }
-        else Selected = _session.AddCountdown(name, Duration, Action, window);
+        else if (_session.AddCountdown(name, Duration, Action, window) is { } added) Selected = added;
+        else return Refuse($"A session has at most {SessionViewModel.MaxCountdowns} timers. Delete one first.");
         Message = $"{name} saved.";
         return true;
 

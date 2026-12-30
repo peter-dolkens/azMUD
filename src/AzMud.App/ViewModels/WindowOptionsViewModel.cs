@@ -16,7 +16,8 @@ public sealed partial class WindowOptionsViewModel : ViewModelBase
     public WindowOptionsViewModel(NamedWindowViewModel window, int sessionScrollback, IReadOnlyList<string>? fonts = null)
     {
         Fonts = [TimersViewModel.SessionFont, .. fonts ?? []];
-        Font = window.FontName.Length == 0 ? TimersViewModel.SessionFont : window.FontName;
+        Font = window.FontName.Length == 0 ? TimersViewModel.SessionFont : Fonts.FirstOrDefault(f => string.Equals(f, window.FontName, StringComparison.OrdinalIgnoreCase));
+        if (Font is null) Fonts = [.. Fonts, Font = window.FontName]; // not on this computer: Save keeps it
         FontSize = window.FontSize > 0 ? (decimal)window.FontSize : null;
         Window = window;
         SessionScrollback = sessionScrollback;

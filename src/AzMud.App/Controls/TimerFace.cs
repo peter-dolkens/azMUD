@@ -70,12 +70,38 @@ public sealed class TimerFace : Panel
     }
 }
 
-/// <summary>A window's timers: with <see cref="Fit"/> one above the other, each an equal share of the height; else in rows as wide as they are.</summary>
+/// <summary>The scroller of a window's timers: it tells the <see cref="TimersPanel"/> in it how high the room is.</summary>
+public sealed class TimersScroller : ScrollViewer
+{
+    protected override Type StyleKeyOverride => typeof(ScrollViewer);
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        TimersPanel.SetRoom(this, availableSize.Height);
+        return base.MeasureOverride(availableSize);
+    }
+}
+
+/// <summary>
+/// A window's timers: with <see cref="Fit"/> one above the other, each an equal share of the height (but never too low to
+/// read: they scroll then); else in rows as wide as they are.
+/// </summary>
 public sealed class TimersPanel : WrapPanel
 {
     public static readonly StyledProperty<bool> FitProperty = AvaloniaProperty.Register<TimersPanel, bool>(nameof(Fit));
 
-    static TimersPanel() => AffectsMeasure<TimersPanel>(FitProperty);
+    /// <summary>The height the <see cref="TimersScroller"/> around the panel has.</summary>
+    public static readonly AttachedProperty<double> RoomProperty =
+        AvaloniaProperty.RegisterAttached<TimersPanel, Control, double>("Room", double.PositiveInfinity, inherits: true);
+
+    /// <summary>The least height of a timer: its buttons, and its name and time in a small font.</summary>
+    public const double LeastRowHeight = 34;
+
+    static TimersPanel() => AffectsMeasure<TimersPanel>(FitProperty, RoomProperty);
+
+    public static double GetRoom(Control control) => control.GetValue(RoomProperty);
+
+    public static void SetRoom(Control control, double room) => control.SetValue(RoomProperty, room);
 
     public bool Fit
     {
@@ -85,10 +111,11 @@ public sealed class TimersPanel : WrapPanel
 
     protected override Size MeasureOverride(Size constraint)
     {
-        if (!Fit || Children.Count == 0 || double.IsInfinity(constraint.Height)) return base.MeasureOverride(constraint);
-        var share = constraint.WithHeight(constraint.Height / Children.Count);
-        foreach (var child in Children) child.Measure(share);
-        return new Size(Children.Max(c => c.DesiredSize.Width), constraint.Height);
+        var room = GetRoom(this);
+        if (!Fit || Children.Count == 0 || double.IsInfinity(room)) return base.MeasureOverride(constraint);
+        var height = Math.Max(LeastRowHeight, room / Children.Count);
+        foreach (var child in Children) child.Measure(constraint.WithHeight(height));
+        return new Size(Children.Max(c => c.DesiredSize.Width), height * Children.Count);
     }
 
     protected override Size ArrangeOverride(Size finalSize)

@@ -319,9 +319,9 @@ public class CountdownTests
         (window.Width, window.Height) = (306, 200);
         Run(tab, "#COUNTDOWN {Stone Skin} 15m");
         Shot("timers-2.png");
-        var tops = view.GetVisualDescendants().OfType<DockPanel>().Where(p => p.Classes.Contains("timerRow")).Select(p => p.TranslatePoint(default, view)!.Value.Y).ToArray();
-        Assert.Equal(2, tops.Length);
-        Assert.InRange(tops[1] - tops[0], 80, 115);
+        var shares = view.GetVisualDescendants().OfType<TimersPanel>().Single().Children.Select(c => c.Bounds).ToArray();
+        Assert.Equal([100, 100], shares.Select(b => b.Height)); // half the window each, one under the other
+        Assert.Equal([0, 100], shares.Select(b => b.Y));
         Run(tab, "#COUNTDOWN Food 5m;#COUNTDOWN Invisibility 90");
         Shot("timers-4.png");
         Assert.Equal(4, Rows().Length);
@@ -358,7 +358,7 @@ public class CountdownTests
             now += TimeSpan.FromMinutes(20);
             CountdownStore.Save(file, [timer.Save()]);
             now += TimeSpan.FromMinutes(10);
-            var saved = Assert.Single(CountdownStore.Load(file));
+            var saved = Assert.Single(CountdownStore.Load(file).Timers);
             Assert.Equal(timer.Action, saved.Action);
             Assert.Equal("30:00", Make(saved).TimeText);
             now += TimeSpan.FromHours(2);

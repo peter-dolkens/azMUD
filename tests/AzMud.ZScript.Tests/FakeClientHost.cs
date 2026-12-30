@@ -822,6 +822,33 @@ public sealed class FakeUi : IClientUi
 
     public int OpenDialogs => _prompts.Count + _picks.Count + _yesNos.Count;
 
+    /// <summary>The session's countdown timers; null (the default) for a UI that has none.</summary>
+    public List<CountdownInfo>? Timers { get; set; }
+    public int MaxTimers { get; set; } = int.MaxValue;
+    public List<string> TimerCalls { get; } = new();
+
+    public IReadOnlyList<CountdownInfo>? Countdowns => Timers;
+
+    public bool StartCountdown(string name, TimeSpan duration, string? action, string? window)
+    {
+        TimerCalls.Add($"start {name} {duration.TotalSeconds} {action ?? "-"} {window ?? "-"}");
+        if (Timers!.Count >= MaxTimers) return false;
+        Timers.Add(new CountdownInfo(name, CountdownState.Running, duration, CountdownDuration.Format(duration), window ?? "Timers"));
+        return true;
+    }
+
+    public bool ControlCountdown(string name, CountdownAction action)
+    {
+        TimerCalls.Add($"{action} {name}");
+        return true;
+    }
+
+    public bool SetCountdownRemaining(string name, TimeSpan remaining)
+    {
+        TimerCalls.Add($"left {name} {remaining.TotalSeconds}");
+        return true;
+    }
+
     public void WindowText(string window, StyledLine? line) => WindowLines.Add((window, line?.Text));
     public void ShowMessage(string text, TimeSpan duration) => Messages.Add((text, duration));
     public void SetCommandLine(string text, bool select) => CommandLines.Add((text, select));

@@ -686,6 +686,7 @@ Example: with `ToDo = {kill orc|kill goblin|kill orc}`, `#LOOPDB %countlist(@ToD
 azMUD's: the whole seconds a timer (`#SETTIMER`) has left. 0 when it is stopped or done, and -1 when there is no timer of that name. A second argument sets the time left: a stopped or finished timer starts with it, a paused one stays paused, and 0 ends a running one, so its action runs.
 
 - `#IF (%countdown(Shield) > 0) {#ECHO Shield holds.} {cast shield}`
+- `#IF (%countdown("Ice Shield") > 0) {...}`: in a condition, a name with spaces needs quotes.
 - `#SHOW Shield: %countdown(Shield) seconds`
 - `#CALL %countdown(Shield, 45)` sets it to 45 seconds.
 

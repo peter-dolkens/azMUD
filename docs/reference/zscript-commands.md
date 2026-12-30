@@ -5531,10 +5531,11 @@ Commands azMUD adds; cMUD 3.34 does not have them.
 **Semantics**
 
 - Makes a countdown timer, shown in a window, and starts it from its full time. If there is a timer of that name it is changed and started again; an *action* or *window* left out keeps the timer's own.
-- *duration* is in seconds (`120`), `minutes:seconds` (`2:00`), `hours:minutes:seconds` (`00:02:00`) or with units (`2m`, `1h 30m`, `45s`, `1d`). It may be a variable, or a sum in seconds (`{@minutes*60}`).
+- *duration* is in seconds (`120`), `minutes:seconds` (`2:00`), `hours:minutes:seconds` (`00:02:00`) or with units (`2m`, `1h 30m`, `45s`, `1d`). It may be a variable, or a sum in seconds (`{@minutes*60}`), which is worked out when `#SETTIMER` runs: `#STARTTIMER` later uses the same time. (A variable typed in the timers editor is read each time the timer starts.)
 - The *action* runs once, when the timer reaches zero. It may start the timer again.
 - The window opens if it is closed, without taking the keyboard from the command line. A window that does not exist yet is made.
-- Timers are kept in the session's folder (`timers.json`). A running one goes on while azMUD is closed; if it ends meanwhile it shows Done and the action does not run.
+- Timers are kept in the session's folder (`timers.json`). A running one goes on while azMUD is closed or the computer sleeps; if it ends meanwhile it shows Done and the action does not run.
+- A session has at most 200 timers; one more is an error.
 - Not to be confused with `#TIMER`, the tick timer. For a repeating job or a time of day, use `#ALARM`.
 
 **Examples**
@@ -5556,7 +5557,7 @@ Commands azMUD adds; cMUD 3.34 does not have them.
 **Semantics**
 
 - Starts a stopped or finished timer from its full time, or goes on with a paused one from where it was. A running timer is left alone (`#RESETTIMER` starts that one over).
-- If the duration is a variable, it is read now.
+- If the timers editor has a variable for its duration, it is read now.
 - A name no timer has is an error. Upper and lower case do not matter, and a name with spaces may go without braces.
 
 **Examples**
@@ -5613,7 +5614,7 @@ Commands azMUD adds; cMUD 3.34 does not have them.
 
 **Semantics**
 
-- Puts the timer back to its full time without changing what it is doing: a running one runs on from there, a paused or stopped one waits. If the duration is a variable, it is read again.
+- Puts the timer back to its full time without changing what it is doing: a running one runs on from there, a paused or stopped one waits. If the timers editor has a variable for its duration, it is read again.
 - A name no timer has is an error. Upper and lower case do not matter, and a name with spaces may go without braces.
 
 **Examples**

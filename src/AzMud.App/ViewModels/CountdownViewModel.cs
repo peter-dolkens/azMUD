@@ -62,6 +62,9 @@ public sealed partial class CountdownViewModel : ViewModelBase
 
     public TimeSpan Remaining => IsRunning ? Later(_endsAt - _now()) : _remaining;
 
+    /// <summary>How long ago a timer still running should have ended (<see cref="Tick"/> ends it).</summary>
+    public TimeSpan Overdue => IsRunning ? Later(_now() - _endsAt) : TimeSpan.Zero;
+
     /// <summary>A button (or a script) changed the timer: the session keeps it, shows its window and ticks it.</summary>
     public event Action<CountdownViewModel>? Changed;
 
@@ -202,14 +205,15 @@ public sealed partial class CountdownViewModel : ViewModelBase
         switch (saved.State)
         {
             case CountdownState.Running when saved.EndsAt is { } ends && ends > _now():
-                _endsAt = ends;
+                // The computer's clock may have been wrong when it was saved.
+                _endsAt = ends - _now() > CountdownDuration.Longest ? _now() + CountdownDuration.Longest : ends;
                 State = CountdownState.Running;
                 Show();
                 break;
             case CountdownState.Running or CountdownState.Done:
                 Finish();
                 break;
-            case CountdownState.Paused when saved.RemainingSeconds is > 0 and < 32_000_000:
+            case CountdownState.Paused when saved.RemainingSeconds > 0 && saved.RemainingSeconds <= CountdownDuration.Longest.TotalSeconds:
                 _remaining = TimeSpan.FromSeconds(saved.RemainingSeconds);
                 State = CountdownState.Paused;
                 Show();

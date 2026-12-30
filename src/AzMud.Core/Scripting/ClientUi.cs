@@ -235,8 +235,9 @@ public interface IClientUi
     /// <summary>
     /// Adds the timer <paramref name="name"/> or changes the one of that name, and starts it from its full duration. A null
     /// <paramref name="action"/> (what runs when it is done) or <paramref name="window"/> keeps the timer's.
+    /// False when the session has as many timers as it can.
     /// </summary>
-    void StartCountdown(string name, TimeSpan duration, string? action, string? window) { }
+    bool StartCountdown(string name, TimeSpan duration, string? action, string? window) => false;
 
     /// <summary>Presses one of a timer's buttons. False when there is no such timer (or its duration can't be read).</summary>
     bool ControlCountdown(string name, CountdownAction action) => false;

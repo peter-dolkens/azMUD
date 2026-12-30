@@ -39,9 +39,6 @@
       <Setter Property="Grid.RowSpan" Value="2" />
       <Setter Property="MaxHeight" Value="Infinity" />
     </Style>
-    <Style Selector="Border#TimersArea.fit ScrollViewer.timers">
-      <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
-    </Style>
     <Style Selector="Border#TimersArea.fit c|TimersPanel">
       <Setter Property="Fit" Value="True" />
     </Style>
@@ -100,8 +97,8 @@
           <MenuItem Header="Window Options…" Command="{Binding OpenOptionsCommand}" />
         </ContextMenu>
       </Border.ContextMenu>
-      <ScrollViewer Classes="timers" HorizontalScrollBarVisibility="Disabled">
-        <ItemsControl x:Name="TimerRows" ItemsSource="{Binding Timers}" Margin="4,2">
+      <c:TimersScroller HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="TimerRows" ItemsSource="{Binding Timers}" Margin="4,0">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
               <c:TimersPanel />
@@ -127,7 +124,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-      </ScrollViewer>
+      </c:TimersScroller>
     </Border>
     <c:MudOutputView x:Name="OutputView" Grid.Row="1" IsVisible="{Binding !ShowsOnlyTimers}"
                      Classes.noScroll="{Binding !IsScrolling}"

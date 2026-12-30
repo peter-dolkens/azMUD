@@ -594,7 +594,7 @@ public sealed partial class SessionViewModel : ViewModelBase, IDisposable
     /// <summary>Closes the current session: detaches the mapper (saving the view state and the map) and saves the profile.</summary>
     private void CloseSession()
     {
-        CloseCountdowns();
+        StopCountdowns(); // SessionViewModel.Timers.cs
         DetachScripting();
         Mapper.Attach(null);
         var mapper = _sessionMapper;
@@ -614,6 +614,7 @@ public sealed partial class SessionViewModel : ViewModelBase, IDisposable
             if (Shell.Library.Profiles.Contains(old.Profile)) Shell.Library.Save(old.Profile);
         }
         else if (mapper is not null) SaveMapperProfile(mapper);
+        CloseCountdowns(); // after onExit, which may change them
         SaveMapCommand.NotifyCanExecuteChanged();
     }
 

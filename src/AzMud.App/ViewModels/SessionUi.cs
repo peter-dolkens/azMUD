@@ -214,8 +214,8 @@ internal sealed class SessionUi(SessionViewModel owner, ClientMudSession session
     public IReadOnlyList<CountdownInfo>? Countdowns =>
         Current && Dispatcher.UIThread.CheckAccess() ? owner.Countdowns.Select(t => t.Info).ToList() : null;
 
-    public void StartCountdown(string name, TimeSpan duration, string? action, string? window) =>
-        OnUi(() => owner.StartCountdown(name, duration, action, window));
+    public bool StartCountdown(string name, TimeSpan duration, string? action, string? window) =>
+        Current && Dispatcher.UIThread.CheckAccess() && owner.StartCountdown(name, duration, action, window);
 
     public bool ControlCountdown(string name, CountdownAction action) =>
         Current && Dispatcher.UIThread.CheckAccess() && owner.ControlCountdown(name, action);

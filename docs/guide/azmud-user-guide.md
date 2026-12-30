@@ -142,7 +142,7 @@ or from a trigger.
 
 The window opens at the top right of the output and stays in front. Move it, resize it, or dock it like any other panel;
 it opens again where you left it. Layout › Panels and Layout › Float Panel list it, also while it is closed. The timers
-fill the window: one has all of it, two have half each, and so on. To choose the font or a fixed size yourself, use the
+fill the window: one has all of it, two have half each, and so on, until they would be too small to read: then they scroll. To choose the font or a fixed size yourself, use the
 timers editor, or right-click the window and choose **Window Options…**. Clear the size to have them fill the window again.
 
 **Commands**
@@ -185,7 +185,7 @@ Do something only while a timer runs, or say how long is left:
 #ALIAS bash {#IF (%countdown(Bash) > 0) {#ECHO Bash is ready in %countdown(Bash) seconds.} {~bash;#SETTIMER Bash 30}}
 ```
 
-Keep the length in a variable, to change it in one place:
+Keep the length in a variable, to change it in one place (`#SETTIMER` reads it when it runs):
 
 ```
 #VAR ShieldTime 2:30
@@ -206,8 +206,12 @@ Show a timer at the top of your chat window instead:
 
 **Good to know**
 
-- Put a name with spaces in braces: `#PAUSETIMER {Ice Shield}`.
-- Each session keeps its own timers. A running one goes on while azMUD is closed. If it ends meanwhile it shows Done, and its commands do not run.
+- Put a name with spaces in braces: `#PAUSETIMER {Ice Shield}`. In a condition, put it in quotes: `#IF (%countdown("Ice Shield") > 0)`.
+- Each session keeps its own timers. A running one goes on while azMUD is closed or the computer sleeps. If it ends meanwhile it shows Done, and its commands do not run.
+- Timers go on while you are disconnected, and their commands run then too.
+- With the same session open in two tabs, the first one has the saved timers. Timers made in the second are not saved.
+- A session has at most 200 timers.
+- cMUD does not have these commands: a script that uses them does not work there, and timers are not part of an export.
 - `#TIMER` is something else: the tick timer, which counts down to the MUD's tick. For a repeating job, or one at a fixed time of day, use `#ALARM`.
 
 ## Packages and the package editor
