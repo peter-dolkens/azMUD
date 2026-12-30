@@ -580,7 +580,8 @@ public sealed class RoomTracker
 
     /// <summary>
     /// <c>#LOOK</c>: loads the observed name, description and exits into the current room. Unexplored stubs the MUD does not
-    /// list go; links to other rooms stay, as the MUD may leave out a hidden exit.
+    /// list go; links to other rooms stay, as the MUD may leave out a hidden exit. A room shown without any exits (dark, "Exits:
+    /// none") says nothing about them: all stay, as in cMUD.
     /// </summary>
     private TrackResult ReloadFromLook(RoomObservation obs)
     {
@@ -608,7 +609,7 @@ public sealed class RoomTracker
                 Editor.SetProperty(room, nameof(MapRoom.Flags), room.Flags | RoomFlags.RealVnum);
             }
             if (obs.Flags is { } flags && room.UserString != flags) Editor.SetProperty(room, nameof(MapRoom.UserString), flags);
-            if (obs.Exits is not null) ReloadExits(room, obs);
+            if (obs.Exits is { Count: > 0 }) ReloadExits(room, obs);
             var cleared = room.Flags & ~RoomFlags.ReloadAll;
             if (cleared != room.Flags) Editor.SetProperty(room, nameof(MapRoom.Flags), cleared);
         }
@@ -789,7 +790,7 @@ public sealed class RoomTracker
                 Editor.SetProperty(room, nameof(MapRoom.Description), desc);
             flags &= ~RoomFlags.ReloadDescription;
         }
-        if (obs.Exits is not null)
+        if (obs.Exits is { Count: > 0 }) // none shown: reloaded the next time, as in cMUD
         {
             if (room.ReloadExits) ReloadExits(room, obs);
             flags &= ~RoomFlags.ReloadExits;
