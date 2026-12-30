@@ -387,6 +387,11 @@ public sealed class FakeWindowService : IWindowService, IScriptDialogService, IM
         return Task.CompletedTask;
     }
 
+    /// <summary>The timers editors shown (again for each click).</summary>
+    public List<TimersViewModel> TimersEditors { get; } = new();
+
+    public void ShowTimers(TimersViewModel timers) => TimersEditors.Add(timers);
+
     /// <summary>The command editors shown; <see cref="EditCommandEditor"/> edits the text and presses Send or Cancel.</summary>
     public List<CommandEditorViewModel> CommandEditors { get; } = new();
 

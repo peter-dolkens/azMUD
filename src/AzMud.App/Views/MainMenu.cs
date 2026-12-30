@@ -264,6 +264,7 @@ public static class MainMenu
             Item("Command History…", vm.CommandHistoryCommand, PlatformInfo.IsMacOS ? Gesture(Key.Y) : Gesture(Key.H)),
             Item("Script Debugger", vm.ShowDebuggerCommand, Gesture(Key.D, KeyModifiers.Alt)),
             Item("Status Window", vm.ShowStatusWindowCommand),
+            Item("Timers…", vm.ShowTimersCommand),
             claudeAssistant,
             Separator(),
             Item("Statistics…", vm.StatisticsCommand),
@@ -297,6 +298,24 @@ public static class MainMenu
                 {
                     Command = vm.ToggleFloatPanelCommand, CommandParameter = tool.Id,
                     ToggleType = MenuItemToggleType.CheckBox, IsChecked = layout.IsFloating(tool),
+                });
+            }
+            // The timers' windows are listed while they are closed too: picking one opens it.
+            foreach (var name in vm.Active.ClosedTimerWindows())
+            {
+                if (!named)
+                {
+                    named = true;
+                    panels.Items.Add(new NativeMenuItemSeparator());
+                    floating.Items.Add(new NativeMenuItemSeparator());
+                }
+                panels.Items.Add(new NativeMenuItem(name)
+                {
+                    Command = vm.TogglePanelCommand, CommandParameter = ToolIds.Window(name), ToggleType = MenuItemToggleType.CheckBox,
+                });
+                floating.Items.Add(new NativeMenuItem(name)
+                {
+                    Command = vm.ToggleFloatPanelCommand, CommandParameter = ToolIds.Window(name), ToggleType = MenuItemToggleType.CheckBox,
                 });
             }
         }
@@ -385,6 +404,7 @@ public static class MainMenu
             // azMUD's own user guide.
             Help("Getting Started", "Getting started"),
             Help("Importing from cMUD and zMUD", "Importing from cMUD and zMUD"),
+            Help("Timers", "Timers"),
             Help("Differences from cMUD", "Differences from cMUD"),
             Separator(),
             Help("Language Reference", "zScript language reference"),

@@ -13,8 +13,12 @@ public sealed partial class WindowOptionsViewModel : ViewModelBase
     /// <summary>The timestamp choices: the session's (<c>ShowTimeWindows</c>), always, never.</summary>
     public static IReadOnlyList<string> TimestampChoices { get; } = ["As the session's windows", "Always", "Never"];
 
-    public WindowOptionsViewModel(NamedWindowViewModel window, int sessionScrollback)
+    public WindowOptionsViewModel(NamedWindowViewModel window, int sessionScrollback, IReadOnlyList<string>? fonts = null)
     {
+        Fonts = [TimersViewModel.SessionFont, .. fonts ?? []];
+        Font = window.FontName.Length == 0 ? TimersViewModel.SessionFont : Fonts.FirstOrDefault(f => string.Equals(f, window.FontName, StringComparison.OrdinalIgnoreCase));
+        if (Font is null) Fonts = [.. Fonts, Font = window.FontName]; // not on this computer: Save keeps it
+        FontSize = window.FontSize > 0 ? (decimal)window.FontSize : null;
         Window = window;
         SessionScrollback = sessionScrollback;
         HasCommandLine = window.HasCommandLine;
@@ -32,6 +36,14 @@ public sealed partial class WindowOptionsViewModel : ViewModelBase
 
     /// <summary>The session's scrollback for capture windows (<c>MemChild</c>).</summary>
     public int SessionScrollback { get; }
+
+    /// <summary>The font choices: the session's output font, then the system's.</summary>
+    public IReadOnlyList<string> Fonts { get; }
+
+    [ObservableProperty] public partial string? Font { get; set; }
+
+    /// <summary>The font size, or null for the session's.</summary>
+    [ObservableProperty] public partial decimal? FontSize { get; set; }
 
     [ObservableProperty] public partial bool HasCommandLine { get; set; }
 
@@ -76,6 +88,8 @@ public sealed partial class WindowOptionsViewModel : ViewModelBase
         Window.WordWrap = WordWrap;
         Window.ScrollbackLines = OwnScrollback ? Math.Clamp(ScrollbackLines, MinScrollback, MaxScrollback) : 0;
         Window.Timestamps = TimestampIndex switch { 1 => "1", 2 => "0", _ => "" };
+        Window.FontName = Font is null or TimersViewModel.SessionFont ? "" : Font;
+        Window.FontSize = (double)(FontSize ?? 0);
         Saved = true;
         CloseRequested?.Invoke(this, EventArgs.Empty);
     }

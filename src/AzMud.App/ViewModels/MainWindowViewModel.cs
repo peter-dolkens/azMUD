@@ -678,6 +678,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void TogglePanel(string? id)
     {
         if (id is not null && _active.Layout.FindTool(id) is { } tool) _active.Layout.Toggle(tool);
+        else _active.OpenTimerWindow(id); // a closed window of timers
         if (id == ToolIds.Map && Preferences.MapperDocked != _active.IsMapperVisible)
         {
             Preferences.MapperDocked = _active.IsMapperVisible;
@@ -689,7 +690,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void ToggleFloatPanel(string? id)
     {
-        if (id is null || _active.Layout.FindTool(id) is not { } tool) return;
+        if (id is null) return;
+        if (_active.Layout.FindTool(id) is null) _active.OpenTimerWindow(id);
+        if (_active.Layout.FindTool(id) is not { } tool) return;
         if (_active.Layout.IsFloating(tool)) _active.Layout.DockBack(tool);
         else _active.Layout.Float(tool);
     }
@@ -805,6 +808,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         return new PreferencesViewModel(context, page, sessionScope && context.Session is not null);
     }
 
+    /// <summary>The system's font families, by name.</summary>
+    internal IReadOnlyList<string> FontNames() =>
+        FontManager.Current.SystemFonts.Select(f => f.Name).Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList();
+
     /// <summary>
     /// What the Preferences window and Map Preferences edit for a tab: the registry, and the tab's session (if one is
     /// open), with its suggestions; the Preferences window's Mapper page opens the tab's Map Preferences.
@@ -815,7 +822,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
         return new PreferencesContext(Prefs, profile, profile is null ? null : tab.WindowName is { Length: > 0 } w ? w : profile.Name)
         {
             Suggestions = tab.PreferenceSuggestions(),
-            FontFamilies = () => FontManager.Current.SystemFonts.Select(f => f.Name).Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList(),
+            FontFamilies = FontNames,
             OpenUri = Windows.OpenUri,
             OpenMapPreferences = page => tab.Mapper.ShowMapPreferencesAsync(page),
             FeatureAvailable = feature => feature == AzMud.App.Preferences.PreferenceCatalog.ClaudeFeature && Claude.IsAvailable,
