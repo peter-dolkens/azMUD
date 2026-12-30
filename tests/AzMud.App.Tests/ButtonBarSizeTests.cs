@@ -286,4 +286,133 @@ public sealed class ButtonBarSizeTests : IDisposable
         Ui.Drain();
         Assert.Equal(fits, DockRect(View(tab)).Height, 1.0);
     }
+
+    /// <summary>However many buttons there are, half of the split stays for the output.</summary>
+    [AvaloniaTheory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void ABarOfHugeButtons_LeavesTheOutputHalfOfTheRoom(int bar)
+    {
+        var tab = Open(count: bar == 1 ? 60 : 3, bar: bar, width: 900, height: 600);
+        _vm.Prefs.Set(bar == 1 ? "DefButtonHeight" : "DefButtonWidth", tab.Session!.Profile, bar == 1 ? "80" : "1500");
+        Ui.Drain();
+        var dock = DockRect(View(tab, bar));
+        var output = In(_window!.ActiveView!.Document!);
+        var (bars, rest) = bar == 1 ? (dock.Height, output.Height) : (dock.Width, output.Width);
+        Assert.InRange(bars / (bars + rest), 0.48, 0.505);
+    }
+
+    [AvaloniaFact]
+    public void TheSplitterOfABarAtTheEdge_ResizesNothing()
+    {
+        var tab = Open();
+        var view = View(tab);
+        var (bar, output) = (DockRect(view), In(_window!.ActiveView!.Document!));
+        var splitter = In(_window.GetVisualDescendants().OfType<ProportionalStackPanelSplitter>()
+            .Single(s => s.IsEffectivelyVisible && In(s).Top >= bar.Bottom - 1 && In(s).Bottom <= output.Top + 1));
+        Drag(splitter.Center, new Point(0, 80));
+        Assert.Equal(bar, DockRect(view));
+        Assert.Equal(output, In(_window.ActiveView.Document!));
+    }
+
+    [AvaloniaFact]
+    public void ABarDownASideBetweenPanes_KeepsItsWidthWhenEitherSplitterMovesThem()
+    {
+        var tab = Open(bar: 3, width: 1400, height: 700);
+        tab.Layout.Restore(LayoutSerializer.Deserialize("""
+            { "version": 1, "root": { "type": "split", "id": "main", "orientation": "horizontal", "children": [
+              { "type": "tools", "id": "dock.left", "alignment": "left", "proportion": 0.25, "items": [ { "id": "window:chat", "name": "chat" } ] },
+              { "type": "tools", "id": "dock.buttons3", "alignment": "left", "proportion": 0.3, "items": [ { "id": "buttons3" } ] },
+              { "type": "documents", "id": "documents", "proportion": 0.45, "items": [ { "id": "output" } ] } ] } }
+            """)!, mapOpen: false);
+        Ui.Drain();
+        var view = View(tab, 3);
+        var width = DockRect(view).Width;
+        var widest = Buttons(view).Max(b => b.Bounds.Width);
+        Assert.InRange(width, widest, widest + 20);
+        var splitters = _window!.GetVisualDescendants().OfType<ProportionalStackPanelSplitter>().Where(s => s.IsEffectivelyVisible).ToList();
+        Assert.Equal(2, splitters.Count);
+        foreach (var splitter in splitters)
+        {
+            var (chat, output) = (ChatRect(tab), In(_window.ActiveView!.Document!));
+            Drag(In(splitter).Center, new Point(70, 0));
+            Assert.Equal(chat.Width + 70, ChatRect(tab).Width, 2.0);
+            Assert.Equal(output.Width - 70, In(_window.ActiveView.Document!).Width, 2.0);
+            Assert.Equal(width, DockRect(view).Width, 1.0);
+        }
+    }
+
+    /// <summary>The panes around a bar are found again as they were left, in a window of the same size and of another.</summary>
+    [AvaloniaFact]
+    public void ALayoutSavedWithBars_LoadsAsItWas()
+    {
+        var tab = Open();
+        tab.WindowText("chat", null);
+        Ui.Drain();
+        tab.Layout.DockAt(tab.Layout.WindowTool(tab.FindNamedWindow("chat")!)!, DockIds.Bottom);
+        Ui.Drain();
+        var gap = new Rect(ChatRect(tab).TopLeft - new Point(0, 4), new Size(200, 4));
+        Drag(gap.Center, new Point(0, -90));
+        var (bar, chat, output) = (DockRect(View(tab)), ChatRect(tab), In(_window!.ActiveView!.Document!));
+        var saved = LayoutSerializer.Serialize(tab.Layout.Capture());
+
+        // Something else in between.
+        Drag(new Rect(ChatRect(tab).TopLeft - new Point(0, 4), new Size(200, 4)).Center, new Point(0, 150));
+        Assert.NotEqual(chat, ChatRect(tab));
+        tab.Layout.Factory.CloseDockable(tab.Layout.ButtonBar);
+        Ui.Drain();
+
+        for (var again = 0; again < 3; again++) // saved and loaded over and over, nothing creeps
+        {
+            tab.Layout.Restore(LayoutSerializer.Deserialize(saved)!, mapOpen: false);
+            Ui.Drain();
+            Same(bar, DockRect(View(tab)));
+            Same(chat, ChatRect(tab));
+            Same(output, In(_window.ActiveView!.Document!));
+            saved = LayoutSerializer.Serialize(tab.Layout.Capture());
+        }
+
+        _window.Height = 700;
+        Ui.Drain();
+        Assert.Equal(bar.Height, DockRect(View(tab)).Height, 1.0);
+        Assert.Equal(chat.Height / output.Height, ChatRect(tab).Height / In(_window.ActiveView!.Document!).Height, 0.02);
+
+        static void Same(Rect expected, Rect actual)
+        {
+            Assert.Equal(expected.Top, actual.Top, 1.5);
+            Assert.Equal(expected.Bottom, actual.Bottom, 1.5);
+        }
+    }
+
+    [AvaloniaFact]
+    public void ABarMovedToAnotherEdge_FitsItsButtonsThere()
+    {
+        var tab = Open(bar: 2, width: 1400, height: 900);
+        var view = View(tab, 2);
+        var height = DockRect(view).Height;
+        Assert.InRange(height, Buttons(view)[0].Bounds.Height, Buttons(view)[0].Bounds.Height + 10);
+        _vm.Prefs.Set("Toolbar2", tab.Session!.Profile, "right");
+        Ui.Drain();
+        view = View(tab, 2);
+        var widest = Buttons(view).Max(b => b.Bounds.Width);
+        Assert.InRange(DockRect(view).Width, widest, widest + 20);
+        Assert.True(DockRect(view).Height > 400);
+        Assert.InRange(In(_window!.ActiveView!).Right - DockRect(view).Right, -1, 1);
+        _vm.Prefs.Set("Toolbar2", tab.Session.Profile, "bottom");
+        Ui.Drain();
+        Assert.Equal(height, DockRect(View(tab, 2)).Height, 1.0);
+    }
+
+    private Rect ChatRect(SessionViewModel tab) =>
+        In(_window!.ActiveView!.ToolView(tab.Layout.WindowTool(tab.FindNamedWindow("chat")!)!)!.FindAncestorOfType<ToolDockControl>()!);
+
+    private void Drag(Point from, Point by)
+    {
+        using (_window!.CaptureRenderedFrame()) { } // hit testing goes by what was last rendered
+        _window!.MouseDown(from, MouseButton.Left);
+        _window.MouseMove(from + by / 4);
+        _window.MouseMove(from + by);
+        _window.MouseUp(from + by, MouseButton.Left);
+        Ui.Drain();
+    }
 }

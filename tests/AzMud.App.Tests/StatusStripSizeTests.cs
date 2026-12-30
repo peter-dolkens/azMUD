@@ -117,6 +117,17 @@ public sealed class StatusStripSizeTests : IDisposable
         Ui.Drain();
         Assert.True(DockRect(view).Height > one + 15, $"{one} → {DockRect(view).Height}");
         Assert.True(DockRect(view).Contains(PartsRect(view)));
+        foreach (var more in tab.StatusStrip.Gauges.Skip(6).ToList()) tab.StatusStrip.Gauges.Remove(more);
+        Ui.Drain();
+        Assert.Equal(one, DockRect(view).Height, 1.0);
+    }
+
+    [AvaloniaFact]
+    public void AStripOfManyGauges_LeavesTheOutputHalfOfTheRoom()
+    {
+        var tab = Open(gauges: 200, width: 800, height: 600);
+        var (strip, output) = (DockRect(View(tab)), In(_window!.ActiveView!.Document!));
+        Assert.InRange(strip.Height / (strip.Height + output.Height), 0.48, 0.505);
     }
 
     [AvaloniaFact]
