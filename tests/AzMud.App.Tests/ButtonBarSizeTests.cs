@@ -336,7 +336,7 @@ public sealed class ButtonBarSizeTests : IDisposable
         Assert.All(splitters, s => Assert.NotSame(Cursor.Default, s.Cursor));
         foreach (var splitter in splitters)
         {
-            var (chat, output) = (ChatRect(tab), In(_window.ActiveView!.Document!));
+            var (chat, output) = (ChatRect(tab), In(_window!.ActiveView!.Document!));
             Drag(In(splitter).Center, new Point(70, 0));
             Assert.Equal(chat.Width + 70, ChatRect(tab).Width, 2.0);
             Assert.Equal(output.Width - 70, In(_window.ActiveView.Document!).Width, 2.0);
@@ -412,9 +412,9 @@ public sealed class ButtonBarSizeTests : IDisposable
     {
         using (_window!.CaptureRenderedFrame()) { } // hit testing goes by what was last rendered
         _window!.MouseDown(from, MouseButton.Left);
-        _window.MouseMove(from + by / 4);
-        _window.MouseMove(from + by);
-        _window.MouseUp(from + by, MouseButton.Left);
+        _window!.MouseMove(from + by / 4);
+        _window!.MouseMove(from + by);
+        _window!.MouseUp(from + by, MouseButton.Left);
         Ui.Drain();
     }
 }
