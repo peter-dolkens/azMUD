@@ -1,13 +1,16 @@
 using System.Globalization;
 using AzMud.App.Preferences;
 using AzMud.App.Services;
+using AzMud.App.Session;
 using AzMud.App.Tests.Support;
 using AzMud.App.ViewModels;
 using AzMud.App.Views;
 using AzMud.Mapper.Model;
+using AzMud.Mapper.UI;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace AzMud.App.Tests;
@@ -254,6 +257,120 @@ public class MapPreferencesTests
         // %pref still reads and writes the mapper's preferences, and the window shows what it wrote.
         h.ViewModel.Prefs.Script(h.Profile, "MapCapture", "Text");
         Assert.Equal("Text", ((ChoicePreferenceItem)Create(h).Item("MapCapture")!).Selected!.Value);
+    }
+
+    /// <summary>
+    /// Appearance › Map style and the room edge colours, Interface › Flat view of the zone list and Speedwalking › Center
+    /// map after every movement: they work as soon as they are applied, and in the next session that opens the map.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task The_map_style_edge_colours_flat_zone_list_and_centring_work_at_once_and_when_the_map_is_opened_again()
+    {
+        var edges = (Light: Color.FromRgb(0x12, 0xAB, 0x34), Dark: Color.FromRgb(0xAB, 0x12, 0x78));
+        await using var h = await LoopbackHarness.StartAsync(createMap: MapWithSubZone);
+        var ini = Path.ChangeExtension(h.Mapper.Map!.Database.FilePath!, ".ini");
+        var window = new MapHostWindow { DataContext = h.MapperView, Width = 900, Height = 700 };
+        window.Show();
+        Ui.Drain();
+        Assert.Equal((false, false), (Shows(h, edges.Light), Shows(h, edges.Dark)));
+        Assert.True(Nested(h));
+        Assert.False(await CentresAsync(h));
+
+        var vm = Create(h);
+        Assert.Equal("cMUD", ((ChoicePreferenceItem)vm.Item("ClassicLook")!).Selected!.Value);
+        ((ColorPreferenceItem)vm.Item("MapHighlightColor")!).Text = "#12AB34";
+        ((ColorPreferenceItem)vm.Item("MapDimColor")!).Text = "#AB1278";
+        ((BoolPreferenceItem)vm.Item("FlatZone")!).IsChecked = true;
+        ((BoolPreferenceItem)vm.Item("AutoCenter")!).IsChecked = true;
+        vm.ApplyCommand.Execute(null);
+        Ui.Drain();
+        Assert.Equal((true, true), (Shows(h, edges.Light), Shows(h, edges.Dark)));
+        Assert.False(Nested(h));
+        Assert.True(await CentresAsync(h));
+
+        // The next session on the map.
+        await using (var again = await LoopbackHarness.StartAsync(createMap: path => { MapWithSubZone(path); File.Copy(ini, Path.ChangeExtension(path, ".ini"), true); }))
+        {
+            var second = new MapHostWindow { DataContext = again.MapperView, Width = 900, Height = 700 };
+            second.Show();
+            Ui.Drain();
+            Assert.Equal((true, true), (Shows(again, edges.Light), Shows(again, edges.Dark)));
+            Assert.False(Nested(again));
+            Assert.True(await CentresAsync(again));
+            Assert.Equal("#AB1278", ((ColorPreferenceItem)Create(again).Item("MapDimColor")!).Text, ignoreCase: true);
+            second.Close();
+        }
+
+        // azMUD's style has no raised edges, now and next time.
+        vm = Create(h);
+        var style = (ChoicePreferenceItem)vm.Item("ClassicLook")!;
+        style.Selected = style.Choices.Single(c => c.Value == "azMUD");
+        vm.ApplyCommand.Execute(null);
+        Ui.Drain();
+        Assert.Equal((false, false), (Shows(h, edges.Light), Shows(h, edges.Dark)));
+        window.Close();
+        await using var third = await LoopbackHarness.StartAsync(createMap: path => { MapWithSubZone(path); File.Copy(ini, Path.ChangeExtension(path, ".ini"), true); });
+        Assert.Equal((false, false), (Shows(third, edges.Light), Shows(third, edges.Dark)));
+        Assert.Equal("azMUD", ((ChoicePreferenceItem)Create(third).Item("ClassicLook")!).Selected!.Value);
+    }
+
+    /// <summary>A map whose .ini was written before there was a Map style is shown in cMUD's look.</summary>
+    [AvaloniaFact]
+    public async Task A_map_with_an_older_ini_is_shown_in_cMUDs_look()
+    {
+        await using var h = await LoopbackHarness.StartAsync(createMap: path =>
+        {
+            LoopbackMud.CreateMap(path);
+            File.WriteAllText(Path.ChangeExtension(path, ".ini"), "[Options]\r\nShowTested=1\r\n[Colors]\r\nHighlightColor=3451666\r\n");
+        });
+        Assert.True(h.Mapper.Map!.Preferences.ShowTested); // the .ini was read
+        Assert.True(Shows(h, Color.FromRgb(0x12, 0xAB, 0x34)));
+        Assert.Equal("cMUD", ((ChoicePreferenceItem)Create(h).Item("ClassicLook")!).Selected!.Value);
+    }
+
+    private static void MapWithSubZone(string path)
+    {
+        var db = LoopbackMud.CreateMap(path);
+        db.CreateZone("Cellar", db.Zones.Single().Id);
+        db.Save();
+    }
+
+    private static bool Nested(LoopbackHarness h) => h.MapperView.ZoneItems.Single(z => z.Name == "Cellar").Guides is { Count: > 0 };
+
+    /// <summary>The colour is somewhere on the map as it is drawn.</summary>
+    private static bool Shows(LoopbackHarness h, Color color)
+    {
+        using var bmp = MapImageExporter.Render(h.MapperView.View, new Avalonia.PixelSize(500, 400));
+        var pixels = new byte[500 * 400 * 4];
+        var handle = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try { bmp.CopyPixels(new Avalonia.PixelRect(0, 0, 500, 400), handle.AddrOfPinnedObject(), pixels.Length, 500 * 4); }
+        finally { handle.Free(); }
+        var (first, third) = bmp.Format == Avalonia.Platform.PixelFormats.Rgba8888 ? (color.R, color.B) : (color.B, color.R);
+        for (var i = 0; i < pixels.Length; i += 4)
+            if (pixels[i] == first && pixels[i + 1] == color.G && pixels[i + 2] == third) return true;
+        return false;
+    }
+
+    /// <summary>Goes a room east and back in the middle of the view: does the view move with it?</summary>
+    private static async Task<bool> CentresAsync(LoopbackHarness h)
+    {
+        var view = h.MapperView.View;
+        h.MapperView.FollowCurrentRoom = true;
+        h.Mapper.Teleport(h.Key(1001));
+        Ui.Drain();
+        view.Scale = 0.1;
+        view.CenterOnRoom(h.Key(1001));
+        var before = view.Center;
+        h.ViewModel.Input.Submit("east");
+        await Ui.WaitUntil(() => h.CurrentVnum != 1001 && view.CurrentRoomId == h.Mapper.Map!.CurrentRoomId, what: "the room to the east");
+        Ui.Drain();
+        var room = h.Mapper.Map!.Database.GetRoom(view.CurrentRoomId)!;
+        Assert.True(view.IsFullyVisible(room.Id));
+        var moved = view.Center != before;
+        if (moved) Assert.Equal(new Avalonia.Point(room.X, room.Y), view.Center);
+        h.ViewModel.Input.Submit("west");
+        await Ui.WaitUntil(() => h.CurrentVnum == 1001, what: "back");
+        return moved;
     }
 
     [AvaloniaFact]
