@@ -1515,6 +1515,7 @@ it elsewhere (tests, portable installs). `AppPaths` is the single source of trut
     layout.json                the docking layout (AppPaths.SessionLayoutFile)
     layouts/<name>.json        layouts saved with Layout › Save Layout As…
     history.txt                the command history, when saved (AppPaths.SessionHistoryFile)
+    timers.json                the countdown timers (Session/CountdownStore; timers.damaged.json: a copy of a damaged one)
   layouts/default.json         Layout › Save Layout as Default: the layout sessions without their own start with
   packages/<package>/          the shared package library
     package.pkg | package.azmud.json, plus any assets
@@ -1526,8 +1527,8 @@ it elsewhere (tests, portable installs). `AppPaths` is the single source of trut
   Renaming a session renames its folder on the next save, unless the session is open (`SessionFolders.InUse`): then
   the folder moves after it closes. `SessionFolders` records which folder each profile uses, so the store, the script
   engines, the mapper and the importers always agree. Paths inside the folder are saved relative to it, so a session
-  folder can be copied or moved as a unit. Deleting a session deletes `session.azmud.json`, `layout.json` and
-  `history.txt`; its maps, logs and data files are kept.
+  folder can be copied or moved as a unit. Deleting a session deletes `session.azmud.json`, `layout.json`,
+  `history.txt` and `timers.json`; its maps, logs and data files are kept.
 * **Maps**: see *Mapper* (New Map in the session folder, Open Map in place, imports copied by default).
 * **Package library** (`PackageLibrary`, for the package editor): `List()`, `Find(name)`, `Import(source, name?)` (a
   `.pkg` is copied as `package.pkg`, a native `.azmud.json` as `package.azmud.json`, XML/text exports converted to

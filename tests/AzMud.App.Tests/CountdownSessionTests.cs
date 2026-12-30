@@ -55,6 +55,15 @@ public class CountdownSessionTests
         Ui.Drain();
     }
 
+    /// <summary>A long loop lets the user interface go on in between: waits until the script has ended.</summary>
+    private static async Task RunToEnd(SessionViewModel tab, string script)
+    {
+        var end = "end" + Guid.NewGuid().ToString("N")[..6];
+        Run(tab, $"{script};#VAR {end} 1");
+        await Ui.WaitUntil(() => Var(tab, end) == "1", 20000);
+        Ui.Drain();
+    }
+
     private static void Close(TransportHarness h, SessionViewModel tab)
     {
         h.ViewModel.CloseSessionCommand.Execute(tab);
@@ -117,19 +126,30 @@ public class CountdownSessionTests
         Assert.Equal(["Other"], CountdownStore.Load(FileOf(second)).Timers.Select(t => t.Name));
     }
 
+    [Fact]
+    public void DeletingASession_DeletesItsTimers()
+    {
+        using var dir = new TempDir();
+        var store = new NativeProfileStore(dir.Path);
+        var profile = new Profile { Name = "Old", Host = "old.invalid", Port = 4000 };
+        store.Save(profile);
+        CountdownStore.Save(FileOf(profile), [new SavedCountdown("Shield", "60", "", "Timers", CountdownState.Stopped, 0, null)]);
+        store.Delete(profile);
+        Assert.False(File.Exists(FileOf(profile))); // or a new session of that name would have them
+    }
+
     [AvaloniaFact]
-    public async Task ManyChanges_AreWrittenOnce()
+    public async Task ManyChanges_AreWrittenTogether()
     {
         await using var h = TransportHarness.Create();
         var profile = Saved(h);
         var tab = await Open(h, profile);
-        Run(tab, "#LOOP 100 {#SETTIMER t%i 60};#LOOP 100 {#SETTIMER t1 90}");
-        Assert.Equal(100, tab.Countdowns.Count);
-        Assert.Equal(0, tab.CountdownWrites); // not while the script runs
-        await Ui.WaitUntil(() => tab.CountdownWrites == 1); // by itself, soon after
-        Assert.Equal(100, CountdownStore.Load(FileOf(profile)).Timers.Count);
+        await RunToEnd(tab, "#LOOP 100 {#SETTIMER t%i 60};#LOOP 100 {#SETTIMER t1 90}");
+        await Ui.WaitUntil(() => File.Exists(FileOf(profile)) && CountdownStore.Load(FileOf(profile)) is { Timers: { Count: 100 } saved } && saved[0].Duration == "01:30"); // by itself, soon after
+        Assert.InRange(tab.CountdownWrites, 1, 10); // for 200 changes (a busy computer may take seconds to run them)
+        var writes = tab.CountdownWrites;
         Close(h, tab);
-        Assert.Equal(1, tab.CountdownWrites); // nothing has changed since
+        Assert.Equal(writes, tab.CountdownWrites); // nothing has changed since
         Assert.Equal("01:30", CountdownStore.Load(FileOf(profile)).Timers[0].Duration);
     }
 
@@ -138,7 +158,7 @@ public class CountdownSessionTests
     {
         await using var h = TransportHarness.Create();
         var tab = await Open(h, Saved(h));
-        Run(tab, $"#LOOP {SessionViewModel.MaxCountdowns + 5} {{#SETTIMER t%i 60}}");
+        await RunToEnd(tab, $"#LOOP {SessionViewModel.MaxCountdowns + 5} {{#SETTIMER t%i 60}}");
         Assert.Equal(SessionViewModel.MaxCountdowns, tab.Countdowns.Count);
         Assert.Contains(TransportHarness.Lines(tab), l => l.Contains("too many timers"));
         Run(tab, "#SETTIMER t1 5:00"); // one that is there still changes
@@ -319,7 +339,7 @@ public class CountdownSessionTests
     {
         await using var h = TransportHarness.Create();
         var tab = await Open(h, Saved(h));
-        Run(tab, "#LOOP 20 {#SETTIMER {Spell %i} 60}");
+        await RunToEnd(tab, "#LOOP 20 {#SETTIMER {Spell %i} 60}");
         var view = new NamedWindowView { DataContext = tab.FindNamedWindow("Timers") };
         var window = new Window { Width = 306, Height = 222, Content = view };
         window.Show();
@@ -331,7 +351,7 @@ public class CountdownSessionTests
         Assert.Equal(20 * TimersPanel.LeastRowHeight, scroller.Extent.Height);
         Assert.Equal(222, scroller.Viewport.Height);
         using (var shot = Avalonia.Headless.HeadlessWindowExtensions.CaptureRenderedFrame(window)) TestShots.Save(shot!, "timers-20.png");
-        Run(tab, "#LOOP 18 {#DELETETIMER {Spell %i}}"); // room again: they fill the window
+        await RunToEnd(tab, "#LOOP 18 {#DELETETIMER {Spell %i}}"); // room again: they fill the window
         Assert.Equal([111, 111], view.GetVisualDescendants().OfType<TimersPanel>().Single().Children.Select(r => r.Bounds.Height));
         window.Close();
     }

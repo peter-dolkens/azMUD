@@ -107,7 +107,7 @@ public sealed class NativeProfileStore(string sessionsDirectory) : IProfileStore
             _folders.Remove(profile);
         }
         if (folder is null || !System.IO.Directory.Exists(folder)) return;
-        foreach (var name in new[] { SessionPaths.ProfileFileName, SessionPaths.LayoutFileName, SessionPaths.HistoryFileName })
+        foreach (var name in new[] { SessionPaths.ProfileFileName, SessionPaths.LayoutFileName, SessionPaths.HistoryFileName, AzMud.App.Session.CountdownStore.FileName })
         {
             var f = Path.Combine(folder, name);
             if (File.Exists(f)) File.Delete(f);

@@ -295,7 +295,7 @@ Everything is in `~/.azMUD` (`%USERPROFILE%\.azMUD` on Windows):
 
 - `azMUD.json`: the preferences.
 - `sessions/<session>/`: one folder per session, with its settings (`session.azmud.json`), its map, logs, sounds,
-  scripts and window layout. A session folder can be copied or moved as it is.
+  scripts, timers and window layout. A session folder can be copied or moved as it is.
 - `packages/<package>/`: the shared package library.
 
 Passwords are not in these files: they are in the system's password store. Files imported from cMUD are copied in;
