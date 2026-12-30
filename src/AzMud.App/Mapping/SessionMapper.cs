@@ -852,7 +852,9 @@ public sealed class SessionMapper : IDisposable
     {
         if (line.IsLocal || Map is not { } map) return;
         var text = line.Text;
-        if (_failures.Process(text, map.Tracker))
+        // The answers to commands sent together run on after the prompt of the one before: "<100hp> You can't go that way."
+        var answer = _lastPrompt is { Length: > 0 } prompt && text.StartsWith(prompt, StringComparison.Ordinal) ? text[prompt.Length..].TrimStart() : text;
+        if (_failures.Process(answer, map.Tracker))
         {
             _capture?.Reset();
             return;

@@ -451,6 +451,7 @@ public sealed class RoomTracker
         if (Options.FastMoves && Mode == MapperMode.Follow && _queue.Count == 0 && PendingLook is null)
         {
             LastObservation = observation;
+            if (_ignoreRoomInfo > 0) _ignoreRoomInfo--; // one of a Fast walk's rooms, which a later #LOOK does not wait for
             // cMUD: "In Fast mode, the vNum will only update if you move one step at a time."
             if (_fastInFlight.TryDequeue(out var step) && step.Single && Database.GetRoom(step.RoomId) is { } reached)
                 UpdateVnumOnWalk(reached, observation);
@@ -580,7 +581,8 @@ public sealed class RoomTracker
 
     /// <summary>
     /// <c>#LOOK</c>: loads the observed name, description and exits into the current room. Unexplored stubs the MUD does not
-    /// list go; links to other rooms stay, as the MUD may leave out a hidden exit.
+    /// list go; links to other rooms stay, as the MUD may leave out a hidden exit. A room shown without any exits (dark, "Exits:
+    /// none") says nothing about them: all stay, as in cMUD.
     /// </summary>
     private TrackResult ReloadFromLook(RoomObservation obs)
     {
@@ -608,7 +610,7 @@ public sealed class RoomTracker
                 Editor.SetProperty(room, nameof(MapRoom.Flags), room.Flags | RoomFlags.RealVnum);
             }
             if (obs.Flags is { } flags && room.UserString != flags) Editor.SetProperty(room, nameof(MapRoom.UserString), flags);
-            if (obs.Exits is not null) ReloadExits(room, obs);
+            if (obs.Exits is { Count: > 0 }) ReloadExits(room, obs);
             var cleared = room.Flags & ~RoomFlags.ReloadAll;
             if (cleared != room.Flags) Editor.SetProperty(room, nameof(MapRoom.Flags), cleared);
         }
@@ -789,7 +791,7 @@ public sealed class RoomTracker
                 Editor.SetProperty(room, nameof(MapRoom.Description), desc);
             flags &= ~RoomFlags.ReloadDescription;
         }
-        if (obs.Exits is not null)
+        if (obs.Exits is { Count: > 0 }) // none shown: reloaded the next time, as in cMUD
         {
             if (room.ReloadExits) ReloadExits(room, obs);
             flags &= ~RoomFlags.ReloadExits;
@@ -1002,6 +1004,7 @@ public sealed class RoomTracker
     private void Enqueue(PendingMove move)
     {
         PendingLook = null; // a #LOOK/#FIND answers only the room it was asked in: a move makes it stale
+        _ignoreRoomInfo = 0; // a new move: the MUD's room output is tracked again (see IgnoreRoomInfo)
         if (Options.FastMoves && Mode == MapperMode.Follow)
         {
             // Fast: the move is taken as made, along the map's link, without waiting for the MUD. Nothing is queued.
@@ -1020,7 +1023,6 @@ public sealed class RoomTracker
             }
             return;
         }
-        _ignoreRoomInfo = 0; // a new move: the MUD's room output is tracked again (see IgnoreRoomInfo)
         _queue.Add(move);
         QueueChanged?.Invoke(this, EventArgs.Empty);
         ConfirmForcedMoves();
