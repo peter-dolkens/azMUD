@@ -308,9 +308,10 @@ public sealed class ButtonBarSizeTests : IDisposable
         var tab = Open();
         var view = View(tab);
         var (bar, output) = (DockRect(view), In(_window!.ActiveView!.Document!));
-        var splitter = In(_window.GetVisualDescendants().OfType<ProportionalStackPanelSplitter>()
-            .Single(s => s.IsEffectivelyVisible && In(s).Top >= bar.Bottom - 1 && In(s).Bottom <= output.Top + 1));
-        Drag(splitter.Center, new Point(0, 80));
+        var splitter = _window.GetVisualDescendants().OfType<ProportionalStackPanelSplitter>()
+            .Single(s => s.IsEffectivelyVisible && In(s).Top >= bar.Bottom - 1 && In(s).Bottom <= output.Top + 1);
+        Assert.Same(Cursor.Default, splitter.Cursor); // nor says it would
+        Drag(In(splitter).Center, new Point(0, 80));
         Assert.Equal(bar, DockRect(view));
         Assert.Equal(output, In(_window.ActiveView.Document!));
     }
@@ -332,6 +333,7 @@ public sealed class ButtonBarSizeTests : IDisposable
         Assert.InRange(width, widest, widest + 20);
         var splitters = _window!.GetVisualDescendants().OfType<ProportionalStackPanelSplitter>().Where(s => s.IsEffectivelyVisible).ToList();
         Assert.Equal(2, splitters.Count);
+        Assert.All(splitters, s => Assert.NotSame(Cursor.Default, s.Cursor));
         foreach (var splitter in splitters)
         {
             var (chat, output) = (ChatRect(tab), In(_window.ActiveView!.Document!));
