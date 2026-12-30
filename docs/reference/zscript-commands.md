@@ -236,7 +236,7 @@ The categories come from the help's Scripting Reference pages (`cmud_ref_*`) and
 | Paths | `#BACKUP` `#MAP` `#MARK` `#PATH` `#PATHHIGH` `#RECORD` `#RETRACE` `#UNPATH` (v3) |
 | Speedwalking (slow walk) | `#OK` `#PAUSE` `#SLOW` `#STEP` `#STOP` `#WALK` |
 | Tick timer | `#T?` `#TIMER` `#TSET` `#TZERO` |
-| Timers in a window (azMUD) | `#COUNTDOWN` `#DELETETIMER` `#PAUSETIMER` `#RESETTIMER` `#SETTIMER` `#STARTTIMER` `#STOPTIMER` |
+| Countdowns (azMUD) | `#COUNTDOWN` `#UNCOUNTDOWN` |
 | Sounds and external programs | `#BEEP` `#CALL` `#COM` `#DDE` `#LAUNCH` `#MEDIA` `#PLAY` `#PLUGIN` `#URL` |
 | DDE/COM | `#CALL` `#COM` `#DDE` |
 | Other script languages | `#LUA` (cMUD) `#MSS` `#SCRIPT` `#SS` |
@@ -3460,6 +3460,7 @@ Entry layout:
   - *id* may be the trigger id or its pattern.
   - With no id, the last suspended trigger is resumed.
 - v2.0+: *id* may be a **thread** name or numeric ID. The help text says "to suspend" here, a copy-paste slip; it resumes.
+- azMUD: *id* may also be the name of a paused countdown (`#COUNTDOWN`), when no thread, alarm or trigger has it.
 
 **Example:** `#ALARM {+4} {#RESUME ex}`, `#ALARM "ex" {+5} {#ECHO 5 seconds elapsed}`, `#SUSPEND ex`. After 9 seconds the message is shown.
 
@@ -4210,6 +4211,7 @@ Entry layout:
 - Suspends timing of an alarm or Wait-type trigger. The pattern may be used as the id.
 - With no id, the last trigger created is suspended.
 - v2.0+: *id* may be a thread name or ID, which suspends that thread.
+- azMUD: *id* may also be the name of a countdown (`#COUNTDOWN`), when no thread, alarm or trigger has it. `#RESUME` needs its name to go on with it.
 - It is listed among the commands that suspend the current thread (Threads page).
 
 **Example:** see `#RESUME`.
@@ -5503,145 +5505,65 @@ Commands azMUD adds; cMUD 3.34 does not have them.
 
 ### #COUNTDOWN
 
-**Syntax:** `#COUNTDOWN [name [duration|start|pause|resume|stop|reset|delete] [{action}] [{window}]]`
+**Syntax:** `#COUNTDOWN [name [duration [{commands} [place [left top]]]]]` or `#COUNTDOWN name start|pause|resume|stop|reset|delete`
 
 - **Min. abbreviation:** `#COUNTDOWN`
-- **Params:** p1 `String` (optional) — the timer's name; p2 `String` (optional) — a duration, or what to do; p3 `CommandStore` (optional) — the commands to run at zero; p4 `WindowName` (optional) — the window that shows it (`Timers`)
+- **Params:** p1 `String` (optional): the countdown's name; p2 `String` (optional): how long it runs, or what to do; p3 `CommandStore` (optional): the commands to run at zero; p4 `WindowName` (optional): where to show it; p5, p6 `Expression` (optional): its left and top in pixels, on a button bar or over the output
 
 **Semantics**
 
-- All the timer commands in one. With a duration it is `#SETTIMER`; with a word it does what the command of that name does (`#COUNTDOWN Shield pause` is `#PAUSETIMER Shield`, and `start` and `resume` are both `#STARTTIMER`).
-- With only a name, starts that timer. With no arguments, lists the timers and the time each has left.
-
-**Examples**
-
-- `#COUNTDOWN {Shield} {15m} {#ECHO Shield is down.}`
-- `#COUNTDOWN Shield pause`
-- `#COUNTDOWN` lists them: `Shield: 14:32 paused (duration 15:00, window Timers)`
-
-**See also:** [Timers](Timers), `#SETTIMER`, `#STARTTIMER`, `#PAUSETIMER`, `#STOPTIMER`, `#RESETTIMER`, `#DELETETIMER`, `%countdown`
-
-### #SETTIMER
-
-**Syntax:** `#SETTIMER name duration [{action}] [{window}]`
-
-- **Min. abbreviation:** `#SETTIMER`
-- **Params:** p1 `String` — the timer's name; p2 `String` — how long it runs; p3 `CommandStore` (optional) — the commands to run at zero; p4 `WindowName` (optional) — the window that shows it (`Timers`)
-
-**Semantics**
-
-- Makes a countdown timer, shown in a window, and starts it from its full time. If there is a timer of that name it is changed and started again; an *action* or *window* left out keeps the timer's own.
-- *duration* is in seconds (`120`), `minutes:seconds` (`2:00`), `hours:minutes:seconds` (`00:02:00`) or with units (`2m`, `1h 30m`, `45s`, `1d`). It may be a variable, or a sum in seconds (`{@minutes*60}`), which is worked out when `#SETTIMER` runs: `#STARTTIMER` later uses the same time. (A variable typed in the timers editor is read each time the timer starts.)
-- The *action* runs once, when the timer reaches zero. It may start the timer again.
-- The window opens if it is closed, without taking the keyboard from the command line. A window that does not exist yet is made.
-- Timers are kept in the session's folder (`timers.json`). A running one goes on while azMUD is closed or the computer sleeps; if it ends meanwhile it shows Done and the action does not run.
-- A session has at most 200 timers; one more is an error.
+- azMUD's own. Makes a countdown and starts it: a gauge with its name and time that empties as the time runs out. If there is one of that name, it is changed and started again; *commands* or a *place* left out (or `{}`) keep what it has, as `#ALARM` and `#GAUGE` do with an id that exists.
+- *duration* is in seconds (`120`), `minutes:seconds` (`2:00`), `hours:minutes:seconds` (`00:02:00`) or with units (`2m`, `1h 30m`, `45s`, `1d`). It may be a variable, or a sum in seconds (`{@minutes*60}`), which is worked out when `#COUNTDOWN` runs. (A variable typed in the countdowns editor is read each time the countdown starts.)
+- The *commands* run once, when it reaches zero. They may start it again.
+- *place* is one of:
+  - `statusbar`: the status bar, beside the gauges. This is where a new countdown goes when no place is given.
+  - `1` to `4`: that button bar, after its buttons, or at *left* and *top* on it.
+  - `0`: over the output, at *left* and *top* (as a button with Toolbar 0).
+  - a window's name: the top of that window. A window that does not exist is made, and a closed one opens, without taking the keyboard from the command line.
+- With a word instead of a duration:
+  - `start` or `resume` (or only the name) starts a stopped or finished one from its full time, or goes on with a paused one.
+  - `pause` holds it where it is.
+  - `stop` goes back to the full time and waits. The commands do not run.
+  - `reset` goes back to the full time without changing whether it runs.
+  - `delete` removes it.
+- `#SUSPEND name`, `#RESUME name` and `#UNCOUNTDOWN name` pause it, go on with it and remove it, as for cMUD's own settings.
+- With no arguments, lists the countdowns with the time each has left.
+- A click on it starts or pauses it; its right-click menu has everything else. With Layout › Lock Buttons off it is dragged to another bar or over the output, as buttons are.
+- Countdowns are kept in the session's folder (`timers.json`). A running one goes on while azMUD is closed or the computer sleeps; if it ends meanwhile it shows Done and its commands do not run.
+- A session has at most 200; one more is an error.
 - Not to be confused with `#TIMER`, the tick timer. For a repeating job or a time of day, use `#ALARM`.
 
 **Examples**
 
-- `#SETTIMER Shield 120`
-- `#SETTIMER {Ice Shield} 00:02:00 {#ECHO Shield is down.}`
-- `#TRIGGER {^Your skin turns to stone} {#SETTIMER {Stone Skin} {@StoneTime} {cast stone skin}}`
-- `#SETTIMER {Food} {30m} {eat bread} {Chat}` shows it at the top of the window Chat.
+- `#COUNTDOWN Shield 120`
+- `#COUNTDOWN {Ice Shield} 00:02:00 {#ECHO Shield is down.}`
+- `#TRIGGER {^Your skin turns to stone} {#COUNTDOWN {Stone Skin} {@StoneTime} {cast stone skin}}`
+- `#COUNTDOWN Bash 30 {} 1` shows it on button bar 1.
+- `#COUNTDOWN Bash 30 {} 0 10 200` shows it over the output, 10 pixels from the left and 200 from the top.
+- `#COUNTDOWN Food 30m {eat bread} {Buffs}` shows it at the top of the window Buffs.
+- `#COUNTDOWN Shield pause`
+- `#COUNTDOWN` lists them: `Shield: 14:32 paused (duration 15:00, status bar)`
 
-**See also:** [Timers](Timers), `#STARTTIMER`, `#PAUSETIMER`, `#STOPTIMER`, `#RESETTIMER`, `#DELETETIMER`, `#COUNTDOWN`, `%countdown`
+**See also:** [Countdowns](Countdowns), `#UNCOUNTDOWN`, `%countdown`, `#SUSPEND`, `#RESUME`, `#ALARM`, `#GAUGE`
 
-### #STARTTIMER
+### #UNCOUNTDOWN
 
-**Syntax:** `#STARTTIMER name`
+**Syntax:** `#UNCOUNTDOWN name`
 
-- **Min. abbreviation:** `#STARTTIMER`
-- **Params:** p1 `String` — the timer's name
-
-**Semantics**
-
-- Starts a stopped or finished timer from its full time, or goes on with a paused one from where it was. A running timer is left alone (`#RESETTIMER` starts that one over).
-- If the timers editor has a variable for its duration, it is read now.
-- A name no timer has is an error. Upper and lower case do not matter, and a name with spaces may go without braces.
-
-**Examples**
-
-- `#STARTTIMER Shield`
-- `#PAUSETIMER Shield`, and later `#STARTTIMER Shield` to go on
-
-**See also:** [Timers](Timers), `#SETTIMER`, `#PAUSETIMER`, `#STOPTIMER`, `#RESETTIMER`, `#DELETETIMER`, `#COUNTDOWN`, `%countdown`
-
-### #PAUSETIMER
-
-**Syntax:** `#PAUSETIMER name`
-
-- **Min. abbreviation:** `#PAUSETIMER`
-- **Params:** p1 `String` — the timer's name
+- **Min. abbreviation:** `#UNCOUNTDOWN`
+- **Params:** p1 `String`: the countdown's name
 
 **Semantics**
 
-- Holds a running timer where it is. `#STARTTIMER` goes on from there. A timer that is not running is left alone.
-- A name no timer has is an error. Upper and lower case do not matter, and a name with spaces may go without braces.
+- azMUD's own. Removes the countdown. Its commands do not run. Delete in its right-click menu and `#COUNTDOWN name delete` do the same.
+- A name no countdown has is an error. Upper and lower case do not matter, and a name with spaces may go without braces.
 
 **Examples**
 
-- `#PAUSETIMER Shield`
-- `#TRIGGER {^You fall asleep} {#PAUSETIMER {Ice Shield}}`
+- `#UNCOUNTDOWN Shield`
+- `#COUNTDOWN Potion 5m {#ECHO Potion worn off.;#UNCOUNTDOWN Potion}` removes itself when it is done.
 
-**See also:** [Timers](Timers), `#SETTIMER`, `#STARTTIMER`, `#STOPTIMER`, `#RESETTIMER`, `#DELETETIMER`, `#COUNTDOWN`, `%countdown`
-
-### #STOPTIMER
-
-**Syntax:** `#STOPTIMER name`
-
-- **Min. abbreviation:** `#STOPTIMER`
-- **Params:** p1 `String` — the timer's name
-
-**Semantics**
-
-- Stops the timer and puts it back to its full time. Its action does not run. `#STARTTIMER` starts it again; to take it out of the window, use `#DELETETIMER`.
-- A name no timer has is an error. Upper and lower case do not matter, and a name with spaces may go without braces.
-
-**Examples**
-
-- `#STOPTIMER Shield`
-- `#TRIGGER {^Your shield shatters} {#STOPTIMER Shield;#ECHO Shield broken!}`
-
-**See also:** [Timers](Timers), `#SETTIMER`, `#STARTTIMER`, `#PAUSETIMER`, `#RESETTIMER`, `#DELETETIMER`, `#COUNTDOWN`, `%countdown`
-
-### #RESETTIMER
-
-**Syntax:** `#RESETTIMER name`
-
-- **Min. abbreviation:** `#RESETTIMER`
-- **Params:** p1 `String` — the timer's name
-
-**Semantics**
-
-- Puts the timer back to its full time without changing what it is doing: a running one runs on from there, a paused or stopped one waits. If the timers editor has a variable for its duration, it is read again.
-- A name no timer has is an error. Upper and lower case do not matter, and a name with spaces may go without braces.
-
-**Examples**
-
-- `#RESETTIMER Shield`
-- `#TRIGGER {^Your shield glows brighter} {#RESETTIMER Shield}`
-
-**See also:** [Timers](Timers), `#SETTIMER`, `#STARTTIMER`, `#PAUSETIMER`, `#STOPTIMER`, `#DELETETIMER`, `#COUNTDOWN`, `%countdown`
-
-### #DELETETIMER
-
-**Syntax:** `#DELETETIMER name`
-
-- **Min. abbreviation:** `#DELETETIMER`
-- **Params:** p1 `String` — the timer's name
-
-**Semantics**
-
-- Removes the timer. Its action does not run. The bin under the timer does the same.
-- A name no timer has is an error. Upper and lower case do not matter, and a name with spaces may go without braces.
-
-**Examples**
-
-- `#DELETETIMER Shield`
-- `#SETTIMER {Potion} {5m} {#ECHO Potion worn off.;#DELETETIMER Potion}` removes itself when it is done.
-
-**See also:** [Timers](Timers), `#SETTIMER`, `#STARTTIMER`, `#PAUSETIMER`, `#STOPTIMER`, `#RESETTIMER`, `#COUNTDOWN`, `%countdown`
+**See also:** [Countdowns](Countdowns), `#COUNTDOWN`, `%countdown`
 
 ### #ROOMKIND
 

@@ -1,31 +1,56 @@
-# Timers, alarms and the tick timer
+# Countdowns, alarms and the tick timer
 
-azMUD has three kinds of timer. A **timer** counts down on the screen. An **alarm** runs commands at a time you choose. The **tick timer** counts down to your MUD's
-regular tick, so you can see it coming.
+azMUD has three kinds of timer. A **countdown** is a gauge on the screen that empties as its time runs out. An **alarm**
+runs commands at a time you choose. The **tick timer** counts down to your MUD's regular tick, so you can see it coming.
 
-## Timers in a window
+## Countdowns
 
-Click **Timers** on the toolbar, give the timer a name, a duration and the commands to run at zero, and click **Save and
-Start**. Or make one from a script with [[#SETTIMER]]:
+Click **Countdowns** on the toolbar, give it a name, a duration and the commands to run at zero, and click **Save and
+Start**. Or make one from a script with [[#COUNTDOWN]]:
 
 ```
-#SETTIMER Shield 120
-#SETTIMER {Ice Shield} 00:02:00 {#ECHO Shield is down.}
-#TRIGGER {^A shimmering shield surrounds you} {#SETTIMER {Shield} {2m} {#ECHO Shield is down.}}
+#COUNTDOWN Shield 120
+#COUNTDOWN {Ice Shield} 00:02:00 {#ECHO Shield is down.}
+#TRIGGER {^A shimmering shield surrounds you} {#COUNTDOWN {Shield} {2m} {#ECHO Shield is down.}}
 ```
 
-Under each timer are its buttons: start, pause, stop, reset, edit and delete. [[#STARTTIMER]], [[#PAUSETIMER]],
-[[#STOPTIMER]], [[#RESETTIMER]] and [[#DELETETIMER]] do the same from a script, and [[%countdown]] gives the seconds left:
+Click the gauge to pause it, and again to go on. Right-click it to stop, reset, edit or delete it. From a script:
+
+| Command | Effect |
+|---|---|
+| `#COUNTDOWN Shield 2m {commands}` | Makes a countdown and starts it, or changes and restarts the one of that name. |
+| `#COUNTDOWN Shield pause` | Holds it. [[#SUSPEND]] `Shield` does the same. |
+| `#COUNTDOWN Shield resume` | Goes on. [[#RESUME]] `Shield` does the same. |
+| `#COUNTDOWN Shield stop` | Goes back to the full time and waits. |
+| `#COUNTDOWN Shield start` | Starts it again. `#COUNTDOWN Shield` does the same. |
+| `#COUNTDOWN Shield reset` | Goes back to the full time without stopping. |
+| `#COUNTDOWN Shield delete` | Removes it. [[#UNCOUNTDOWN]] `Shield` does the same. |
+| `#COUNTDOWN` | Lists them. |
+
+[[%countdown]] gives the seconds left:
 
 ```
 #IF (%countdown(Shield) > 0) {#ECHO Shield holds.} {cast shield}
 ```
 
-The Timers window floats at the top right of the output until you move or dock it, and its timers fill it. Set a font or a
-fixed size in the timers editor. A running timer goes on while azMUD is closed or your
-computer sleeps. If it ends meanwhile it shows Done, and its commands do not run.
-
 In a condition, put a name with spaces in quotes: `#IF (%countdown("Ice Shield") > 0) {…}`.
+
+### Where a countdown is shown
+
+A countdown goes on the status bar, beside the [gauges](windows.md), unless you give it another place after the commands:
+
+| Place | Example |
+|---|---|
+| The status bar | `#COUNTDOWN Shield 2m {} statusbar` |
+| A [button bar](buttons.md), 1 to 4 | `#COUNTDOWN Shield 2m {} 1` |
+| Over the output, at a left and top in pixels | `#COUNTDOWN Shield 2m {} 0 10 200` |
+| The top of a named window | `#COUNTDOWN Shield 2m {} {Buffs}` |
+
+In the editor, the same places are under **Show on**. With **Layout › Lock Buttons** off, you can drag a countdown on a
+button bar or over the output to a new place, as you would a button.
+
+A running countdown goes on while azMUD is closed or your computer sleeps. If it ends meanwhile it shows Done, and its
+commands do not run.
 
 ## Alarms
 

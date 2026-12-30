@@ -94,8 +94,8 @@ public sealed class TimersPanel : WrapPanel
     public static readonly AttachedProperty<double> RoomProperty =
         AvaloniaProperty.RegisterAttached<TimersPanel, Control, double>("Room", double.PositiveInfinity, inherits: true);
 
-    /// <summary>The least height of a timer: its buttons, and its name and time in a small font.</summary>
-    public const double LeastRowHeight = 34;
+    /// <summary>The least height of a timer: its name and time in a small font.</summary>
+    public const double LeastRowHeight = 24;
 
     static TimersPanel() => AffectsMeasure<TimersPanel>(FitProperty, RoomProperty);
 

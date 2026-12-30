@@ -30,6 +30,9 @@
                      v:OptionalBrush.Foreground="{Binding Gauge.CaptionBrush}" />
         </Panel>
       </DataTemplate>
+      <DataTemplate DataType="vm:CountdownViewModel">
+        <v:CountdownView Classes="gauge bar" />
+      </DataTemplate>
       <DataTemplate DataType="vm:ButtonBarItemViewModel">
         <Panel>
           <Border Classes="buttonSeparator" IsVisible="{Binding IsSeparator}" />

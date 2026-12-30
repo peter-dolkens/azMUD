@@ -1320,6 +1320,14 @@ in a loaded package is written back to the package with `PackageExport.SaveModul
 change as made outside it). Esc, or a drop anywhere else, leaves the button. The package editor's button options have
 Toolbar (0–4), Auto position, Left and Top as drafts.
 
+**Countdowns** (azMUD's own, `#COUNTDOWN`, the toolbar's Countdowns button; `SessionViewModel.Timers.cs`,
+`CountdownViewModel`, `Views/CountdownView`) are placed as gauges and buttons are (`CountdownPlace`): the status strip
+(`StatusStripViewModel.Countdowns`) by default, a button bar after its buttons or at a Left and Top, over the output
+(bar 0), or the top of a named window (`NamedWindowViewModel.Timers`). They are not settings: the session keeps them in
+`timers.json` (`CountdownStore`) with the time a running one ends. `FillButtonBars` adds them to the bars after the
+settings' buttons; `IBarPlaced` is what a bar positions and drags, a button or a countdown (`MoveButton` saves the drop
+with the countdowns). A click starts or pauses one, its context menu does the rest.
+
 **Colours** — Preferences › Styles › Schemes and ANSI Colors: colour schemes (`Scheme`: azMUD Dark, cMUD default = its ANSI scheme, VT100,
 Windows, and schemes saved with "Save as Scheme", which are application-wide `Values["ColorScheme:<name>"]`); choosing
 one sets the default text and background, messages, echo, selection, status window and the 24 ANSI colours in the scope
@@ -1515,7 +1523,7 @@ it elsewhere (tests, portable installs). `AppPaths` is the single source of trut
     layout.json                the docking layout (AppPaths.SessionLayoutFile)
     layouts/<name>.json        layouts saved with Layout › Save Layout As…
     history.txt                the command history, when saved (AppPaths.SessionHistoryFile)
-    timers.json                the countdown timers (Session/CountdownStore; timers.damaged.json: a copy of a damaged one)
+    timers.json                the countdowns (Session/CountdownStore; timers.damaged.json: a copy of a damaged one)
   layouts/default.json         Layout › Save Layout as Default: the layout sessions without their own start with
   packages/<package>/          the shared package library
     package.pkg | package.azmud.json, plus any assets

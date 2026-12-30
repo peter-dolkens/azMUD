@@ -29,10 +29,6 @@ public sealed class LayoutState
     /// <summary>The last floating bounds of tools that were floating when they were closed: they reopen floating there.</summary>
     public Dictionary<string, WindowBounds> FloatingWhenClosed { get; set; } = [];
 
-    /// <summary>The docks (ids) of closed tools that float by default but were docked when they were closed: they reopen docked.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Dictionary<string, string>? DockedWhenClosed { get; set; }
-
     /// <summary>The name a layout was saved under (Layout › Save Layout As…); null for a session's own layout.</summary>
     public string? Name { get; set; }
 

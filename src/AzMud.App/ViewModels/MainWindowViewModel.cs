@@ -678,7 +678,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private void TogglePanel(string? id)
     {
         if (id is not null && _active.Layout.FindTool(id) is { } tool) _active.Layout.Toggle(tool);
-        else _active.OpenTimerWindow(id); // a closed window of timers
+        else _active.OpenTimerWindow(id); // a closed window of countdowns
         if (id == ToolIds.Map && Preferences.MapperDocked != _active.IsMapperVisible)
         {
             Preferences.MapperDocked = _active.IsMapperVisible;

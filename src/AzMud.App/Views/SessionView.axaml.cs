@@ -31,14 +31,6 @@ public partial class SessionView : UserControl
 
     private SessionViewModel? ViewModel => DataContext as SessionViewModel;
 
-    /// <summary>The top right corner of the main output on the screen (where the Timers window opens).</summary>
-    private (int X, int Y)? OutputCorner()
-    {
-        if (Document?.Output is not { Bounds: { Width: > 0, Height: > 0 } bounds } output || TopLevel.GetTopLevel(output) is null) return null;
-        var corner = output.PointToScreen(new Point(bounds.Width, 0));
-        return (corner.X, corner.Y);
-    }
-
     /// <summary>The working area of the screen the tab's window is on (#MAKEWINDOW's coordinates).</summary>
     private (double X, double Y, double Width, double Height, double Scaling)? ScreenArea()
     {
@@ -115,7 +107,6 @@ public partial class SessionView : UserControl
         vm.Layout.ToolRemoved += OnToolRemoved;
         vm.Layout.ScreenArea = ScreenArea;
         vm.Layout.MainArea = () => DockHost.Bounds is { Width: > 0, Height: > 0 } b ? (b.Width, b.Height) : null;
-        vm.Layout.OutputCorner = OutputCorner;
         IsVisible = vm.IsShown;
         DockHost.Layout = vm.Layout.Root;
         vm.Layout.Factory.WindowOpened += OnWindowOpened;

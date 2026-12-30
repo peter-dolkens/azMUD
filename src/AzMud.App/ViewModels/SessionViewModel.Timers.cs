@@ -10,9 +10,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace AzMud.App.ViewModels;
 
 /// <summary>
-/// The session's countdown timers: made with the toolbar's Timers button or <c>#COUNTDOWN</c>, shown at the top of the
-/// named window each one names (its own window "Timers" by default, a dock tool like any other), and kept in the session's
-/// folder (<see cref="CountdownStore"/>).
+/// The session's countdowns: made with the toolbar's Countdowns button or <c>#COUNTDOWN</c>, shown as gauges where each one's
+/// place says (the status bar, a button bar, over the output, the top of a named window), and kept in the session's folder
+/// (<see cref="CountdownStore"/>).
 /// </summary>
 public sealed partial class SessionViewModel
 {
@@ -39,9 +39,6 @@ public sealed partial class SessionViewModel
     /// <summary>The session is closing: onExit may still change timers, but no window opens for them.</summary>
     private bool _countdownsClosing;
 
-    /// <summary>A window is opened to show timers, though there may be none yet.</summary>
-    private bool _openingTimerWindow;
-
     /// <summary>Tests: how often the timers were written.</summary>
     internal int CountdownWrites => _countdownWriter?.Writes ?? 0;
 
@@ -54,7 +51,7 @@ public sealed partial class SessionViewModel
     public CountdownViewModel? FindCountdown(string name) =>
         Countdowns.FirstOrDefault(t => string.Equals(t.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>The toolbar's Timers button (and Tools › Timers…): the timers editor.</summary>
+    /// <summary>The toolbar's Countdowns button (and Tools › Countdowns…): the countdowns editor.</summary>
     [RelayCommand]
     private void ShowTimers() => EditTimer(null);
 
@@ -62,7 +59,7 @@ public sealed partial class SessionViewModel
     {
         if (_session is null)
         {
-            LocalLine("Timers: open a session first (File › Open Session…).", error: true);
+            LocalLine("Countdowns: open a session first (File › Open Session…).", error: true);
             return;
         }
         if (_timersEditor is null)
@@ -74,20 +71,20 @@ public sealed partial class SessionViewModel
         Shell.Windows.ShowTimers(_timersEditor);
     }
 
-    /// <summary>Adds a timer (stopped) and shows it in its window. Null when there are <see cref="MaxCountdowns"/> already.</summary>
-    internal CountdownViewModel? AddCountdown(string name, string duration, string action, string window)
+    /// <summary>Adds a timer (stopped) and shows it in its place. Null when there are <see cref="MaxCountdowns"/> already.</summary>
+    internal CountdownViewModel? AddCountdown(string name, string duration, string action, CountdownPlace place)
     {
         if (Countdowns.Count >= MaxCountdowns) return null;
-        var timer = CreateCountdown(name.Trim(), duration.Trim(), action, window);
+        var timer = CreateCountdown(name.Trim(), duration.Trim(), action, place);
         Countdowns.Add(timer);
         PlaceCountdown(timer);
         SaveCountdowns();
         return timer;
     }
 
-    private CountdownViewModel CreateCountdown(string name, string duration, string action, string window)
+    private CountdownViewModel CreateCountdown(string name, string duration, string action, CountdownPlace place)
     {
-        var timer = new CountdownViewModel(name, duration, action, window, ReadDuration, () => CountdownClock());
+        var timer = new CountdownViewModel(name, duration, action, place, ReadDuration, () => CountdownClock());
         timer.Changed += OnCountdownChanged;
         timer.EditRequested += EditTimer;
         timer.DeleteRequested += RemoveCountdown;
@@ -102,42 +99,41 @@ public sealed partial class SessionViewModel
         Countdowns.Remove(timer);
         if (_timersEditor is { } editor && ReferenceEquals(editor.Selected, timer)) editor.Selected = Countdowns.FirstOrDefault();
         foreach (var window in NamedWindows) window.Timers.Remove(timer);
+        ShowBarCountdowns();
         SaveCountdowns();
         RunCountdownClock();
     }
 
-    /// <summary>Puts a timer in the window it names, opening that window when it is closed.</summary>
+    /// <summary>Puts a timer in its place; a window it names is opened when it is closed.</summary>
     internal void PlaceCountdown(CountdownViewModel timer)
     {
         if (_countdownsClosing) return;
         foreach (var window in NamedWindows)
-            if (!string.Equals(window.Name, timer.Window, StringComparison.OrdinalIgnoreCase)) window.Timers.Remove(timer);
-        EnsureNamedWindow(timer.Window); // a new window takes its timers itself (ConfigureNamedWindow)
-        if (FindNamedWindow(timer.Window) is { } home && !home.Timers.Contains(timer)) home.Timers.Add(timer);
+            if (!string.Equals(window.Name, timer.Place.Window, StringComparison.OrdinalIgnoreCase)) window.Timers.Remove(timer);
+        ShowBarCountdowns();
+        if (!timer.Place.IsWindow) return;
+        EnsureNamedWindow(timer.Place.Window); // a new window takes its timers itself (ConfigureNamedWindow)
+        if (FindNamedWindow(timer.Place.Window) is { } home && !home.Timers.Contains(timer)) home.Timers.Add(timer);
     }
 
     /// <summary>A window that opens shows the timers that name it.</summary>
     private void AttachCountdowns(NamedWindowViewModel window)
     {
         foreach (var timer in Countdowns)
-            if (string.Equals(window.Name, timer.Window, StringComparison.OrdinalIgnoreCase)) window.Timers.Add(timer);
-        window.OpenedForTimers = _openingTimerWindow;
+            if (string.Equals(window.Name, timer.Place.Window, StringComparison.OrdinalIgnoreCase)) window.Timers.Add(timer);
         window.EditTimers = ShowTimers;
         window.WatchTimers();
     }
 
-    /// <summary>The windows of timers that are not open (Layout › Panels lists them): Timers, and any other a timer names.</summary>
+    /// <summary>The windows of timers that are not open (Layout › Panels lists them).</summary>
     internal IReadOnlyList<string> ClosedTimerWindows() => _session is null ? [] :
-        Countdowns.Select(t => t.Window).Prepend(CountdownViewModel.DefaultWindow)
+        Countdowns.Where(t => t.Place.IsWindow).Select(t => t.Place.Window)
             .Distinct(StringComparer.OrdinalIgnoreCase).Where(name => FindNamedWindow(name) is null).ToList();
 
     /// <summary>Opens the closed timers' window whose tool id is <paramref name="toolId"/>.</summary>
     internal void OpenTimerWindow(string? toolId)
     {
-        if (ClosedTimerWindows().FirstOrDefault(name => ToolIds.Window(name) == toolId) is not { } window) return;
-        _openingTimerWindow = true;
-        try { EnsureNamedWindow(window); }
-        finally { _openingTimerWindow = false; }
+        if (ClosedTimerWindows().FirstOrDefault(name => ToolIds.Window(name) == toolId) is { } window) EnsureNamedWindow(window);
     }
 
     private void OnCountdownChanged(CountdownViewModel timer)
@@ -173,7 +169,7 @@ public sealed partial class SessionViewModel
         foreach (var (timer, late) in done)
         {
             if (timer.Action.Trim().Length == 0) continue;
-            if (late) LocalLine($"Timers: {timer.Name} ended while the computer was asleep, so its commands were not run.");
+            if (late) LocalLine($"Countdowns: {timer.Name} ended while the computer was asleep, so its commands were not run.");
             else _session?.RunScript(timer.Action, ScriptLanguage.ZScript);
         }
     }
@@ -197,17 +193,17 @@ public sealed partial class SessionViewModel
         {
             // Two tabs would both run the timers' commands, and each overwrite the other's file.
             _ownsCountdownFile = false;
-            if (File.Exists(file)) LocalLine("Timers: this session is open in another tab, which has its saved timers. Timers made in this tab are not saved.");
+            if (File.Exists(file)) LocalLine("Countdowns: this session is open in another tab, which has its saved countdowns. Countdowns made in this tab are not saved.");
             return;
         }
         try
         {
             var (timers, backup) = CountdownStore.Load(file);
-            if (backup is not null) LocalLine($"Timers: {file} is damaged. What could be read was, and a copy of it is in {backup}.", error: true);
+            if (backup is not null) LocalLine($"Countdowns: {file} is damaged. What could be read was, and a copy of it is in {backup}.", error: true);
             foreach (var saved in timers)
             {
                 if (FindCountdown(saved.Name) is not null) continue;
-                var timer = CreateCountdown(saved.Name, saved.Duration, saved.Action, saved.Window);
+                var timer = CreateCountdown(saved.Name, saved.Duration, saved.Action, saved.Place);
                 timer.Restore(saved);
                 Countdowns.Add(timer);
             }
@@ -215,13 +211,14 @@ public sealed partial class SessionViewModel
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _ownsCountdownFile = false; // or the next change would overwrite timers nobody has seen
-            LocalLine($"Timers: could not read {file}, so changes to timers are not saved: {ex.Message}", error: true);
+            LocalLine($"Countdowns: could not read {file}, so changes to countdowns are not saved: {ex.Message}", error: true);
         }
     }
 
-    /// <summary>After the layout is restored: the windows of the timers still going are open, and the clock runs.</summary>
+    /// <summary>After the layout is restored: the timers are on their bars, the windows of those still going are open, and the clock runs.</summary>
     private void ShowRunningCountdowns()
     {
+        ShowBarCountdowns();
         foreach (var timer in Countdowns.Where(t => t.IsRunning || t.IsPaused).ToList()) PlaceCountdown(timer);
         RunCountdownClock();
     }
@@ -238,7 +235,7 @@ public sealed partial class SessionViewModel
     {
         _countdownSaveTimer?.Stop();
         if (CountdownFile is not { } file) return;
-        _countdownWriter ??= new CountdownWriter(problem => Dispatcher.UIThread.Post(() => StatusText = $"Could not save the timers: {problem}"));
+        _countdownWriter ??= new CountdownWriter(problem => Dispatcher.UIThread.Post(() => StatusText = $"Could not save the countdowns: {problem}"));
         _countdownWriter.Write(file, Countdowns.Select(t => t.Save()).ToList());
     }
 
@@ -258,21 +255,22 @@ public sealed partial class SessionViewModel
         _ownsCountdownFile = false;
         foreach (var window in NamedWindows) window.Timers.Clear();
         Countdowns.Clear();
+        ShowBarCountdowns();
     }
 
     // ------------------------------------------------------------------ scripts (#COUNTDOWN, %countdown)
 
     /// <summary>False when it would be one timer too many.</summary>
-    internal bool StartCountdown(string name, TimeSpan duration, string? action, string? window)
+    internal bool StartCountdown(string name, TimeSpan duration, string? action, CountdownPlace? place)
     {
         var written = CountdownDuration.Format(duration);
         if (FindCountdown(name) is { } timer)
         {
             if (ReadDuration(timer.Duration) != duration) timer.Duration = written; // keeps "@BuffTime" while it says the same
             if (action is not null) timer.Action = action;
-            if (window is not null) timer.Window = window;
+            if (place is not null) timer.Place = place;
         }
-        else timer = AddCountdown(name, written, action ?? "", window ?? "");
+        else timer = AddCountdown(name, written, action ?? "", place ?? CountdownPlace.StatusBar);
         timer?.Restart(duration);
         return timer is not null;
     }

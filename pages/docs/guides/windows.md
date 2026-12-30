@@ -115,6 +115,8 @@ A gauge goes on the status bar, or on a button bar if its **Toolbar** option nam
 MXP `<GAUGE>` and `<STAT>` tags from the MUD add gauges and items to the bar too, for the length of the connection. GMCP
 vitals can drive gauges: see [protocols](protocols.md).
 
+For a gauge that empties by itself as time runs out, such as a spell or a cooldown, use a [countdown](timers.md).
+
 ## The status window
 
 The status window is a pane of its own for several lines of text, one under another. [[#STWIN]] sets what it shows:

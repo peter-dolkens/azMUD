@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AzMud.App.ViewModels"
+             xmlns:c="using:AzMud.App.Controls"
+             x:Class="AzMud.App.Views.CountdownView"
+             x:DataType="vm:CountdownViewModel">
+  <!-- A countdown (#COUNTDOWN): a gauge with its name and time that empties as the time runs out. A click starts or pauses
+       it, its right-click menu does the rest. With the class gauge it looks as a gauge does (the status bar, a button bar,
+       over the output); without, it is a row of a named window, in that window's font. -->
+  <Button x:Name="Gauge" Classes="countdown" Classes.idle="{Binding IsIdle}" Classes.done="{Binding IsDone}" Command="{Binding ToggleCommand}"
+          Margin="0" MinHeight="0" Focusable="False" Cursor="Hand" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ToolTip.Tip="{Binding Hint}" AutomationProperties.Name="{Binding Name}">
+    <Button.ContextMenu>
+      <ContextMenu>
+        <MenuItem Header="{Binding StartTip}" Command="{Binding StartCommand}" />
+        <MenuItem Header="Pause" Command="{Binding PauseCommand}" />
+        <MenuItem Header="Stop" Command="{Binding StopCommand}" />
+        <MenuItem Header="Reset" Command="{Binding ResetCommand}" />
+        <Separator />
+        <MenuItem Header="Edit…" Command="{Binding EditCommand}" />
+        <MenuItem Header="Delete" Command="{Binding DeleteCommand}" />
+      </ContextMenu>
+    </Button.ContextMenu>
+    <Button.Template>
+      <ControlTemplate>
+        <ContentPresenter Content="{TemplateBinding Content}" />
+      </ControlTemplate>
+    </Button.Template>
+    <Panel Background="Transparent">
+      <Border Classes="countdownBack" CornerRadius="3" />
+      <c:CountdownFill Share="{Binding Share}" />
+      <c:TimerFace HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6,0">
+        <TextBlock Text="{Binding Name}" />
+        <TextBlock Classes="timerTime" Text="{Binding TimeText}" />
+        <TextBlock Classes="timerTime" Text="{Binding TimeShape}" Opacity="0" IsHitTestVisible="False" />
+      </c:TimerFace>
+    </Panel>
+  </Button>
+</UserControl>

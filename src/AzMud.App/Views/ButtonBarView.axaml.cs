@@ -21,7 +21,7 @@ public partial class ButtonBarView : BarView
 {
     private const double DragThreshold = 4;
 
-    private ButtonBarItemViewModel? _pressed;
+    private IBarPlaced? _pressed;
     private Control? _pressedContainer;
     private Point _pressPoint;
     private Point _grab;
@@ -111,7 +111,7 @@ public partial class ButtonBarView : BarView
     /// Gives <paramref name="item"/> the place under <paramref name="point"/> (in <paramref name="top"/>'s coordinates): a
     /// bar of the same session there, else the output's floating buttons; nothing when the point is on neither.
     /// </summary>
-    internal bool Drop(ButtonBarItemViewModel item, Point point, TopLevel top)
+    internal bool Drop(IBarPlaced item, Point point, TopLevel top)
     {
         if (Bar is not { } source) return false;
         var target = top.GetVisualDescendants().OfType<ButtonBarView>()
@@ -172,19 +172,19 @@ public partial class ButtonBarView : BarView
     }
 
     /// <summary>The button under <paramref name="source"/> and its item container (the control the bar placed).</summary>
-    private static (ButtonBarItemViewModel? Item, Control? Container) ItemAt(Visual? source)
+    private static (IBarPlaced? Item, Control? Container) ItemAt(Visual? source)
     {
         for (var v = source; v is not null; v = v.GetVisualParent())
-            if (v is Control { DataContext: ButtonBarItemViewModel item } c && (c.GetVisualParent() as Control)?.DataContext != item)
+            if (v is Control { DataContext: IBarPlaced item } c && (c.GetVisualParent() as Control)?.DataContext != item)
                 return (item, c);
         return (null, null);
     }
 
-    private (ButtonBarItemViewModel? Item, Control? Container) ItemUnder(PointerEventArgs e)
+    private (IBarPlaced? Item, Control? Container) ItemUnder(PointerEventArgs e)
     {
         foreach (var c in this.GetVisualDescendants().OfType<Control>())
         {
-            if (c.DataContext is not ButtonBarItemViewModel item || (c.GetVisualParent() as Control)?.DataContext == item || !c.IsEffectivelyVisible) continue;
+            if (c.DataContext is not IBarPlaced item || (c.GetVisualParent() as Control)?.DataContext == item || !c.IsEffectivelyVisible) continue;
             var p = e.GetPosition(c);
             if (p.X >= 0 && p.Y >= 0 && p.X < c.Bounds.Width && p.Y < c.Bounds.Height) return (item, c);
         }

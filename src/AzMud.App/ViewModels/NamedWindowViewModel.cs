@@ -79,7 +79,7 @@ public sealed partial class NamedWindowViewModel(string name, int capacity, Acti
     /// <summary>Its timestamps (Window Options): "1" always, "0" never, "" as the session's (<c>ShowTimeWindows</c>).</summary>
     [ObservableProperty] public partial string Timestamps { get; set; } = "";
 
-    /// <summary>Its own font family (Window Options, the timers editor), or "" for the session's output font.</summary>
+    /// <summary>Its own font family (Window Options, the countdowns editor), or "" for the session's output font.</summary>
     [ObservableProperty] public partial string FontName { get; set; } = "";
 
     /// <summary>Its own font size, or 0 for the session's.</summary>
@@ -107,10 +107,7 @@ public sealed partial class NamedWindowViewModel(string name, int capacity, Acti
     /// <summary>The countdown timers shown at its top (the session's that name this window).</summary>
     public System.Collections.ObjectModel.ObservableCollection<CountdownViewModel> Timers { get; } = [];
 
-    /// <summary>It was opened to show timers (Layout › Panels), not by a script's #WIN.</summary>
-    public bool OpenedForTimers { get; set; }
-
-    /// <summary>Opens the timers editor (the session's).</summary>
+    /// <summary>Opens the countdowns editor (the session's).</summary>
     public Action? EditTimers { get; set; }
 
     [RelayCommand]
@@ -166,8 +163,8 @@ public sealed partial class NamedWindowViewModel(string name, int capacity, Acti
             ToolTip: "Window Options: a command line of this window's own"),
         new AzMud.App.Controls.OutputMenuEntry(HasStatusBar ? "Hide Status Bar" : "Show Status Bar", ToggleStatusBar,
             ToolTip: "Window Options: the status bar under this window"),
-        new AzMud.App.Controls.OutputMenuEntry("Timers…", OpenTimers,
-            ToolTip: "Add, change or delete countdown timers"),
+        new AzMud.App.Controls.OutputMenuEntry("Countdowns…", OpenTimers,
+            ToolTip: "Add, change or delete countdowns"),
         new AzMud.App.Controls.OutputMenuEntry("Window Options…", () => _ = OpenOptions(),
             ToolTip: "This window's font, command line, status bar, scrollback, word wrap and timestamps"),
     ]);

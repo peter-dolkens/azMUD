@@ -829,11 +829,11 @@ public sealed class FakeUi : IClientUi
 
     public IReadOnlyList<CountdownInfo>? Countdowns => Timers;
 
-    public bool StartCountdown(string name, TimeSpan duration, string? action, string? window)
+    public bool StartCountdown(string name, TimeSpan duration, string? action, CountdownPlace? place)
     {
-        TimerCalls.Add($"start {name} {duration.TotalSeconds} {action ?? "-"} {window ?? "-"}");
+        TimerCalls.Add($"start {name} {duration.TotalSeconds} {action ?? "-"} {place?.ToString() ?? "-"}");
         if (Timers!.Count >= MaxTimers) return false;
-        Timers.Add(new CountdownInfo(name, CountdownState.Running, duration, CountdownDuration.Format(duration), window ?? "Timers"));
+        Timers.Add(new CountdownInfo(name, CountdownState.Running, duration, CountdownDuration.Format(duration), place ?? CountdownPlace.StatusBar));
         return true;
     }
 

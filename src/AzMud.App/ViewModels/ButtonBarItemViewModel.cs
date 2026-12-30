@@ -30,7 +30,7 @@ namespace AzMud.App.ViewModels;
 /// or on top, Toolbar Style, Inset, Stacked and Align Right.
 /// </para>
 /// </remarks>
-public sealed partial class ButtonBarItemViewModel : ViewModelBase
+public sealed partial class ButtonBarItemViewModel : ViewModelBase, IBarPlaced
 {
     private readonly Action<string, ScriptLanguage> _run;
     private readonly Func<string, string>? _expand;

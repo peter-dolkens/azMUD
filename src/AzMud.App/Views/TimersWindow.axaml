@@ -4,12 +4,12 @@
         x:Class="AzMud.App.Views.TimersWindow"
         x:DataType="vm:TimersViewModel"
         Title="{Binding Title}"
-        Width="700" Height="520" MinWidth="560" MinHeight="460"
+        Width="720" Height="540" MinWidth="580" MinHeight="480"
         WindowStartupLocation="CenterOwner">
-  <!-- The session's countdown timers (azMUD's): the list, and the timer picked. The clocks themselves are in the windows they name. -->
+  <!-- The session's countdowns (azMUD's): the list, and the one picked. The gauges themselves are in the places they name. -->
   <Grid Margin="16" ColumnDefinitions="190,16,*">
     <DockPanel>
-      <Button x:Name="NewButton" DockPanel.Dock="Bottom" Content="New Timer" Command="{Binding NewCommand}"
+      <Button x:Name="NewButton" DockPanel.Dock="Bottom" Content="New Countdown" Command="{Binding NewCommand}"
               HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,8,0,0" />
       <ListBox x:Name="TimerList" ItemsSource="{Binding Timers}" SelectedItem="{Binding Selected}">
         <ListBox.ItemTemplate>
@@ -31,7 +31,7 @@
         <Button x:Name="SaveButton" Content="Save" Command="{Binding SaveCommand}" IsDefault="True" Classes="accent" />
       </StackPanel>
       <TextBlock x:Name="MessageText" DockPanel.Dock="Bottom" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,10,0,0" MinHeight="18" />
-      <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="8">
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*" RowSpacing="8">
         <TextBlock Grid.ColumnSpan="2" Classes="sectionHeader" Text="{Binding Heading}" />
         <TextBlock Grid.Row="1" Classes="fieldLabel" Text="Name" />
         <TextBox x:Name="NameBox" Grid.Row="1" Grid.Column="1" Text="{Binding Name}" />
@@ -42,17 +42,26 @@
         <TextBlock Grid.Row="4" Classes="fieldLabel" Text="When done" VerticalAlignment="Top" Margin="0,6,10,0" />
         <TextBox x:Name="ActionBox" Grid.Row="4" Grid.Column="1" Text="{Binding Action}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64"
                  FontFamily="{DynamicResource MonospaceFontFamily}" PlaceholderText="the script to run, e.g. #ECHO Ready." />
-        <TextBlock Grid.Row="5" Classes="fieldLabel" Text="Window" />
-        <TextBox x:Name="WindowBox" Grid.Row="5" Grid.Column="1" Text="{Binding Window}"
-                 ToolTip.Tip="The window that shows the timer: its own window Timers, or any other window by name (a new name makes a new window)" />
-        <TextBlock Grid.Row="6" Classes="fieldLabel" Text="Font" />
-        <Grid Grid.Row="6" Grid.Column="1" ColumnDefinitions="*,Auto,120">
+        <TextBlock Grid.Row="5" Classes="fieldLabel" Text="Show on" />
+        <ComboBox x:Name="PlaceBox" Grid.Row="5" Grid.Column="1" ItemsSource="{Binding Places}" SelectedIndex="{Binding Place}" HorizontalAlignment="Stretch" />
+        <TextBlock Grid.Row="6" Classes="fieldLabel" Text="Left" IsVisible="{Binding IsOnBar}" />
+        <Grid Grid.Row="6" Grid.Column="1" ColumnDefinitions="*,Auto,*" IsVisible="{Binding IsOnBar}">
+          <NumericUpDown x:Name="LeftBox" Value="{Binding Left}" Minimum="0" Maximum="10000" Increment="10" FormatString="0" PlaceholderText="automatic" />
+          <TextBlock Grid.Column="1" Classes="fieldLabel" Text="Top" Margin="12,0,10,0" />
+          <NumericUpDown x:Name="TopBox" Grid.Column="2" Value="{Binding Top}" Minimum="0" Maximum="10000" Increment="10" FormatString="0" PlaceholderText="automatic" />
+        </Grid>
+        <TextBlock Grid.Row="7" Grid.Column="1" Classes="detail" Text="In pixels. Empty: after the buttons there." IsVisible="{Binding IsOnBar}" />
+        <TextBlock Grid.Row="6" Classes="fieldLabel" Text="Window" IsVisible="{Binding IsInWindow}" />
+        <TextBox x:Name="WindowBox" Grid.Row="6" Grid.Column="1" Text="{Binding Window}" IsVisible="{Binding IsInWindow}" PlaceholderText="its name, e.g. Buffs"
+                 ToolTip.Tip="The window that shows the countdown at its top (a new name makes a new window)" />
+        <TextBlock Grid.Row="7" Classes="fieldLabel" Text="Font" IsVisible="{Binding IsInWindow}" />
+        <Grid Grid.Row="7" Grid.Column="1" ColumnDefinitions="*,Auto,150" IsVisible="{Binding IsInWindow}">
           <ComboBox x:Name="FontBox" ItemsSource="{Binding Fonts}" SelectedItem="{Binding Font}" HorizontalAlignment="Stretch" />
           <TextBlock Grid.Column="1" Classes="fieldLabel" Text="Size" Margin="12,0,10,0" />
           <NumericUpDown x:Name="FontSizeBox" Grid.Column="2" Value="{Binding FontSize}" Minimum="6" Maximum="96" Increment="1" FormatString="0.#"
                          PlaceholderText="automatic" />
         </Grid>
-        <TextBlock Grid.Row="7" Grid.Column="1" Classes="detail" Text="For every timer in that window. Without a size, the timers fill the window and share its height." TextWrapping="Wrap" />
+        <TextBlock Grid.Row="8" Grid.Column="1" Classes="detail" Text="For every countdown in that window. Without a size, they fill the window and share its height." TextWrapping="Wrap" IsVisible="{Binding IsInWindow}" />
       </Grid>
     </DockPanel>
   </Grid>

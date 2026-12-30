@@ -118,6 +118,14 @@ A gauge whose **Toolbar** names a bar is drawn on that bar. Without a bar, it go
 
 A click on a gauge button runs its command.
 
+## Countdowns on a bar
+
+A [countdown](timers.md) can sit on a bar with your buttons, or over the output, and is dragged the same way:
+
+```
+#COUNTDOWN Bash 30 {} 1
+```
+
 ## Menu buttons and menus
 
 A **Menu** button's command is the name of a menu class. The class's menu items become the button's menu, with sub-menus

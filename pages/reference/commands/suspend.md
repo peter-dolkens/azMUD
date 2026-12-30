@@ -3,7 +3,7 @@ summary: "Suspends a thread, an alarm or a trigger so it stops running until #RE
 syntax:
   - "#SUSPEND [id]"
 categories: [Threads, Control]
-related: ["#RESUME", "#THREAD", "#WAITTHREAD", "#WAIT", "#ALARM", "#T-"]
+related: ["#RESUME", "#COUNTDOWN", "#THREAD", "#WAITTHREAD", "#WAIT", "#ALARM", "#T-"]
 ---
 
 `#SUSPEND` pauses something that runs by itself: a script thread, a timed alarm, or a trigger that is waiting. Whatever it
@@ -13,11 +13,12 @@ paused carries on from where it was when you call [[#RESUME]].
 
 | Parameter | Description |
 |---|---|
-| `id` | Optional. The name or number of a thread, or the name (or pattern) of an alarm or trigger. Without it, the trigger created last is suspended. |
+| `id` | Optional. The name or number of a thread, the name (or pattern) of an alarm or trigger, or the name of a [[#COUNTDOWN]]. Without it, the trigger created last is suspended. |
 
 ## Details
 
-- A thread is looked up first, then alarms and triggers.
+- A thread is looked up first, then alarms and triggers, then countdowns.
+- A countdown needs its name in `#RESUME` too: `#RESUME` alone goes on with the last alarm or trigger.
 - A suspended thread stops at its next wait (`#WAIT` and the like) and stays there until it is resumed.
 - If nothing has the name, a warning says so.
 - [[#WAITTHREAD]] with `suspend` waits for a thread to be suspended.
@@ -36,3 +37,13 @@ Starts a counting thread, pauses it, and lets it carry on.
 #SUSPEND tick
 ```
 Pauses the alarm named `tick`.
+
+```
+#COUNTDOWN Shield 2m
+#SUSPEND Shield
+```
+Holds the countdown `Shield` where it is.
+
+## Differences from cMUD
+
+- The names of countdowns, which are azMUD's own.

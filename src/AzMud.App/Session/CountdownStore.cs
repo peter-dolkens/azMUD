@@ -5,7 +5,7 @@ using AzMud.Core.Scripting;
 namespace AzMud.App.Session;
 
 /// <summary>A countdown timer as it is kept in the session's folder.</summary>
-public sealed record SavedCountdown(string Name, string Duration, string Action, string Window, CountdownState State, double RemainingSeconds, DateTimeOffset? EndsAt);
+public sealed record SavedCountdown(string Name, string Duration, string Action, CountdownPlace Place, CountdownState State, double RemainingSeconds, DateTimeOffset? EndsAt);
 
 /// <summary>What was read from a timers file.</summary>
 /// <param name="Backup">The copy made of a file that could not be read in full, or null when all of it was.</param>
@@ -52,6 +52,12 @@ public static class CountdownStore
             return null;
         }
         var (duration, action, window) = (Text("duration"), Text("action"), Text("window"));
+        var place = window.Trim().Length > 0 ? new CountdownPlace(Window: window.Trim()) : CountdownPlace.StatusBar;
+        if (item.TryGetProperty("bar", out var on))
+        {
+            if (on.ValueKind == JsonValueKind.Number && on.TryGetInt32(out var bar) && CountdownPlace.TryParse(bar.ToString(CultureInfo.InvariantCulture), Pixels("left"), Pixels("top"), out var read, out _)) place = read;
+            else good = false;
+        }
         if (!Enum.TryParse<CountdownState>(Text("state"), true, out var state) || !Enum.IsDefined(state)) (state, good) = (CountdownState.Stopped, false);
         double remaining = 0;
         if (item.TryGetProperty("remaining", out var left) && !(left.ValueKind == JsonValueKind.Number && left.TryGetDouble(out remaining) && double.IsFinite(remaining))) (remaining, good) = (0, false);
@@ -62,7 +68,15 @@ public static class CountdownStore
             else good = false;
         }
         whole &= good;
-        return new SavedCountdown(name, duration, action, window, state, remaining, endsAt);
+        return new SavedCountdown(name, duration, action, place, state, remaining, endsAt);
+
+        double? Pixels(string property)
+        {
+            if (!item.TryGetProperty(property, out var value)) return null;
+            if (value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var pixels) && double.IsFinite(pixels)) return pixels;
+            good = false;
+            return null;
+        }
 
         string Text(string property)
         {
@@ -99,7 +113,10 @@ public static class CountdownStore
                 json.WriteString("name", timer.Name);
                 json.WriteString("duration", timer.Duration);
                 json.WriteString("action", timer.Action);
-                json.WriteString("window", timer.Window);
+                if (timer.Place.IsWindow) json.WriteString("window", timer.Place.Window);
+                if (timer.Place.Bar is { } bar) json.WriteNumber("bar", bar);
+                if (timer.Place.Left is { } left) json.WriteNumber("left", left);
+                if (timer.Place.Top is { } top) json.WriteNumber("top", top);
                 json.WriteString("state", timer.State.ToString().ToLowerInvariant());
                 json.WriteNumber("remaining", timer.RemainingSeconds);
                 if (timer.EndsAt is { } ends) json.WriteString("endsAt", ends.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
