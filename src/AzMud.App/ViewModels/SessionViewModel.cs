@@ -568,6 +568,7 @@ public sealed partial class SessionViewModel : ViewModelBase, IDisposable
         Title = $"{profile.Name} — azMUD";
         Mapper.ProfileName = profile.Name;
         RestoreLayout(profile);
+        ShowRunningCountdowns(); // SessionViewModel.Timers.cs
         OnPropertyChanged(nameof(ConnectionText));
         OnPropertyChanged(nameof(Session));
         OnPropertyChanged(nameof(Client));
@@ -593,6 +594,7 @@ public sealed partial class SessionViewModel : ViewModelBase, IDisposable
     /// <summary>Closes the current session: detaches the mapper (saving the view state and the map) and saves the profile.</summary>
     private void CloseSession()
     {
+        CloseCountdowns();
         DetachScripting();
         Mapper.Attach(null);
         var mapper = _sessionMapper;
@@ -842,6 +844,7 @@ public sealed partial class SessionViewModel : ViewModelBase, IDisposable
     private void AttachScripting(IMudSession session)
     {
         NamedWindows.Clear();
+        LoadCountdowns(); // before the layout opens the windows that show them
         StatusStrip.Clear();
         if (session is not ClientMudSession client) return;
         client.Client.Ui = new SessionUi(this, client);

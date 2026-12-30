@@ -101,7 +101,7 @@ public class SessionMenuTests
         var toolbar = window.FindControl<StackPanel>("MainToolbar")!;
         string Caption(Control c) => ((StackPanel)((ContentControl)c).Content!).Children.OfType<TextBlock>().Last().Text!;
         var buttons = toolbar.Children.OfType<ContentControl>().ToList();
-        Assert.Equal(["Sessions", "Settings", "Library", "Aliases", "Variables", "Paths", "Triggers", "Macros", "Buttons", "Prefs", "Map"],
+        Assert.Equal(["Sessions", "Settings", "Library", "Aliases", "Variables", "Paths", "Triggers", "Macros", "Buttons", "Prefs", "Map", "Timers"],
             buttons.Select(Caption));
         UiShots.Save(window, "main-toolbar.png");
 
