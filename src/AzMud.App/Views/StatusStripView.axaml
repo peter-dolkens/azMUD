@@ -47,7 +47,8 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:StatusItemViewModel">
-            <c:StyledTextBlock Classes="statusItem" Line="{Binding Line}" LinkCommand="{Binding LinkCommand}" ToolTip.Tip="{Binding Id}" />
+            <!-- Transparent: the whole item answers the mouse (tooltip, link), not only its letters. -->
+            <c:StyledTextBlock Classes="statusItem" Background="Transparent" Line="{Binding Line}" LinkCommand="{Binding LinkCommand}" ToolTip.Tip="{Binding Id}" />
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
