@@ -13,7 +13,7 @@ describe with a format string.
 
 | Parameter | Description |
 |---|---|
-| `format` | Optional. A string of format codes and other characters, described below. Without it, `%time()` gives the long form `Sat October 17, 2026 6:26:13 pm`. A format that is given but empty, such as `%time("")`, gives an empty string. |
+| `format` | Optional. A string of format codes and other characters, described below. Without it, `%time()` gives the long form `Saturday October 17, 2026 6:26:13 pm`. A format that is given but empty, such as `%time("")`, gives an empty string. |
 
 ## Details
 
@@ -44,14 +44,14 @@ describe with a format string.
 - Text inside quotes is literal: `"at" h:nn`. An `am/pm` inside quotes does not switch to the 12-hour clock. Characters that are not codes, such as `#`, `:` and `-`, pass
   through.
 - The names of days and months, and the date and time forms, follow your computer's language settings.
-- `%time()` with no format is the same as `%time("ddd mmmm d, yyyy h:nn:ss am/pm")`.
+- `%time()` with no format is the same as `%time("dddd mmmm d, yyyy h:nn:ss am/pm")`.
 
 ## Examples
 
 ```
 #SHOW %time()
 ```
-Shows the long form, such as `Sat October 17, 2026 6:26:13 pm`.
+Shows the long form, such as `Saturday October 17, 2026 6:26:13 pm`.
 
 ```
 #SHOW %time("hh#nn#ss")

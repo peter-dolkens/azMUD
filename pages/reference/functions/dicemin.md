@@ -17,7 +17,7 @@ related: ["%dice", "%diceavg", "%dicemax", "%dicedev"]
 ## Details
 
 - Returns `x`, plus or minus `n` (every die shows 1).
-- Returns 0 when the text is not valid dice notation.
+- Returns 1 when the text is not valid dice notation.
 
 ## Examples
 

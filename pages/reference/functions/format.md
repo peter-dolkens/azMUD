@@ -38,6 +38,7 @@ A field is `&w.dx` (`%w.dx` also works):
 | `e` | Scientific notation, 15 decimal places unless `.d` is given: `&e` of 1234.5 is `1.234500000000000E+003`. |
 | `g` | Number in its shortest form, up to 15 significant digits. |
 | `s` | String. |
+| `x` | Whole number in hexadecimal: `&5x` of 42 is `   2A`. |
 
 ## Details
 
@@ -45,8 +46,9 @@ A field is `&w.dx` (`%w.dx` also works):
 - Values that are not numbers count as 0 in number fields.
 - `%format(2, 1.23456)` is the two-argument form: a whole number first and a number second. It returns `1.23`, and
   pads with zeros: `%format(2, 5)` is `5.00`.
-- An `&` or `%` that is not followed by a valid field stays as it is: `%format("&q")` is `&q`.
-- A field with a letter that is not a format type (such as `&5x`) makes the whole result empty, as in cMUD.
+- An `&` that does not start a valid field makes the whole result empty: `%format("&5q", 1)` and `%format("a & b", 1)` are
+  empty. An `&` at the very end of the format is left out.
+- A `%` that does not start a valid field stays as it is.
 
 ## Examples
 

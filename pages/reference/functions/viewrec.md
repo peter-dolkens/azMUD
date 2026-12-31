@@ -20,7 +20,7 @@ script goes through a view one record at a time.
 ## Details
 
 - Returns the record, a database variable. Read a field with `.Name`: `%viewrec(0).Name`.
-- Returns an empty value when `n` is below 0 or past the end of the view.
+- Returns an empty value when `n` is below 0 or past the end of the view, or when no database is open.
 - The records come in the view's own order, after its filter and sort.
 
 ## Examples

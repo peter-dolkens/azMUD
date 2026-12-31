@@ -17,7 +17,8 @@ related: ["%upper", "%proper"]
 ## Details
 
 - Returns the text with every letter in lower case. Other characters are unchanged.
-- You seldom need it for comparisons: `=`, [[%pos]], [[%begins]] and [[%match]] already ignore case.
+- You seldom need it for comparisons: `=`, [[%pos]] and [[%match]] already ignore case. [[%begins]] and [[%ends]] do
+  not.
 
 ## Examples
 

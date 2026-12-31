@@ -19,7 +19,7 @@ related: ["%bitand", "%bitor", "%bitset", "%bittest"]
 ## Details
 
 - Returns the shifted number, as a 64-bit signed whole number.
-- A right shift keeps the sign: a negative number stays negative.
+- A right shift fills the left side with zeros, so a negative number becomes a positive one: `%bitshift(-1,-60)` is 15.
 - `count` is limited to -63 to 63.
 
 ## Examples

@@ -1,6 +1,6 @@
 # Getting started
 
-azMUD is a MUD client for macOS, Windows and Linux. It is the successor to cMUD and zMUD: it reads their packages, session folders and maps, and it runs their zScript scripts as they are. It also has Lua built in, so you can script in either language.
+azMUD is a MUD client for macOS, Windows and Linux. It is the successor to cMUD and zMUD: it reads their packages, settings files and maps, and it runs their zScript scripts as they are. It also has Lua built in, so you can script in either language.
 
 ## Who it is for
 
@@ -8,7 +8,7 @@ azMUD is a MUD client for macOS, Windows and Linux. It is the successor to cMUD 
 - **New MUD players** who want a client with a mapper, a package editor with wizards, split scrollback and a real command line from the first day.
 - **Script writers** who want zScript's depth together with Lua and a debugger.
 
-azMUD speaks telnet with the protocols MUDs use: MCCP compression, GMCP, MXP, MSP, NAWS, terminal type and the rest, negotiated with the MUD without any setup. MSDP and MSSP are there too (switch them on in **Preferences › Session › Emulation**), and TLS for MUDs with an encrypted port.
+azMUD speaks telnet with the protocols MUDs use: MCCP compression, GMCP, MSDP, MSSP, MXP, MSP, NAWS, terminal type and the rest, negotiated with the MUD without any setup. All of them are on by default. The switches are in **Preferences › Session › Emulation**, except for GMCP (**Protocols › GMCP**) and MSP (its own category). TLS is there for MUDs with an encrypted port.
 
 ## What is in this section
 

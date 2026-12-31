@@ -38,7 +38,7 @@ azMUD keeps your saved passwords in the macOS Keychain. By default it reaches th
 1. Unzip `azMUD-<version>-win-x64.zip` to a folder you want to keep, for example `C:\Programs\azMUD`.
 2. Run `azMUD.exe`. You can pin it to the taskbar or make a shortcut.
 
-There is no installer, and nothing is written outside the folder you unzipped to and your settings folder. The Windows build is not code-signed, so SmartScreen may warn you the first time. Choose **More info**, then **Run anyway**.
+There is no installer, and azMUD keeps everything in the folder you unzipped to and your settings folder. While it [updates itself](#updating) it also uses a hidden folder beside the install and a short script in the temporary folder, and removes both afterwards. The Windows build is not code-signed, so SmartScreen may warn you the first time. Choose **More info**, then **Run anyway**.
 
 To remove azMUD, delete the folder. Your settings stay in `%USERPROFILE%\.azMUD` until you delete that too.
 
@@ -67,7 +67,7 @@ To remove it, run `./install.sh --uninstall` from the extracted folder.
 
 ## First launch
 
-On the first launch azMUD creates its settings folder and opens the **sessions list**, with one ready-made session called **Demo World**. Continue with [Your first session](first-session.md).
+On the first launch azMUD creates its settings folder, shows a [splash screen](preferences.md#the-splash-screen), asks which [app icon](preferences.md#the-app-icon) you want, and opens the **sessions list**, with one ready-made session called **Demo World**. Continue with [Your first session](first-session.md).
 
 If a previous run ended abnormally (a crash, or the process was killed), azMUD says so on the next launch and tells you where the crash log is. See the [FAQ](faq.md#where-are-the-logs-and-crash-reports).
 
@@ -102,7 +102,9 @@ Versions of azMUD before this layout kept their data in `~/Library/Application S
 
 ## Updating
 
-azMUD does not check for new versions yet. To update:
+azMUD updates itself. It looks for a newer release on GitHub shortly after it starts and every 12 hours while it runs, downloads it in the background, and installs it when you quit. **Help › Check for Updates…** (on macOS, in the azMUD menu) checks straight away. **Preferences › User Interface › Updates** changes what happens, or turns the checks off: see [Updates](preferences.md#updates).
+
+To update by hand, for example when azMUD is in a folder it cannot write to:
 
 1. Download the newer package from the releases page.
 2. Replace the old app: drag the new `azMUD.app` over the old one on macOS, unzip over (or beside) the old folder on Windows, or run `./install.sh` again on Linux.

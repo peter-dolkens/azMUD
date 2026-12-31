@@ -18,9 +18,9 @@ argument it starts from the room the mapper has you in, which makes it the same 
 
 ## Details
 
-- Returns the path, such as `3n2e`, ready for [[#PATH]] or for the speedwalk character.
+- Returns the path, such as `.3n2e`. It starts with your speedwalk character (`.` unless you changed it).
 - Returns an empty string when either room cannot be found, when the mapper does not know where you are (for the
-  one-argument form), or when there is no way between the rooms.
+  one-argument form), when there is no way between the rooms, or when no map is open.
 - Nothing is sent to the MUD.
 
 ## Examples

@@ -19,6 +19,7 @@ that fired it.
 
 - Returns the line's text. The current line is the line that fired the trigger; outside a trigger it is the last
   line shown.
+- Every line on the screen counts, also the ones your own scripts show with [[#SAY]].
 - Returns an empty string when `n` is negative or goes back further than the screen holds.
 - This is a function. The predefined variables `%line`, `%line2` and `%line3` are different things.
 

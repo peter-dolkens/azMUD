@@ -19,7 +19,8 @@ The **Draw** toolbar has three tools, then undo, redo and delete.
 
 * Click a room, link or label to select it. Hold ++shift++ to add to the selection.
 * Drag on empty space to draw a selection box. If **Drag to Select Rooms** is off (View menu), dragging on empty space scrolls the map instead.
-* Double-click a room to open its [Room Properties](room-properties.md). Double-click a label to edit its text.
+* Double-click a room to walk to it, as you do with Edit map off. Double-click the room you are in to open its [Room Properties](room-properties.md). For any other room, use ++ctrl+p++ or right-click › **Properties**. With **Speedwalk when double-click on room** off ([Map Preferences](preferences.md#speedwalking)), a double-click opens Room Properties for every room.
+* Double-click a label to edit its text.
 * ++delete++ deletes the selection.
 * Use the wheel, pinch or trackpad to zoom (or ++plus++ and ++minus++), the arrow keys to scroll, ++page-up++ and ++page-down++ to change level, and ++home++ to centre on the current room. ++esc++ clears the selection. Dragging empty space pans the map when Edit map is off, or when **Drag to Select Rooms** is off.
 
@@ -46,7 +47,7 @@ New links are two-way unless you say otherwise. In Map mode the mapper makes lin
 
 ### The link menu
 
-Right-click a link or a stub for its menu:
+Right-click a link or a stub for its menu. Links with no line have marks you can click and right-click in the same way: the small arrows beside a room for up and down, the circle of a link that leads back to its own room, and the circle or dot of an [exit with its own command](links-doors-portals.md#exits-with-their-own-commands). When several links share one mark, each click selects the next one, and the menu lists them first so that you can pick one.
 
 | Item | Does |
 |---|---|
@@ -54,10 +55,10 @@ Right-click a link or a stub for its menu:
 | **Relink Link** (++ctrl+r++) | Click the room the link should lead to next. A stub becomes a two-way link. ++esc++ cancels. |
 | **One way** | Ticked when no link comes back. Click to make the link one-way, or to make a one-way link two-way. |
 | **Door** | Ticked when the link is a door |
-| **Add bend** / **Delete bend** | Add or remove a bend in the line |
+| **Add bend** / **Delete bend** | Add or remove a bend in the line. Stubs, arrows and circles have no bends. |
 | **Properties** (++ctrl+p++) | Opens the room's Exits page on that link |
 
-The **Edit** submenu repeats these and adds **No Door / Door / Locked Door**, **Door Name…**, a one-way choice for each direction, and **Straighten Link**. Doors are explained in [Links, doors and portals](links-doors-portals.md#doors).
+The **Edit** submenu has **No Door / Door / Locked Door**, **Door Name…**, **One Way** in the opposite direction (for a two-way link), and **Straighten Link**. Doors are explained in [Links, doors and portals](links-doors-portals.md#doors).
 
 ### Bends and ends
 
@@ -78,8 +79,8 @@ Both are one undo step.
 
 A map is made of **zones**, and each zone has levels, numbered up and down from 0. Rooms have a position in their zone: X, Y and level (Z). Up and down exits change the level by one.
 
-* The zone row's drop-down switches zone. Sub-zones are listed under their zone, unless **Flat view of the zone list** is on in [Map Preferences](preferences.md#interface). **Up zone** on the toolbar goes to the parent zone.
-* **Lvl** with ▲ and ▼ (or ++page-up++ and ++page-down++) changes the level you view. The levels above and below show behind the one you view, offset to the upper left and lower right. **Solid below** and **Solid above** (Map Preferences › Appearance › Colors) choose between filled rooms and outlines.
+* The zone row's drop-down and the **Zones** tab of the nearby pane switch zone. Sub-zones are listed under their zone, unless **Flat view of the zone list** is on in [Map Preferences](preferences.md#interface). **Up zone** on the toolbar goes to the parent zone.
+* **Lvl** with ▲ and ▼ (or ++page-up++ and ++page-down++) changes the level you view. The levels above and below show behind the one you view, offset to the upper left and lower right. **Solid below** and **Solid above** (Map Preferences › Appearance › Colors) choose between filled rooms and outlines. In the azMUD [map style](preferences.md#general) they are shaded in place, and only when their option is on.
 * **Zone › New Zone…** asks for a name and the zone it goes under. **Move Zone…** puts the zone, with its sub-zones, under another one.
 * **Zone › Rename…** and **Delete Zone…**. Deleting asks first. The zone's rooms and labels go, child zones move up to its parent, and links from other zones become unexplored exits. It is one undo step.
 * **Zone Properties…** (right-click empty space, or **⋯** on the zone row) edits the zone's name, parent zone, background colour, and grid spacing and colour.
@@ -87,7 +88,7 @@ A map is made of **zones**, and each zone has levels, numbered up and down from 
 * **Zone › Zone Script…** opens the zone's script folder in the Settings editor. Entering the zone runs its script, and leaving it switches it off.
 * **Zoom to Fit** and **Zone Overview** are in the drop-down beside **Zoom out** on the toolbar, and in the right-click menu of empty space.
 
-Rooms keep their own coordinates per zone, so a link between zones shows as a stub carrying the other zone's name. Click it to go to that zone.
+Rooms keep their own coordinates per zone, so a link between zones shows as a stub carrying the other zone's name. With Edit map off, double-click it to show that zone.
 
 ## Labels
 
@@ -130,13 +131,13 @@ In **Map** mode, a move into a place the map does not have creates a room. It ne
 * The first room of an empty map is placed at 0,0.
 * A new room goes one step from the previous room in the direction you moved, at twice the room size (240 map units by default). Up and down change the level by one. A non-standard exit uses the first free spot beside the room.
 * If the spot is already occupied, the new room stacks on it, as cMUD does. Use **Merge Rooms** to clean up.
-* The exits the room lists become stubs. If a GMCP exit points at a room the map already has, it is linked directly. Stubs of the previous room are reused.
+* The exits the room lists become stubs. One the MUD shows as closed, such as `(north)`, becomes a door, unless **Auto Door creation** (Map Preferences › Strings and Doors) is off. If a GMCP exit points at a room the map already has, it is linked directly. Stubs of the previous room are reused.
 * **Only autoconnect stub exits** (Map Preferences › Interface): a move to where a room of the same name already stands links to it, when its exit back is a stub or missing, rather than making a duplicate.
 * **Always link to an existing room in that direction** links to whatever room is there, whatever its name.
-* **Auto Connect** links a new room to its neighbours on the grid: **All directions**, **Not diagonals** or **None**. It never links up or down, and never works in Follow mode. **Only autoconnect using keypad** limits it to rooms you make with Keyboard Creation.
+* **Auto Connect** links a new room to its neighbours on the grid: **All directions**, **Not diagonals** or **None** (the default). It never links up or down, and never works in Follow mode. **Only autoconnect using keypad**, on by default, limits it to rooms you make with Keyboard Creation. With **Only autoconnect stub exits** on, which is also the default, a neighbour is linked only when it has a stub pointing back.
 * Rooms made from the MUD's room numbers get the **MUD Room Number** flag.
 * A failed move creates nothing. See [Failed moves](following.md#failed-moves).
-* Entering a room flagged **Reload Room Name**, **Reload Room Description** or **Reload Room Exits** (Room Properties › Other) loads that part again from the MUD, once, then clears the flag. [[#LOOK]] sets and reloads all three.
+* Entering a room flagged **Reload Room Name**, **Reload Room Description** or **Reload Room Exits** (Room Properties › Other) loads that part again from the MUD, once, then clears the flag. [[#LOOK]] reloads all three at once. Reloading the exits adds the ones the room lacks and removes unexplored stubs the MUD no longer lists. Links to other rooms stay. When the MUD shows no exits at all, nothing is removed.
 
 Each automapping step is one undo step.
 

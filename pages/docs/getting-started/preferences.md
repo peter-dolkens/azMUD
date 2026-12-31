@@ -59,7 +59,7 @@ The list on the left has these categories. Each category's pages are the tabs ac
 
 | Category | What is in it |
 |---|---|
-| **User Interface** | Command line (history size, spelling, the smart command line, the clock), Spelling, Window options (theme, whether the sessions list shows at startup, reopening sessions, auto-saving the layout), Buttons, Package editor |
+| **User Interface** | Command line (history size, spelling, the smart command line, the clock), Spelling, Window options (theme, whether the sessions list shows at startup, reopening sessions, auto-saving the layout, the app icon), Buttons, Package editor, Updates |
 | **Session** | Emulation (telnet switches, terminal type, VT100), Keyboard, Scrollback, Logging, Word wrap, Prompt, Anti spam |
 | **Scripting** | General Scripting, Special Characters, Slow walking, Packages (the default packages for new sessions), Tick timer, cMUD Compatibility |
 | **Network** | Proxy server, Connection |
@@ -117,7 +117,7 @@ runs with all of them on until azMUD saves it; its Package Properties can set it
 
 ### Mapper
 
-The mapper's options are not in Preferences. **Options › Map Preferences…** opens Map Preferences, which has the map's own settings and the session's mapper options in one place. The **Mapper** category in Preferences only points you there. See the [Mapper](../mapper/index.md) section.
+The mapper's options are not in Preferences. **Options › Map Preferences…** opens Map Preferences, which has the map's own settings and the session's mapper options in one place. The **Mapper** category in Preferences only points you there. **Map style**, under **Appearance › General**, draws the map as cMUD and zMUD do (the default) or in azMUD's own style. See [Map Preferences](../mapper/preferences.md).
 
 ![Preferences, Scripting, Special Characters](../images/shots/preferences-scripting.png){ .shot }
 

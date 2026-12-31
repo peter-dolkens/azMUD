@@ -17,6 +17,8 @@ exits that come back into the room it thinks you are in.
 
 ## Details
 
+- Exits the MUD lists are added. An unexplored exit the MUD does not list is removed, and links to other rooms stay. When
+  the MUD lists no exits at all, as in a dark room, none are removed.
 - It needs a map. Without one, a warning says so.
 - To find which room you are in rather than fix the one you are in, use [[#FIND]] with no arguments.
 

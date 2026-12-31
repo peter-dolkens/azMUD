@@ -147,7 +147,11 @@ off. Sounds you start from a script use [[#PLAY]], [[#BEEP]] and [[#MEDIA]].
 Besides these, azMUD handles **NAWS** (it tells the MUD your window size), **TTYPE** and **MTTS** (it reports itself as `AZMUD`,
 then `XTERM-256COLOR`, then the MTTS capability flags), **MNES** (it answers `NEW-ENVIRON` requests with client name, version,
 terminal type, MTTS and character set), **CHARSET** negotiation, and **EOR/GA** end-of-prompt marks. If you switch **Telnet
-Options** off, azMUD does no negotiation at all and so none of these run.
+options** off, azMUD does no negotiation at all and so none of these run.
+
+If letters come out wrong, the MUD uses another character set than the session. Choose it under **Encoding** in the
+session's details in the [sessions list](../getting-started/sessions.md): `utf-8` is the default, and `gb18030` is for
+Chinese MUDs that send GBK or GB2312.
 
 **ATCP**, the old protocol of Iron Realms games, is not supported, because those games use GMCP. If a MUD still sends it,
 a trigger with type **Telnet** and the option number as its parameter reads the data, and azMUD agrees to the option for

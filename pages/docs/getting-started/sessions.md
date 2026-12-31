@@ -9,11 +9,11 @@ Create a session for each character (see [Your first session](first-session.md))
 - its connection details, aliases, triggers, variables and other settings;
 - its map;
 - its logs, sounds, scripts and data files;
-- its window layout and command history.
+- its window layout, command history and countdowns.
 
 Because nothing is shared by default, you can change one character's settings without touching another's.
 
-To start a new character from an existing one, select the session and choose **Duplicate**. The copy is a draft; give it a name and **Save** it.
+To start a new character on the same MUD, select a session and choose **Duplicate**. The copy has the same host, port, encoding, character name and packages, and it uses the same map file. It does not have the original's own aliases, triggers and other settings, or its password. The copy is a draft; give it a name, change the character and **Save** it. To share scripts between characters, put them in a [package](#packages-and-sharing-settings).
 
 !!! note
     A session's folder is named after the session. Characters that are not allowed in file names on any system are replaced with `_`, and a second session whose name gives the same folder gets `Name (2)`. If you rename a session while it is open, its folder moves after you close it.
@@ -25,8 +25,8 @@ To start a new character from an existing one, select the session and choose **D
 | Button | What it does |
 |---|---|
 | **New** | Starts a new session (a draft until you save it) |
-| **Duplicate** | Copies the selected session |
-| **Delete** | Deletes the selected session after asking. Its maps, logs and data files are kept on disk. |
+| **Duplicate** | Starts a new session with the selected one's connection details, packages and map, but not its own settings |
+| **Delete** | Deletes the selected session after asking. Its settings, layout, command history and countdowns go; its maps, logs, sounds, scripts and data files stay on disk. |
 | **Import cMUD Sessions…** | Reads cMUD's session list. See [Coming from cMUD or zMUD](importing.md). |
 | **New Folder** | Makes a folder to group sessions |
 | **Show All** | Lists every session, whatever folder it is in |

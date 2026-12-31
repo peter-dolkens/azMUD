@@ -18,9 +18,10 @@ any named setting, such as an alias, trigger, button, window or module. The type
 
 ## Details
 
-- Returns 1 when the setting is enabled, 0 when it is disabled and -1 when it does not exist.
+- Returns 1 when the setting is enabled and 0 when it is disabled.
+- When it does not exist, returns -1, or an empty string when you gave a `type`.
 - A setting inside a class that is disabled counts as disabled.
-- A name that matches no setting of the given type gives -1, even when a setting of another type has that name.
+- A name that matches no setting of the given type gives an empty string, even when a setting of another type has that name.
 - [[%trigger]] is the same function.
 - This is not the `%class` variable, which holds the name of the current default class.
 
@@ -34,4 +35,4 @@ Tests a class.
 ```
 #SHOW %class(heal, trigger)
 ```
-Shows 1, 0 or -1 for a trigger named `heal`.
+Shows 1 or 0 for a trigger named `heal`, and nothing when there is no such trigger.

@@ -229,8 +229,8 @@ Main Menu (`MapBarManagerBar2`): File (`dxBarSubItem1`: `ItemNew1`, `ItemOpen1`,
 `ItemFind`), Config (`ItemNewConfig`, `ItemReconfig`, | `ItemImportConfig` ▸ `ItemImportzfg`, `ItemImportText`,
 `ItemImportClip`, `ItemExportConfig` ▸ `ItemExportText`, `ItemExportClip`, `dxBarButton45` (probably Save Config; an
 `ItemSaveConfig` submenu with `ItemSaveZone` exists but is not linked), | `ItemConfig`), Help (`ItemHelpStart`, `ItemHelpEdit`, `ItemHelpConfig`,
-`ItemHelpZone`, `ItemHelpSpeedwalk`). Two menu items are not in azMUD's menu yet: File › Print (`ItemPrint`) and Edit ›
-Relink (`ItemRelink`); `ItemXSpace`/`ItemYSpace` are the grid spacing.
+`ItemHelpZone`, `ItemHelpSpeedwalk`). azMUD's menu has File › Print (`ItemPrint`) too; Edit › Relink
+(`ItemRelink`) is Relink Link in its room and link menus; `ItemXSpace`/`ItemYSpace` are the grid spacing.
 
 - **Importer guidance**: a `.tbz` only says which of cMUD's built-in buttons are shown and where, so there is nothing
   to import into a package; user buttons live in the package (`kind=7`). The tables above are the reference for

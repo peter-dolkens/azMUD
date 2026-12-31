@@ -44,9 +44,9 @@ declared them in the **Params** box or after the name: `OnKill($target)`.
 | `onZoneEnter` | The mapper enters another zone. Arguments: the zone and the zone before it. |
 | `onRoomWalk` | A walk reaches a room on its way. Argument: the room. |
 | `onWalkEnd` | A walk arrives. Argument: the destination room. |
-| `onWalkMaze` | A walk stops at a maze. |
-| `onWalkPause` | A walk pauses in a room marked *Pause when speedwalking*. |
-| `onWalkResume` | A paused walk goes on. |
+| `onWalkMaze` | A walk stops at a maze. Argument: the destination room. |
+| `onWalkPause` | A walk pauses in a room marked *Pause when speedwalking*. Arguments: that room and the destination room. |
+| `onWalkResume` | A walk that paused or stopped at a maze goes on. Argument: the destination room. |
 | `onTickWarning` | The tick timer is about to tick (5 seconds before, by default). |
 | `onTick` | The tick timer ticks. |
 | `onGMCP` | A GMCP message arrives. Arguments: the package name and its JSON data. |
@@ -59,8 +59,9 @@ events are described in the [mapper guide](../mapper/index.md). `onGMCP`, `gmcp.
 `onZoneEnter` and the three `onWalk…` events beyond `onWalkEnd` are azMUD's own additions: cMUD does not have them.
 
 !!! note "Maze and pause walks"
-    A walk that stops at a maze or pauses in a Pause room waits for you. It continues with [[#STEP]] (or
-    `%walkactive(1)`), which raises `onWalkResume`. [[#STOP]] makes the mapper forget the walk.
+    A walk that stops at a maze goes on by itself once you are out of the maze, unless the destination is inside it. A walk
+    that pauses in a Pause room waits for [[#STEP]] (or `%walkactive(1)`). Going on raises `onWalkResume`. [[#STOP]] makes
+    the mapper forget the walk.
 
 ## Examples
 

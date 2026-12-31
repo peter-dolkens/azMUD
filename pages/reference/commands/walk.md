@@ -23,7 +23,8 @@ It is what double-clicking a room on the map does, and the usual way for scripts
   are already in the room, nothing happens.
 - A room number is the room's number as scripts see it: its vnum, or its key when the map uses room keys.
 - How the moves are sent depends on the walk mode ([[%walkmode]], or Map Preferences › Speedwalking):
-    - **Fast** sends every move at once and moves the map to the destination straight away.
+    - **Fast** sends every move at once and moves the map to the destination straight away. The rooms the MUD shows on the way do
+      not move it back.
     - **Safe** sends the moves and follows the MUD's room output as each one is confirmed.
     - **Slow** sends one move at a time and waits for the MUD to confirm it before sending the next ([[#OK]], [[#STEP]],
       [[#PAUSE]] and [[#STOP]] control it).

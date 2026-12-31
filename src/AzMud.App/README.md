@@ -2424,7 +2424,7 @@ and appends the flood measurements to `flood-timing.txt`.
   state shown but does not write the button's variable (cMUD's help does not say whether it does).
   Gauges without a Toolbar option are drawn in the status strip rather than on bar 1.
 * Scripting UI: #IMAGE shows one image at a time in a pane (cMUD's popup). MXP images (and `ISMAP` image maps) are inline,
-  but Pueblo's `<IMG>` is not read. %iconstate cannot change the macOS Dock icon (the tab shows it). #AFK uses the default password
+  but an image map's commands cannot be hidden (`PuebloImagemap`). %iconstate cannot change the macOS Dock icon (the tab shows it). #AFK uses the default password
   prompt loop. What scripts change in a loaded package (`#VAR` in its class) is not saved to its file (the package
   editor's Save writes its edits back). MSP pause/resume is not
   available with Windows MIDI.
@@ -2451,11 +2451,11 @@ and appends the flood measurements to `flood-timing.txt`.
   Window › Stay on Top and Transparency apply to the main window only; a session reopens in its own window only
   through its own layout (composite sessions and `RestoreSessions` included), and one that is the only session then leaves
   an empty tab in the main window.
-  The script editor's spelling underlines offer no suggestions (Editor › Check spelling… does). Pueblo is not supported. `sessions.db` is read heuristically (its schema is not documented); the Windows and Linux sound
+  The script editor's spelling underlines offer no suggestions (Editor › Check spelling… does). `sessions.db` is read heuristically (its schema is not documented); the Windows and Linux sound
   players and credential stores are written against the platform APIs but only the macOS ones were run.
 * Mapper:
-  * bends do not move with rooms that are dragged; the zone list and the favourites
-    are flat lists, not cMUD's drag-and-drop trees (favourites can be moved between folders by scripts only,
+  * bends do not move with rooms that are dragged; the zone tree and the favourites
+    have no drag and drop, unlike cMUD's (favourites can be moved between folders by scripts only,
     `MapEditor.MoveFavorite`); Room
     Properties' Exits page edits a link's command and door name (its directions, one-way and door kind are in the link's
     menu);

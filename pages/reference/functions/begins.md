@@ -18,7 +18,8 @@ related: ["%ends", "%left", "%pos"]
 ## Details
 
 - Returns 1 (true) or 0 (false).
-- Upper and lower case are not told apart: `%begins("Hello","he")` is 1.
+- Upper and lower case are different: `%begins("Hello","He")` is 1 and `%begins("Hello","he")` is 0. To ignore case,
+  put both through [[%lower]].
 - An empty `start` is always found.
 
 ## Examples

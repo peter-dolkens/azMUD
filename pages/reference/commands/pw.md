@@ -16,7 +16,7 @@ related: ["#CHARACTER", "#SEND", "#SENDRAW"]
 ## Examples
 
 ```
-#TRIGGER {^Password:} {#PW}
+#TRIGGER {^Password:} {#PW} "" "prompt|nocr"
 ```
 Answers the MUD's password prompt.
 

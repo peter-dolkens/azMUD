@@ -14,11 +14,12 @@ settings define.
 | Parameter | Description |
 |---|---|
 | `direction` | A direction, as its letter (`n`) or its command (`north`). |
-| `full` | Optional. When it is 1 (or any value that is not 0), returns the full command (`south`) and not the letter. |
+| `full` | Optional. When it is 1 (or any value that is not 0), returns the long command (`south`) and not the short one. |
 
 ## Details
 
-- Returns the opposite direction as its letter, or its full command when `full` is set.
+- Returns the first command of the opposite direction, such as `s`, or its last one, such as `south`, when `full` is
+  set. The commands are the ones in your direction settings, so `%reversedir(ne)` is `sw`.
 - Returns an empty string when the text is not one of your directions, or when the direction has no opposite.
 
 ## Examples

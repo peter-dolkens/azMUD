@@ -19,7 +19,7 @@ related: ["%count", "%dups", "%dbmax", "%dbmin", "%sum", "%average"]
 
 - Returns the list, in record order. Empty values are left out and duplicates are kept. Use [[%dups]] to remove the
   duplicates.
-- A view with no records, or a column with no values, gives an empty list.
+- A view with no records, or a column with no values, gives an empty list. So does having no database open.
 
 ## Examples
 

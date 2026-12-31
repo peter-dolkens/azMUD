@@ -5,8 +5,8 @@ runs commands at a time you choose. The **tick timer** counts down to your MUD's
 
 ## Countdowns
 
-Click **Countdowns** on the toolbar, give it a name, a duration and the commands to run at zero, and click **Save and
-Start**. Or make one from a script with [[#COUNTDOWN]]:
+Click **Countdowns** on the toolbar (or choose **Tools › Countdowns…**), give it a name, a duration and the commands to
+run at zero, and click **Save and Start**. Or make one from a script with [[#COUNTDOWN]]:
 
 ```
 #COUNTDOWN Shield 120

@@ -97,6 +97,9 @@ for name, value in pairs(zs.var) do print(name, value) end
 | a record (`key=value\|...`) | a table |
 | text | a string |
 
+Lua gets text as it is stored: a variable of type Auto that holds `5-3` is the text `5-3`, where `@name` in zScript works it out.
+Only a String (expanded) variable is expanded first.
+
 Assigning goes the other way. An array becomes a string list, a table becomes a record (nested tables are stored as JSON),
 `true` and `false` become 1 and 0, and `nil` becomes empty.
 

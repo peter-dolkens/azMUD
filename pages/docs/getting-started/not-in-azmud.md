@@ -84,10 +84,11 @@ For cMUD behaviour that azMUD changed rather than removed, see [Breaking changes
 
 **Reduced:**
 
-- **MXP**: the local MXP/HTML, forced remote MXP, show-unknown-tags and capture-MXP switches, and the element, entity
-  and tag editors in Preferences, are not available.
-- **Pueblo**: no Pueblo HTML layout, no `xch_sound`, `<xch_page>` is ignored, Pueblo's `<IMG>` is not shown and
-  image-map commands are echoed.
+- **MXP**: the local MXP/HTML, forced remote MXP, show-unknown-tags and capture-MXP switches, and the entity editor in
+  Preferences, are not available. The MXP Elements page only switches elements off, and the MXP Tags page sets line tags
+  20 to 99 as text.
+- **Pueblo**: no Pueblo HTML layout, no `xch_sound`, `<xch_page>` is ignored, and the commands that image-map clicks
+  send cannot be hidden.
 - ANSI colour, control codes, TCP keep-alive and CR LF line ends are always on. MSP and its telnet option share one
   switch.
 - Character mode: Alt-keys are not sent as ESC+key, and the keys that never send control codes cannot be edited.
@@ -113,19 +114,20 @@ For cMUD behaviour that azMUD changed rather than removed, see [Breaking changes
 **Dropped:**
 
 - Room shapes and icons are read from cMUD maps but not drawn.
-- In Room Properties: Null Link, Generate Name from Desc, Room Name at the beginning or end of the line, Pause when
-  speedwalking, the room border and a link's offset (links are always centred on the room's edge).
-- Customising the mapper's toolbars, Lock Toolbars and Relink Link.
+- In Room Properties: Null Link, Generate Name from Desc, Room Name at the beginning or end of the line, the room
+  border and a link's offset (links are always centred on the room's edge).
+- Customising the mapper's toolbars and Lock Toolbars.
 - Binary `.zfg` mapper configurations: importing reads only the prompt pattern, and Config import refuses them.
-- Map configuration: paragraph numbers and start lines for the room name, description and exits; Match Room Name at
-  Start of line, Match partial room name, Ignore case and Parse vNum; Use short exit names, Single character exits,
+- Map configuration: paragraph numbers, and start lines for the description and exits; Match Room Name at Start of line,
+  Match partial room name and Ignore case; Use short exit names, Single character exits,
   Use entire exit paragraph and the exit keywords; No Prompt, Complex prompt, Number prompt and zScript prompt patterns;
-  Allow speedwalking in Map mode; Use Room ID value instead of vNum; automatic door creation.
+  Allow speedwalking in Map mode; Use Room ID value instead of vNum.
 - Appearance: the symbol in Pause rooms, a current-room marker colour, and the overall hue controls.
 
 **Reduced:**
 
-- Grid spacing comes from the zone's grid. The walked path is always shown. The map saves itself every minute.
+- Parse vNum in Name takes a pattern for the room number, rather than looking for the number itself.
+- Grid spacing comes from the zone's grid. The map saves itself every minute.
 - Automatic step confirmation is lenient: a room that does not match still confirms a step.
 - Scripts cannot change a locked map (Edit map off), except to open and close portals. See
   [Breaking changes](../scripting/breaking-changes.md#by-design).
@@ -134,18 +136,17 @@ For cMUD behaviour that azMUD changed rather than removed, see [Breaking changes
 
 **Dropped:**
 
-- Customising toolbars and menus, and moving, docking or floating the command line's toolbar. [[#MENU]] items go on the
-  right-click menu and a Scripts menu instead.
+- Customising toolbars and menus, and floating the command line's toolbar or docking it at a side (it can go at the
+  top or the bottom). [[#MENU]] items go on the right-click menu and a Scripts menu instead.
 - The **Library** button (Zuggsoft's shared package library) is shown but disabled. The DB and FTP buttons are left out.
-- Menu items for Print Setup, the thesaurus, the database, FTP, the message log, Windows themes, licences, updates and
+- Menu items for Print Setup, the thesaurus, the database, FTP, the message log, Windows themes, licences and
   Zuggsoft's web pages. Help links to the online knowledge base instead of an offline viewer.
 - A window with its own connection, window-owned triggers and aliases in capture windows, and tiling session windows
   (azMUD uses tabs and docking).
-- The MUD Connector list and the update check.
+- The MUD Connector list.
 - Backup copies of settings files (saves are safe against crashes, and [[#BACKUP]] still works).
 - The style tree in Preferences: per-style bold, underline and italic, user and MXP styles, and syntax styles of other
   languages. Aliases and window names are not highlighted in the editor.
-- Hover to evaluate and double-click to edit a variable in the editor.
 - Translations of the interface.
 - Publishing modules and per-module package visibility, and preferences inherited per module or window (azMUD has the
   session and All sessions).
@@ -155,7 +156,9 @@ For cMUD behaviour that azMUD changed rather than removed, see [Breaking changes
 **Reduced:**
 
 - Pasting several lines always sends them as separate lines. The syntax check, scroll bars, command history and tab close
-  buttons are always on. Spell checking underlines words but offers no suggestions.
+  buttons are always on.
+- In the script editor, ++ctrl++ with a click (++cmd++ on macOS) opens the variable you click, and ++f12++ the one at the
+  caret. cMUD used a double-click.
 - [[#PW]] and no-echo input are hidden in the output, but other lines that contain the password are not.
 - The package editor's Compiled Code tab shows azMUD's parse tree, not cMUD's byte code.
 - [[#GAUGE]] shows gauges in the status strip by default.

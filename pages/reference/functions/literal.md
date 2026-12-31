@@ -18,6 +18,8 @@ body to see exactly what was passed in.
 ## Details
 
 - Returns the argument's text untouched. With several arguments they are joined with commas.
+- In an assignment the argument is expanded: `a = %literal(@b)` stores the value of `b`. In text and in conditions it is
+  kept as written.
 - Without an argument it returns an empty string.
 
 ## Examples

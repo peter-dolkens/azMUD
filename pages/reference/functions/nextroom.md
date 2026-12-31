@@ -12,7 +12,7 @@ or running slowly.
 ## Details
 
 - Returns the room's number, in the numbering `%roommode` selects (room keys or numbers).
-- Returns -1 when no walk is under way, when the walk has no further room, or when there is no map.
+- Returns -1 when no walk is under way or when the walk has no further room, and an empty string when no map is open.
 
 ## Examples
 

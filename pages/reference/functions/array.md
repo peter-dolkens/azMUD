@@ -20,6 +20,7 @@ with [[#VARIABLE|#VAR]], then read and change it with [[%arrget]] and [[%arrset]
 - Returns the array. The first element is number 0.
 - An array lives in a variable, so use `#VAR`. Passing it to the array functions by variable name (`%arrget(a,0)`, not
   `@a`) is how you use it afterwards.
+- As text, an array reads `<Array>`, and the list functions see it as one item.
 - [[%arrhigh]] gives the number of the last element and [[#SHOWARR]] shows an array.
 
 ## Examples

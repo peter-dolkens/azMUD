@@ -16,8 +16,8 @@ related: ["%isnumber", "%float", "%int"]
 
 ## Details
 
-- Returns 1 for a decimal number, otherwise 0. A whole number such as `3` is not a decimal number here (use
-  [[%isnumber]] to accept both), and neither is text.
+- Returns 1 for a decimal number, otherwise 0. A whole number such as `3` is not a decimal number here (test for
+  it with [[%isnumber]]), and neither is text.
 
 ## Examples
 

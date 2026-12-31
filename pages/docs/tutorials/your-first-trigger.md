@@ -78,7 +78,7 @@ A pattern can pick parts out of the line. Each part in parentheses becomes a num
 - `#SHOW {Mira shouts, 'Hello'}` stays the normal colour and sends nothing, because the line does not contain `tells you`.
 - The trigger is in **View › Triggers**, and the Test Pattern tab agrees with what you saw.
 
-If nothing happens, check the pattern for typing slips. The Test Pattern tab shows exactly which part of the sample fails to match.
+If nothing happens, check the pattern for typing slips. The Test Pattern tab says whether the sample matches as you change the pattern.
 
 ## The finished trigger
 

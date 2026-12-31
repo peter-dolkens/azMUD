@@ -25,7 +25,7 @@ tick.
 - The warning is shown as `TICK IN 5 SECONDS.` (with your margin), and triggers can match it. The `onTickWarning` event is raised
   at that moment, and `onTick` when the tick itself arrives, whether or not you use the commands.
 - Turning the timer on when it is running already leaves the countdown as it is.
-- [[#T?]] and `%tick` give the seconds left.
+- [[#T?]] and `%tick` give the seconds left. `%tick` is empty while the timer is off.
 
 ## Examples
 

@@ -39,8 +39,10 @@ last line. Combine it with [[#GAG]] to move chat out of the main window:
 You can also write to a window yourself, with the captured text changed:
 
 ```
-#TRIGGER {^(%w) tells you, '(*)'} {#WINDOW tells "%1: %2";#GAG}
+#TRIGGER {^(%w) tells you, '(*)'} {#WINDOW tells {%1: %2};#GAG}
 ```
+
+Use braces here. Text in quotes is shown as it is written, so `"%1: %2"` would show `%1: %2`.
 
 ### Close, clear and arrange
 
@@ -65,8 +67,8 @@ pixels, `50%` of the screen, or `10c` characters) float it. `persistant` remembe
 ### A window's own options
 
 Right-click a named window for **Show/Hide Command Line**, **Show/Hide Status Bar** and **Window Options…**. A window's
-own command line runs what you type in the session. **Window Options…** sets how many lines the window keeps, word wrap
-and timestamps. These settings are remembered for that window name.
+own command line runs what you type in the session. **Window Options…** sets how many lines the window keeps, word wrap,
+timestamps, and the font and its size. These settings are remembered for that window name.
 
 Text that arrives through MXP (`<DEST>` and `<FRAME>`) also goes to named windows, and GMCP channel text can go to one
 (see [protocols](protocols.md)).
@@ -107,7 +109,7 @@ A gauge is a bar that fills in proportion to a value. [[#GAUGE]] makes one:
 ```
 
 The arguments are the id, the caption, the value, the maximum, a low threshold, a class, the colour of the bar and its
-colour below the threshold. The value and maximum are expressions, written without working them out (`@hp`, not its value),
+colour at or below the threshold. The value and maximum are expressions, written without working them out (`@hp`, not its value),
 because azMUD works them out again whenever it draws the gauge. Run `#GAUGE` with the same id to change a gauge.
 
 A gauge goes on the status bar, or on a button bar if its **Toolbar** option names one (see [buttons](buttons.md)). In the

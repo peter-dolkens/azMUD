@@ -120,7 +120,7 @@ key (`UseRoomKeys = true`, `%roommode 1`, default) or vnum (`%roommode 0`, curre
 
 | zScript | MapService |
 |---|---|
-| `%roomname`, `%roomdesc`, `%roomid`, `%roomnum`, `%roomcol`, `%roomcost`, `%roomkind`, `%roomzone`, `%roomnote`, `%roomflags`, `%roomint`, `%roomload`, `%roomcom`, `%roomcontents`, `%roomexit`, `%roommob`, `%roomobj` | `GetRoomProperty(key, prop)` / `SetRoomProperty(key, prop, value)` with prop `name`, `desc`, `shortname`/`id`, `vnum`/`num`, `color` (TColor int, `$RRGGBB`, `#RRGGBB` or a colour name), `cost`, `kind` (reads the kind +128 for Do Not Enter; setting +128 = Do Not Enter, zMUD legacy; `0` also clears it), `zone`, `note`, `roomflags`/`userstr`, `userint`, `load` (`%roomload`: 1 name, 2 desc, 4 exits, 8 real vnum; `MapRoom.LoadBits`), `forceentry` (0/1), `script`/`com`, `contents` (`ObjectTbl.Content` verbatim: Database-module references `<recno><2-letter code>` separated by `\|`; `RoomContents.Parse` reads them for display only; an unchanged NULL stays NULL), `exits`, `mobs`/`objects` (obsolete since zMUD 7, no storage in `.mdb` or `.dbm`: kept in memory for the session). Also `x`, `y`, `z`, `key`, `zonename`, `kindname`, `hint`, `enabled`, `donotenter`, `flags`, `labeldir`. Unknown keys return null. Setters are undoable. |
+| `%roomname`, `%roomdesc`, `%roomid`, `%roomnum`, `%roomcol`, `%roomcost`, `%roomkind`, `%roomzone`, `%roomnote`, `%roomflags`, `%roomint`, `%roomload`, `%roomcom`, `%roomcontents`, `%roomexit`, `%roommob`, `%roomobj` | `GetRoomProperty(key, prop)` / `SetRoomProperty(key, prop, value)` with prop `name`, `desc`, `shortname`/`id`, `vnum`/`num`, `color` (TColor int, `$RRGGBB`, `#RRGGBB` or a colour name), `cost`, `kind` (cMUD's `%roomkind`: the type under 64, +64 for Force Entry, +128 for Do Not Enter; a number of 64 or more sets those flags, `0` clears both), `type` (`%roomtype`: the type alone), `pause` (0/1), `zone`, `note`, `roomflags`/`userstr`, `userint`, `load` (`%roomload`: 1 name, 2 desc, 4 exits, 8 real vnum; `MapRoom.LoadBits`), `forceentry` (0/1), `script`/`com`, `contents` (`ObjectTbl.Content` verbatim: Database-module references `<recno><2-letter code>` separated by `\|`; `RoomContents.Parse` reads them for display only; an unchanged NULL stays NULL), `exits`, `mobs`/`objects` (obsolete since zMUD 7, no storage in `.mdb` or `.dbm`: kept in memory for the session). Also `x`, `y`, `z`, `key`, `zonename`, `kindname`, `hint`, `enabled`, `donotenter`, `flags`, `labeldir`. Unknown keys return null. Setters are undoable. |
 | `%roomkey(vnum, zone)` | `RoomKey(vnum, zone)` / `IMapService.RoomKeyOfVnum` (vnum regardless of room mode; zone -1/missing = any, 0 = current) |
 | `%roommode` | `UseRoomKeys` (also on `IMapService`); room arguments go through `ResolveRoom`, results through `FormatRoom` |
 | `%roomexit(room)` / `%roomexit(room, list)` | `RoomExits(key)` → `"n|e|s"` (speedwalk chars) / `SetRoomExits(key, list)` (adds stubs, drops unlisted stubs) |
@@ -151,10 +151,10 @@ key (`UseRoomKeys = true`, `%roommode 1`, default) or vnum (`%roommode 0`, curre
 | `%mapquery(where)`, `#MAPQUERY` | `MapQuery(where)` / `QueryRooms(where)` → room keys (SQLite over `ObjectTbl`; pending changes are saved first; null for a map without a file) |
 | `#TAG kind value` | `TagRoom(kind, value)`: name, desc/descpara, exit/exitpara, vnum, flags, prompt. The tagged room goes to the tracker on a prompt tag, a new name tag, the next `NotifyMove` or `CompleteTaggedRoom()`. Flags become the room's user flags (`%roomflags`) while mapping. |
 | `#NOMAP` | `IgnoreLine(text)` → every text capture attached with `Tracker.Attach` drops the line (whether the trigger runs before or after the capture saw it) |
-| `#LOOK`, `%look` | `ExpectLook(MapLookMode.Reload)` then the host sends `LookCommand` (`[Options] LookCommand`): the next room text without a queued move reloads the current room's name, description, vnum, flags and exits and clears its reload flags |
-| `#FIND` (no arguments) | `ExpectLook(MapLookMode.Find)` then send `LookCommand`: the next room text locates the room (vnum, else a unique name + description, else a unique name) |
+| `#LOOK`, `%look` | `ExpectLook(MapLookMode.Reload)` then the host sends `LookCommand` (`[Options] LookCommand`): the next room text without a queued move reloads the current room's name, description, vnum, flags and exits (unexplored stubs the MUD does not list go; links stay; no exits shown = none change) and clears its reload flags. With a locked map, or when the vnum is another room's real vnum, it only locates the room, as `#FIND` does |
+| `#FIND` (no arguments) | `ExpectLook(MapLookMode.Find)` then send `LookCommand`: the next room text locates the room (vnum, else a unique name + description, or a unique name when no description came) |
 | `%parsemode` | `ParseMode` → `TrackerOptions.ParseMode`: 1 brief ignores descriptions, 2 look only takes them from room text without a move |
-| `%maplocked` | `Locked` (`IMapService.MapLocked`): locked in Follow mode, unlocked in Map mode, until set; `LockedChanged`. Scripts can still edit a locked map. |
+| `%maplocked` | `Locked` (`IMapService.MapLocked`): locked in Follow mode, unlocked in Map mode, until set; `LockedChanged`. With `EnforceLock` (the App's sessions) a locked map refuses every edit (`MapLockedException`) but a script's portal changes (`ScriptEdits`); without it the lock is only the map view's and scripts can still edit. |
 | `#CONFIG name` | `LoadConfiguration(name)`: `name.zfg` (or the given extension) from the map's folder, read as mapper ini keys over the current preferences (`MapPreferences.Parse(text, baseline, configFile: true)`). cMUD's binary `.zfg` (`CmudMapperConfigFile`, docs/formats/cmud-other-files.md §1) is accepted and applies nothing to the map; its prompt pattern is imported by the map menu's Config › Import Config |
 | `#LOCATION`, `#UNLOC`, `:name` references | `SetLocation(name, key)`, `RemoveLocation(name)`, `Locations` |
 
@@ -273,7 +273,7 @@ from the first query on; Dijkstra took 3.5 ms, 7.7 ms for nine in ten):
   real links stay) and clears the flag, so it reloads once. A flag stays set while that part is missing from the room
   data (no description in brief mode, `#OK`). Follow mode never changes the room. `#LOOK` reloads everything and
   clears all three.
-- **Force Entry** (`MapRoom.ForceEntry`, stored as bit 64, azMUD's choice): when the oldest queued move follows a known
+- **Force Entry** (`MapRoom.ForceEntry`, stored as cMUD's bit 4): when the oldest queued move follows a known
   link or portal into such a room, the move is confirmed as soon as it is queued (from `NotifyMove`, or after the moves
   before it are confirmed), without waiting for room data ("forces the mapper to move you to this room without checking
   the MUD output first"). Room text that then arrives without a queued move is taken as that room's, even when the name
@@ -411,7 +411,8 @@ on the map offline), `RoomHint` (`RoomHintTemplate.Format`: `<name>`, `<id>`, `<
 the next one goes on the prompt the host reports with `MapWalker.OnPrompt`, or after the Slow walking timeout without
 one; Fast walks never wait), `BlankPrompt` (the App counts a blank line as that prompt), `WarnWalk` with azMUD's own
 `WarnWalkSteps` (the App asks before a longer walk), `WalkRefresh` (`MapViewModel.HoldFollow` during Safe and Slow walks
-when off), `ShowPath`, `ColorvNum`/`RealCol` (`MapRenderSettings.ColorRoomsWithoutRealVnum`: rooms without
+when off), `AutoCenter` (`MapViewModel.CentreEveryMove`), `FlatZone` (the App's zone lists: flat, or sub-zones under their
+zone), `AutoDoor` (`TrackerOptions.AutoDoorCreation`) and azMUD's own `OpenDoors` (`PathOptions.SendDoorCommands`), `ShowPath`, `ColorvNum`/`RealCol` (`MapRenderSettings.ColorRoomsWithoutRealVnum`: rooms without
 `RoomFlags.RealVnum` are filled with `RealCol`) and `FontStyle` (bold and italic, `MapRenderSettings.FontBold`/`FontItalic`).
 `DrawPaused` is read and kept; `TrackWindow` is the App's (a map panel on a shared map follows the active session). `MapService.PreferencesChanged` is raised whenever the preferences are
 applied, so views redraw.
@@ -473,7 +474,7 @@ checkout above it.
 
 - `MapViewModel` is the bindable view state. It holds `Database`, `ZoneId`/`ShowZone`, `ZonePath` (the zone and its
   parents, for a breadcrumb), `Level`/`LevelUp`/`LevelDown`, `Scale` (pixels per map unit; 0.1 draws 12-pixel rooms),
-  `Center`, `CurrentRoomId` (with `FollowCurrentRoom`, it switches zone and level and centres), the selection (rooms,
+  `Center`, `CurrentRoomId` (with `FollowCurrentRoom`, it switches zone and level, and centres when the room is not fully in view, or after every move with `CentreEveryMove`), the selection (rooms,
   links and labels), `HoverRoomId`, `PathRoomIds` (walk highlight), `Settings`,
   `ZoomAt`/`PanBy`/`ZoomToFit`/`ZoomToZone` (zone overview: every level fits)/`CenterOnRoom` and hit testing (rooms, room
   edges with their direction, links, labels). `Attach(tracker)` follows a tracker. `Locations` are the `#LOCATION`
@@ -502,10 +503,10 @@ checkout above it.
   to another room to link them (azMUD's own: Alt-drag from a room's edge, the outer band of the box, top = north, corners
   = diagonals, links in that direction where there is no stub), drag labels, drag on empty space for a
   rubber-band selection (Shift adds), click empty grid with the Room tool to add a room (or double-click with the Select
-  tool), click with the Text tool to add a label, double-click a room or label to edit it, Delete to delete the
-  selection. A selected link shows its handles (bends as circles, ends as squares; the hovered link shows its bends):
+  tool), click with the Text tool to add a label, double-click a label to edit it, double-click a room to walk there (the
+  current room, or any room with `WalkOnDoubleClick` off, opens for editing), Delete to delete the selection. A selected link shows its handles (bends as circles, ends as squares; the hovered link shows its bends):
   double-click a link to add a bend (cMUD's Add Bend), drag a bend to move it (snapped), click one and press Delete to
-  remove it, and drag an end onto another room to reconnect that end (dropped on empty space, nothing changes). Its events are `RoomClicked`, `WalkToRequested` (double-click outside edit mode), `RoomEditRequested` and
+  remove it, and drag an end onto another room to reconnect that end (dropped on empty space, nothing changes). Its events are `RoomClicked`, `WalkToRequested` (double-click), `RoomEditRequested` and
   `LabelEditRequested` (edit mode), `MapContextRequested` (right-click, with the room, link or label under the pointer
   and the map position, and `BendIndex` for a bend handle), `ZoneLinkActivated` and `RoomDragged`.
 - **Colours** (`MapTheme`, `MapRenderSettings.FromPreferences(prefs, theme, useCmudColors)`): with a theme, the
@@ -541,8 +542,9 @@ checkout above it.
   - Links run between room edges, with MetaTbl bends (`MapExit.Bends` of the drawn half). Two-way pairs are drawn once
     (by the lower exit id). One-way links get an arrowhead.
   - Doors are square markers: white for doors, black for locked doors.
-  - Up/down exits are triangles (in the room-border ink). Other exits are a solid dot at the lower right. Self-loops are
-    small circles.
+  - Up/down exits are small arrows left of the room (in the link colour; a stub's is an outline). Other exits are a solid
+    circle on their side, or without a direction a dot at the lower right. Self-loops are small circles. These marks have
+    no line: `HitTestMarkedLinks` finds their links, and `SelectMarkedLink` steps through the ones that share a mark.
   - Unexplored, broken, cross-level and zone links are drawn as stubs. A zone-link stub carries the destination zone
     name, and overlapping labels are skipped.
   - DrawTbl labels use their StyleTbl font and colour. Room labels (`LabelDir`) use the short name.

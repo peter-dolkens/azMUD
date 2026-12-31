@@ -24,6 +24,8 @@ path or to send them one at a time.
   with a long command gives that.
 - Outside parentheses, `;` separates parts. A part that is not a speedwalk (it holds anything other than directions,
   counts and parentheses) is kept whole as one move, so `open door` stays `open door`.
+- A command in parentheses that starts a later part keeps its `.`: `%pathexpand(".3n;.(port aylor)2e")` is
+  `n|n|n|.(port aylor)|e|e`.
 - Empty parts are dropped. An empty path gives an empty list.
 
 ## Examples

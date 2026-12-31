@@ -459,8 +459,6 @@ DB description: "Retrieves the autohide state of a window." p2 is the "Optional 
 
 **Returns:** `value` shifted left by `num` bits. "If num is negative, then the value is shifted to the right." `%bitshift(2,1)` = 4 and `%bitshift(2,-1)` = 1. **[new in cMUD]** A right shift is logical: `%bitshift(-1,-60)` is 15 and `%bitshift(-8,-1)` is 9223372036854775804 (VERIFIED in cMUD 3.34, which prints that number as `9223372036854772G00`).
 
-UNVERIFIED: whether a right shift is arithmetic or logical for negative values.
-
 ### %bittest
 **Syntax:** `%bittest(i,bitnum)`
 
@@ -1466,7 +1464,7 @@ The DB description says "Returns 1 if the string matches". The help says it retu
 
 **Returns:** the value normalised "so that it can be compared with other values". DB: "Rounds the value to 6 decimal places." cMUD 3.34 rounds in single precision: `%norm(1.0/3.0)` is 0.333332985639572 and `%norm(2.0/3.0)` 0.666666984558105 (VERIFIED).
 
-The help examples show single-precision artefacts: `[1.0/3.0]` gives `0.333333343267441` and `%norm(1.0/3.0)` = `%norm(4.0/3.0-1.0)` = `0.333332985639572`. Those examples predate the switch to double precision ("floating values are now double-precision"). UNVERIFIED: the exact output. Rounding to 6 decimals is the intended behaviour.
+The help examples show single-precision artefacts: `[1.0/3.0]` gives `0.333333343267441` and `%norm(1.0/3.0)` = `%norm(4.0/3.0-1.0)` = `0.333332985639572`. Those examples predate the switch to double precision ("floating values are now double-precision").
 
 ### %null
 **Syntax:** `%null(_string_)`
@@ -2396,7 +2394,7 @@ Types:
 - 7 Floating point
 - 8 COM reference
 
-Example: `a=1`, then `#CALL %vartype(a,7)` makes `@a` floating point, so `(@a/2)` gives 2.5. Assignment forms set types: `b = @a+1` gives Auto, `b = "@a+1"` gives Literal string, and `b = {@a+1}` gives Expanded string.
+Example: `a=1`, then `#CALL %vartype(a,7)` makes `@a` floating point, so `(@a/2)` gives 0.5. Assignment forms set types: `b = @a+1` gives Auto, `b = "@a+1"` gives Literal string, and `b = {@a+1}` gives Expanded string.
 
 ### %viewrec
 **Syntax:** `%viewrec(n_,view,DoFormat_)`
@@ -2507,8 +2505,8 @@ Return or set the name of the given zone number. DB: a blank zone number means t
 
 These points matter when running scripts imported from zMUD `.MUD` files. They are taken from the "Changes for zMUD users" articles unless stated otherwise.
 
-1. **`%%1` syntax removed** (article "%%1 syntax removed"). "In zMUD you could use multiple % or @ characters to "delay" the expansion of variables or arguments. This is no longer supported in CMUD." Use named arguments or local variables instead. zMUD's `#ALIAS make {#ALIAS %1 {cast %1 %%1}}` becomes `#ALIAS make($spell) {#ALIAS $spell($target) {cast $spell $target}}`. zMUD also used `%%1..%%99` "with =~". cMUD provides `%pat(n)` for that.
-2. **`[]` and `<>` removed** (article "[] and <> syntax removed"). zMUD's `[expr]` (immediate evaluation) and `<text>` (immediate expansion) "are not supported in CMUD". Usually the brackets can simply be dropped, or `(...)` used instead: `#VAR hp [@maxhp/2]` becomes `#VAR hp (@maxhp/2)`. Immediate expansion when building settings at runtime becomes a local variable: `$spell = "heal"` then `#ALIAS $spell {cast $spell}`. `<` no longer needs quoting for MXP. UNVERIFIED (contradiction): `%expand(s,-1)` and the Command parameter kind still refer to "<> and [] expansions", and the `%eval` article says "evaluating an expression is as simple as surrounding it in brackets". An implementation may want to accept `[...]` as expression evaluation for compatibility.
+1. **`%%1` syntax removed** (article "%%1 syntax removed"). "In zMUD you could use multiple % or @ characters to "delay" the expansion of variables or arguments. This is no longer supported in CMUD." Use named arguments or local variables instead. zMUD's `#ALIAS make {#ALIAS %1 {cast %1 %%1}}` becomes `#ALIAS make($spell) {#ALIAS $spell($target) {cast $spell $target}}`. zMUD also used `%%1..%%99` "with =~". cMUD provides `%pat(n)` for that. The cMUD source still counts parameter levels, and azMUD follows it: in a setting a script creates, `%%1` is the creating script's argument and `%1` the new setting's own.
+2. **`[]` and `<>` removed** (article "[] and <> syntax removed"). zMUD's `[expr]` (immediate evaluation) and `<text>` (immediate expansion) "are not supported in CMUD". Usually the brackets can simply be dropped, or `(...)` used instead: `#VAR hp [@maxhp/2]` becomes `#VAR hp (@maxhp/2)`. Immediate expansion when building settings at runtime becomes a local variable: `$spell = "heal"` then `#ALIAS $spell {cast $spell}`. `<` no longer needs quoting for MXP. The help of `%expand(s,-1)` and the Command parameter kind still refer to "<> and [] expansions", but cMUD 3.34 leaves both as they are (VERIFIED, see `%expand`), and so does azMUD.
 3. **`%btncol` arguments reversed** when both colours are given: zMUD used `(button, background, text)` and cMUD uses `(button, text, background)`. The single-colour form `(button, background)` is unchanged. The DB descriptions still use the zMUD order.
 4. **`%lastcom`**: "In CMUD, %lastcom is only set when text is sent to the MUD. Use %lastinput to get the previous command line entered."
 5. **Function arguments and `#VAR` evaluation.** In zMUD, `#VAR b @a+1` stored `2+1`. In cMUD it stores 3. `{@a+1}` gives the expanded string and `"@a+1"` gives the literal string. Most zMUD uses of `%eval` are therefore unnecessary. `%eval` still works but is "inadvisable".

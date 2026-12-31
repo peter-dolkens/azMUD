@@ -66,7 +66,7 @@ azMUD reads cMUD's and zMUD's files directly; it never changes the originals.
   cMUD's data folder, often `Documents\My Games\CMUD`). Hosts, ports, characters, saved passwords, Last Connected and
   Total Time, and "Prompt for password" come over.
 - **Settings**: File › Import from zMUD or cMUD… reads a cMUD package (`.pkg`), an XML export, a zScript text export or a
-  session folder into the open session (or a new one). For zMUD scripts azMUD offers to convert zMUD's syntax to cMUD's,
+  zMUD settings file (`.mud`) into the open session (or a new one). The window layout (`.xly`) beside a package comes too. For zMUD scripts azMUD offers to convert zMUD's syntax to cMUD's,
   and shows a Compatibility Report of what it changed. zMUD scripts that build settings with `%%1` need Preferences ›
   Scripting › "zMUD compatibility: %1 and %%1 in settings made by scripts", because cMUD reversed the meaning of `%1`
   and `%%1` there.
@@ -107,8 +107,9 @@ Tools › AutoMapper shows the map beside the output. When the MUD sends room da
 otherwise Map Preferences › Configuration sets up how rooms are recognised in the MUD's text, and the map's Config ›
 New Configuration… walks you through it.
 
-- In Map mode a double-click on a room walks there (speedwalking), as `#WALK` does.
-- Edit mode lets you draw and move rooms and exits; Tools › Room Properties… edits the selected room.
+- Double-click a room to walk there (speedwalking), as `#WALK` does.
+- The map looks as it does in cMUD and zMUD. Map Preferences › Appearance › General › **Map style** has azMUD's own look too.
+- Tools › Map › Map Edit Mode lets you draw and move rooms and exits; Tools › Room Properties… edits the selected room.
 - Several sessions can share one map file; each keeps its own position on it.
 - Tools › Map › Export Map Image… saves the map as a picture.
 
@@ -272,6 +273,19 @@ names, and cMUD's `%pref` IDs for scripts. Each preference has an "All sessions"
 (Options › Session Properties…). A search box finds a preference by name. Nothing changes until you click OK or Apply;
 Cancel throws the changes away.
 
+## Updates
+
+azMUD keeps itself up to date. It looks for a newer release on GitHub shortly after it starts and every 12 hours while it
+runs, and downloads it while you play. By default it installs the new version when you quit.
+
+- **Check now**: Help › Check for Updates… (on a Mac, in the azMUD menu). It says what it found, and works with the
+  automatic checks turned off too.
+- **Change it**: Preferences › User Interface › Updates. azMUD can tell you when a new version is ready, restart to install
+  it straight away, or not check at all.
+
+If azMUD is in a folder it cannot write to, it cannot update itself: Check for Updates says so and names the page to
+download from.
+
 ## Differences from cMUD
 
 azMUD follows cMUD 3.34 closely, but some things are different:
@@ -284,18 +298,21 @@ azMUD follows cMUD 3.34 closely, but some things are different:
 - **Desktop icons**: in their place, File › Open Recent and the Dock icon's menu open your recent sessions.
 - **Saving**: the sessions list and the package editor have explicit Save and Revert, and Preferences OK, Apply and
   Cancel; nothing changes until you save.
-- **Look**: azMUD has its own dark (or light) theme rather than cMUD's Windows themes (Options › Theme).
+- **Look**: azMUD has its own dark (or light) theme rather than cMUD's Windows themes (Options › Theme). The map is drawn
+  as in cMUD.
 - **#READ** runs a script file one line at a time. cMUD joins a `{...}` block that spans lines into one statement and
   skips lines starting with `;`; turn on Preferences › Scripting › cMUD Compatibility › "#READ works statement by
   statement" for that.
 - **Scripting languages**: zScript and Lua. VBScript, JScript, COM objects and DDE are Windows-only and not available.
+- **Updates**: azMUD downloads new versions itself and installs them as you quit; see [Updates](Updates).
 - **Not there yet**: cMUD's database window and its community package library. Database commands (`#DB…`) work on
   azMUD's own files.
 - **Your data** is in one folder; see [Where azMUD keeps your data](Where azMUD keeps your data).
 
 ## Where azMUD keeps your data
 
-Everything is in `~/.azMUD` (`%USERPROFILE%\.azMUD` on Windows):
+Everything is in `~/.azMUD` (`%USERPROFILE%\.azMUD` on Windows). On Linux the sessions and packages are in
+`~/.local/share/azmud` and the preferences in `~/.config/azmud`, unless you already have a `~/.azMUD`.
 
 - `azMUD.json`: the preferences.
 - `sessions/<session>/`: one folder per session, with its settings (`session.azmud.json`), its map, logs, sounds,

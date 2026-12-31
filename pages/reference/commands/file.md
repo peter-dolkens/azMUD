@@ -23,6 +23,7 @@ With no parameters, `#FILE` lists the open files and their slots.
 
 ## Details
 
+- When the file is opened, `Opened <file> as file 1` is shown, with the slot's number.
 - Opening a slot that is already open replaces the file in it.
 - Files must be in the session's data folder. A name that leads outside it is refused with a warning.
 - Files ending in `.exe`, `.dll`, `.hlp`, `.mud`, `.pkg`, `.com`, `.bat` or `.cmd` are refused.

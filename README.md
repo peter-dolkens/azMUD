@@ -21,13 +21,14 @@ AZMUD_LOG=1 dotnet run --project src/AzMud.App -- --loopback   # also print Aval
 dotnet test AzMud.slnx                             # all tests
 ```
 
-Crash and error logs go to `~/.azMUD/crash`, and the next launch says when the previous run ended abnormally. See
+Crash and error logs go to `~/.azMUD/crash` (`~/.local/state/azmud/crash` on Linux), and the next launch says when the previous run ended abnormally. See
 *Crash reports and abnormal exits* in the [App README](src/AzMud.App/README.md), which also describes DevControl for
 scripted, recorded demos.
 
 ## Where azMUD keeps your data
 
-Everything azMUD saves is in `~/.azMUD` (`%USERPROFILE%\.azMUD` on Windows); set `AZMUD_HOME` to use another folder (a
+Everything azMUD saves is in `~/.azMUD` (`%USERPROFILE%\.azMUD` on Windows). On Linux it is in the XDG folders
+(`~/.local/share/azmud`, `~/.config/azmud`, `~/.local/state/azmud`), unless `~/.azMUD` already exists. Set `AZMUD_HOME` to use another folder (a
 portable install, tests):
 
 | Path | What |
@@ -51,10 +52,11 @@ leaves a `README-MOVED.txt` there. Details: *Where azMUD keeps your data* in the
 
 ## Building and packaging
 
-The version is set once, as `<Version>` in [`Directory.Build.props`](Directory.Build.props). It ends up in the
-assemblies, the About box (`0.1.0 (1a2b3c4)`: the version and the commit), the macOS `Info.plist`, the Windows file
-version and the package names. Any build can override it with `-p:Version=1.2.3`, and CI does this for release tags
-(`v1.2.3` → `1.2.3`).
+The version comes from git tags, through [MinVer](https://github.com/adamralph/minver)
+([`Directory.Build.props`](Directory.Build.props)): a build of the commit tagged `v1.2.3` is `1.2.3`, and a build three
+commits later is `1.2.4-alpha.0.3`, so a development build is never taken for a release. Builds need the tags, so clone
+with full history. The version ends up in the assemblies, the About box, the macOS `Info.plist`, the Windows file version
+and the package names. The package scripts take `--version` (`-Version`) to set it by hand.
 
 The packages are self-contained: users don't need .NET. Everything goes to the git-ignored `artifacts/` folder.
 
@@ -184,8 +186,14 @@ untrimmed publish that follows a trimmed one would ship the trimmed framework im
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds the solution with warnings as errors and runs all tests
 on macOS, Windows and Ubuntu. It uploads the `.trx` results. The Avalonia tests are headless, so Linux needs no
-display or xvfb; `libSkiaSharp.so` needs only `libfontconfig1`. Tests that need `testData/` skip themselves. For a
-`v*` tag, CI also runs the three package scripts with the tag's version and uploads the packages as artifacts.
+display or xvfb; `libSkiaSharp.so` needs only `libfontconfig1`. Tests that need `testData/` skip themselves. A test that
+fails is run once more. CI builds no packages.
+
+[`.github/workflows/release.yml`](.github/workflows/release.yml) does: publishing a GitHub release tagged `vX.Y.Z` builds
+the packages for macOS, Windows and Linux and attaches them to that release. Running azMUDs find it there: they check the
+latest release while they run, download it and install it as they quit (Preferences › User Interface › Updates; *Updates*
+in the [App README](src/AzMud.App/README.md)). The updater needs the macOS `.zip` packages as well as the `.dmg`s.
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the documentation site, when started by hand.
 
 `testData/` is a static, read-only snapshot of `references/` for the tests (`cp -cR references/ testData/`; a map that
 a session has open is copied with `sqlite3 <map> ".backup <copy>"`). Like `references/`, it is local only and never
@@ -211,6 +219,9 @@ reuse it. Scripts, the mapper and the UI share one thread, as in cMUD. Network I
 
 ## Documentation
 
+- [`pages`](pages/README.md) – the documentation site: getting started, guides, the mapper, scripting, tutorials and a
+  page for every command and function.
+- [`docs/guide`](docs/guide/azmud-user-guide.md) – the user guide in azMUD's own help window.
 - [`docs/formats`](docs/formats) – cMUD file formats (`.dbm` maps, `.pkg` packages, session files), worked out
   from real files.
 - [`docs/reference`](docs/reference) – cMUD language, commands, functions and mapper behaviour.

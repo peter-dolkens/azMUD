@@ -19,6 +19,7 @@ related: ["%average", "%sum", "%dblist", "%numrec", "%dbmax", "%dbmin"]
 
 - Returns the number of records whose value in the column is not empty.
 - Returns 0 when the column is empty or the view has no records.
+- Returns an empty string when no database is open.
 - Duplicates count: three records with `orc` in the column count as three.
 - [[%numrec]] counts the records of a view whatever they hold.
 

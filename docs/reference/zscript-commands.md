@@ -2094,7 +2094,7 @@ Entry layout:
 - Minimum abbreviation `#I`.
 - Logical operators are short-circuit ("Expression optimization").
 - zMUD's `|` and `&` as OR and AND are not supported; use `||`/`OR` and `&&`/`AND`.
-- UNVERIFIED: an else-if chain is written by nesting `#IF` or with `#SWITCH`. The help shows no `elseif` keyword.
+- UNVERIFIED: an else-if chain is written by nesting `#IF` or with `#SWITCH`. The help shows no `elseif` keyword. azMUD adds `#ELSE` and `#ELSEIF` (section 6).
 
 **Examples**
 
@@ -5470,6 +5470,26 @@ These are cases where the syntax-checker DB, which still carries zMUD-era text, 
 ## 6. azMUD extensions
 
 Commands azMUD adds; cMUD 3.34 does not have them.
+
+### #ELSE and #ELSEIF
+
+**Syntax:** `#ELSE {commands}`, `#ELSEIF (condition) {commands}`
+
+- **Min. abbreviation:** `#ELSE`, `#ELSEIF`
+
+**Semantics**
+
+- They continue the `#IF` straight before them in the same script or block (after a `;` or on the next line). The tests are made in order and stop at the first true one; `#ELSE` runs when none was true.
+- Without such an `#IF`, after an `#ELSE`, or after an `#IF` with a false-command of its own, they are a syntax error and the script does not run.
+
+**Examples:** `#IF (@x = 1) {#SHOW one};#ELSEIF (@x = 2) {#SHOW two};#ELSE {#SHOW other}`
+
+### #GMCP
+
+**Syntax:** `#GMCP Module.Message Data`
+
+- **Min. abbreviation:** `#GMCP`
+- Another name for `#SENDGMCP`.
 
 ### #CLAUDE
 

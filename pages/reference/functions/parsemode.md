@@ -18,7 +18,8 @@ returns the current mode and can change it.
 
 ## Details
 
-- Returns the mode in effect (after the change, when you give one), or 0 when there is no map.
+- Returns the mode in effect (after the change, when you give one), or an empty string when no map is
+  open.
 
 ## Examples
 

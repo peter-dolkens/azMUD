@@ -11,7 +11,7 @@ every room of the map.
 
 ## Details
 
-- Returns the number of rooms, or 0 when there is no map.
+- Returns the number of rooms, or an empty string when no map is open.
 - [[%roomvnum]] and [[%mapvnum]] go through the same rooms by position.
 
 ## Examples

@@ -58,7 +58,7 @@ public static class MainMenu
     /// <remarks>
     /// cMUD items azMUD does not have are left out rather than shown disabled: Print Setup (the print dialog has it), the
     /// thesaurus, the database, FTP, the Editor (cMUD's plain file editor), the message log, Windows
-    /// themes, and the licence and update items.
+    /// themes, and the licence items.
     /// </remarks>
     public static NativeMenu BuildWindowMenu(MainWindowViewModel vm, IEditActions edit, Window? lifetime = null)
     {

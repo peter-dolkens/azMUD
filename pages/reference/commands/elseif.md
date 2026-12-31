@@ -19,8 +19,8 @@ related: ["#IF", "#ELSE", "#SWITCH", "#CASE"]
 ## Details
 
 - It must follow an `#IF` in the same script or block, with nothing in between. `#ELSEIF` on its own, after an
-  [[#ELSE]], or after an `#IF` that already has its own second command block, is reported as an error and does
-  nothing. So is an `#ELSEIF` without its command block.
+  [[#ELSE]], or after an `#IF` that already has its own second command block, is an error, and the script does
+  not run. So is an `#ELSEIF` without its command block.
 - The tests are made in order and stop at the first true one.
 - Finish the chain with [[#ELSE]] if you want a default branch.
 

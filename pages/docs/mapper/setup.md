@@ -14,7 +14,7 @@ The mapper learns about the room you are in from one of four sources. **Map Pref
 | **Text capture** | Only the room text on screen |
 | **Scripts (#TAG)** | Only what your triggers tell it with [[#TAG]] |
 
-With Automatic, once a connection has sent GMCP room data, MXP tags and text are ignored. Once it has sent MXP room tags, text is ignored.
+With Automatic, once a connection has sent GMCP room data, MXP tags are ignored, and text is read only for a room that arrives without GMCP data. Without GMCP, once it has sent MXP room tags, text is ignored.
 
 **GMCP.** `Room.Info` gives the room's number, name, zone, terrain, description and exits, which is the most reliable source. If your MUD names the fields differently, the same page has a field for each path (**Room number**, **Name**, **Zone**, **Terrain**, **Description**, **Exits**, **Flags**, **X coordinate**, **Y coordinate**) and the message itself (**Message with the room data**). Several paths for one field are separated by `|` and tried in order. **Highest room number** drops numbers above it, for MUDs that use huge numbers for rooms that cannot be mapped. A negative room number (Aardwolf sends -1) is never used as a vnum.
 
@@ -72,17 +72,17 @@ The map saves when you disconnect, when the last session using it closes, and ev
 
 azMUD uses cMUD 3's `.dbm` as its own format, so an imported map keeps its rooms, links, zones, room types, link kinds, portals, labels, notes and room scripts. The map's `.ini` file, which holds colours, the grid and the door options, is read and written too. azMUD writes back only the keys you change and keeps the ones it does not know.
 
-Importing a whole cMUD session folder copies its map the same way. See [the guides](../guides/index.md) for importing sessions.
+For the rest of a cMUD session, see [Importing a single session folder](../getting-started/importing.md#importing-a-single-session-folder).
 
 Old maps sometimes have room numbers that are only unique within a zone. azMUD trusts a room's number outright only when the number came from the MUD. See [How rooms are recognised](following.md#how-rooms-are-recognised).
 
 ### Where you start
 
-Each session remembers its last room in its own profile, not in the map. When the map opens, the character is put back there before any room data arrives, so a MUD that sends no GMCP or MXP still shows you where you were. When GMCP or MXP room data arrives it corrects that.
+Each session remembers its last room in its own profile, not in the map. When the map opens, the character is put back there before any room data arrives, so a MUD that sends no GMCP or MXP still shows you where you were. When room data arrives it corrects that. If the map has a start location (below), every session starts there instead.
 
 azMUD does not send MUD-specific requests such as Aardwolf's `request room` for you. If your MUD needs one after you log in, use a GMCP trigger of your own. A connect event is too early, as GMCP is not negotiated yet and you are not logged in.
 
-**Actions › Set Start Location** and **Set Recall Location** record the selected room (or the current one) in the map. **Recall** moves the marker there, as [[#RECALL]] does. Nothing is sent to the MUD: your recall command is your own alias or [portal](links-doors-portals.md#portals).
+**Actions › Set Start Location** and **Set Recall Location** record the selected room (or the current one) in the map. **Clear Start Location** removes the start location again. **Recall** moves the marker to the recall location, or to the start location if there is no recall location, as [[#RECALL]] does. Nothing is sent to the MUD: your recall command is your own alias or [portal](links-doors-portals.md#portals).
 
 ## Checking that it works
 

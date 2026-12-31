@@ -29,7 +29,7 @@ Gauges and status items show the values of variables, so start with some.
     #GAUGE hp {HP} @hp @maxhp {@maxhp/4} "" #2EA043 red #303030
     ```
 
-    [[#GAUGE]] takes an ID, a caption, the value, the maximum, the value below which the gauge uses its warning colour (a quarter of the maximum here), the class (empty), the normal colour, the low colour and the background colour. A thin strip appears under the output with a green gauge in it. The gauge shows its value and maximum (`100/100`) beside the caption by itself, so the caption needs no variables: keep it plain text.
+    [[#GAUGE]] takes an ID, a caption, the value, the maximum, the value at or below which the gauge uses its warning colour (a quarter of the maximum here), the class (empty), the normal colour, the low colour and the background colour. A thin strip appears under the output with a green gauge in it. The gauge shows its value and maximum (`100/100`) beside the caption by itself, so the caption needs no variables: keep it plain text.
 
 3. Make the Mana gauge:
 

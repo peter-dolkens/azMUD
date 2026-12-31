@@ -92,7 +92,8 @@ the [mapper guide](../mapper/index.md).
 
 ## Special keys
 
-- ++esc++ clears the command line and stops running scripts (loops, waits, dialogs).
+- ++esc++ clears the command line and stops running scripts (loops, waits, dialogs). While you are scrolled back, the first
+  press only returns to the newest output.
 - ++ctrl+r++ switches parsing on and off.
 - ++f1++ opens the help at the word under the caret, unless you gave ++f1++ a macro.
 - In the package editor, keys are the editor's own while the keyboard is in it. The session's macros do not run there.
@@ -101,7 +102,10 @@ the [mapper guide](../mapper/index.md).
 
 - Check that the macro and its class are enabled.
 - Check that the key name is right: **Actions › Define Macro Key…** shows how azMUD names the key you press.
-- The key may be one of the menus' shortcuts. On a Mac a plain ++cmd++ key is always a menu shortcut.
+- A macro on a menu's shortcut takes the key from the menu. If the menu still answers, turn on **Macros override menu
+  shortcuts** (`MacroOverride`) in **Preferences › User Interface › Command line**. It is on by default.
+- macOS keeps some keys for itself, such as ++ctrl++ with an arrow key and ++f11++. Free them in **System Settings › Keyboard ›
+  Keyboard Shortcuts**. There, turn on "Use F1, F2, etc. keys as standard function keys" too, or hold **fn** with the F-key.
 - In character mode (**Preferences › Session › Keyboard**) ++ctrl++ keys go to the MUD as control codes when the
   preference **Enable Macros in Character Mode** (`CharMacros`) is off. It is on by default, so a macro on a ++ctrl++ key
   runs instead.

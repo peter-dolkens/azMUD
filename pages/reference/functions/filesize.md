@@ -16,7 +16,8 @@ related: ["#FILE", "%read", "%write", "%grep"]
 
 ## Details
 
-- Returns the number of lines in the file, or 0 when the file does not exist or the number is not an open file.
+- Returns the number of lines in the file, or 0 when the file does not exist yet.
+- Returns an empty string when the number is not an open file.
 
 ## Examples
 

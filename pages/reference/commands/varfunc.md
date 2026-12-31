@@ -26,7 +26,7 @@ in front of the name: `@fact(5)`. It is the zMUD `#FUNCTION` command under its c
     arithmetic in text.
   - `"..."`: a literal, used as written.
   - `(...)`: a number, worked out each time it is read.
-  - No delimiter: Auto. A value that looks like an expression (it starts with `@`, `%`, `(` or `-`, or is a number
+  - No delimiter: Auto. A value that looks like an expression (it starts with `@`, `%` or `(`, or is a number
     followed by an operator, such as `100/@temp`) is worked out each time it is read, so `#VARFUNC B @A+1` reads as 2
     when `@A` is 1.
 - With no arguments, the variable functions are listed.

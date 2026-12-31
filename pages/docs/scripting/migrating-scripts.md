@@ -9,8 +9,8 @@ zMUD scripts, what azMUD does differently from cMUD, and what azMUD adds.
 
 ## Bringing your settings in
 
-**File > Import from zMUD or cMUD...** reads cMUD packages (`.pkg`), cMUD XML, zMUD `.MUD` settings files, text exports and
-whole session folders into the current session or a new one. See the [Guides](../guides/index.md).
+**File > Import from zMUD or cMUD...** reads cMUD packages (`.pkg`), cMUD XML, zMUD `.MUD` settings files, and text
+exports into the current session or a new one. See the [Guides](../guides/index.md).
 
 - A cMUD package keeps its structure. Every script is read as it is.
 - A zMUD `.MUD` file is always **converted** to cMUD's syntax. For a text export, azMUD asks first and suggests the conversion when it
@@ -88,7 +88,7 @@ nothing. Packages from cMUD run with cMUD 3.34's bugs turned on; see
 | Dialog functions in gauges and expression triggers | Cannot wait. An open dialog gives an empty result and a warning. |
 | Databases | They are azMUD's own SQLite files in the data folder. cMUD's `.db` and `.dbd` files are not read. Fields are created when a record first uses them, and `%dbget`'s format argument returns raw values. `#DBLOAD` of a database that does not exist creates it. |
 | SQL | SQLite only. cMUD's other protocols were CMUDPro's remote drivers. |
-| `#DEFAULT` | Position 10 sets the command line's class character. Stored scripts always use `/`. |
+| `#DEFAULT` | Position 11 sets the command line's class character. Stored scripts always use `/`. Position 10, the database character, does not change how `&field` is read. |
 | `#STYLE` | Fonts and sizes apply to the system styles only. User styles change colours and attributes. |
 | Map edits | Scripts change the map only when the mapper is in Edit map mode, as you do. The exception is switching portals ([[#PORTAL]], [[%portalenable]]), which works in Follow mode. |
 | Slow walks | With a map loaded, the next step is sent on the MUD's prompt. A MUD that sends no prompt marker needs `#OK 1`. |

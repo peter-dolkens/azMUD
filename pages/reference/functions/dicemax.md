@@ -17,7 +17,7 @@ related: ["%dice", "%diceavg", "%dicemin", "%dicedev"]
 ## Details
 
 - Returns `x * y`, plus or minus `n`.
-- Returns 0 when the text is not valid dice notation.
+- Returns 1 when the text is not valid dice notation.
 
 ## Examples
 

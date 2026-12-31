@@ -18,7 +18,8 @@ related: ["%int", "%trunc", "%float", "%norm", "%format"]
 ## Details
 
 - Without `decimals` the result is a whole number: `%round(2.4)` is `2`.
-- Halves round away from zero: `%round(2.5)` is `3` and `%round(-2.5)` is `-3`.
+- A value exactly halfway goes to the even number: `%round(2.5)` is `2`, `%round(3.5)` is `4` and `%round(-2.5)` is
+  `-2`.
 - With `decimals` the result keeps that many places: `%round(2.567, 2)` is `2.57`.
 - A `decimals` below 0 or above 15 is treated as 0 or 15.
 - Text that is not a number gives 0.

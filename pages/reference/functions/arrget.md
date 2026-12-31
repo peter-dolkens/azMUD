@@ -18,7 +18,7 @@ related: ["%array", "%arrset", "%arrhigh", "#SHOWARR"]
 ## Details
 
 - Returns the element.
-- Returns an empty string when the index is below 0 or past the last element.
+- Returns an empty string when the index is below 0 or past the last element, or when the variable does not exist.
 
 ## Examples
 

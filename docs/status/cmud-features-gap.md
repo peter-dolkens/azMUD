@@ -1,6 +1,6 @@
 # cMUD feature gap analysis
 
-This compares cMUD 3.34's features with azMUD as it is in the code today (October 2026; the feature counts were recounted from the tables then). The feature list comes from
+This compares cMUD 3.34's features with azMUD as it is in the code today (December 2026; the counts were recounted from the tables then). The feature list comes from
 cMUD's official [feature list](https://www.zuggsoft.com/page.php?p=cmud&file=cmud/features.htm) and
 [product comparison](https://www.zuggsoft.com/page.php?p=cmud&file=cmud/compare.htm). The details come from the
 cMUD 3.34 help in `references/extracted/cmud-help/` (the package editor, wizards, sessions, docking, preferences,
@@ -28,33 +28,32 @@ commands and 219 of 231 functions are implemented). This page covers the feature
 
 Features (§1–§18, one row per feature):
 
-| Status | Rows | of which planned or in progress |
-|---|---:|---:|
-| Implemented | 192 | 2 |
-| Partial | 29 | 1 |
-| Missing | 6 | 0 |
-| N/A | 14 | – |
-| In progress (new code, no cMUD equivalent) | 2 | 2 |
-| **Total** | **243** | **5** |
+| Status | Rows |
+|---|---:|
+| Implemented | 210 |
+| Partial | 17 |
+| Missing | 5 |
+| N/A | 13 |
+| **Total** | **245** |
 
 Preferences (§19, one row per cMUD `%pref` ID; details and scopes in §19):
 
 | Status | IDs |
 |---|---:|
-| Implemented | 227 |
-| Partial | 25 |
-| Missing | 23 |
-| N/A | 50 |
-| **Total** | **325** |
+| Implemented | 233 |
+| Partial | 23 |
+| Missing | 20 |
+| N/A | 51 |
+| **Total** | **327** |
 
-Another 50 preferences have no `%pref` ID, and the map file's `.ini` preferences are listed separately in §19.17.
+Another 46 preferences have no `%pref` ID, and the map file's `.ini` preferences are listed separately in §19.17.
 
 In short, the scripting engine, the protocols, import and the mapper core are close to cMUD. The largest gaps left are
 in the user interface: customizable toolbars and menus, a capture window's own settings, and the
 database window. Since September 2026 azMUD has a preferences framework like cMUD's: a registry
 of the preferences under cMUD's `%pref` IDs where cMUD has
 one, on 11 categories of a Preferences window with a search, "All sessions" values that each session can override, and
-`%pref` stored and re-applied per cMUD's rules (§19). What is left are the options azMUD has no feature for (Pueblo). Since late September 2026 azMUD also has cMUD's
+`%pref` stored and re-applied per cMUD's rules (§19). What is left are the options azMUD has no feature for. Since late September 2026 azMUD also has cMUD's
 auto-reconnect, the timestamp column, #MENU items and MXP link menus in the output's context menu, clickable web
 addresses, File › Import's zMUD conversion with the Compatibility Report, dockable and floating panes with per-session
 layouts, and cMUD's status bar (coloured items, clickable gauges, MXP gauges and stats, the status window, the timers),
@@ -199,7 +198,7 @@ The planned **cMUD-style package editor redesign** covers most of the rows marke
 | Variable and alias links | Hover shows a variable's value; click jumps to the setting; back and forward | **Implemented** (October 2026): hovering over a name that is one of the session's settings shows a tooltip: `@var` its value (and class), `@name(` a function's parameters and script, the first word of a statement its alias, `#RAISE name` the event, `#T+ name` the class, a bare variable name where a command takes one (`#ADD hp 1`), and Lua's `zs.var.name`. ⌘-click (Ctrl+click on Windows and Linux), or F12 at the caret, opens the setting; the name is underlined under a hand cursor while ⌘ is held. View › Back and Forward (⌘[ and ⌘]) and the arrows in the editor's header go through the settings the links reached. cMUD's help does not describe the links (how a click is made, what Back keeps), so the modifier and the history are azMUD's; Back returns to the setting, not to the caret's place in it | `src/AzMud.App/Scripting/ScriptLinks.cs` (`ScriptAssistance.LinkAt`), `Controls/ScriptEditor.cs`, `ViewModels/SettingsEditorViewModel.Links.cs`; `ScriptLinkTests` | Back to the caret's place (S) |
 | F1 in the editor | Quick reference for the word under the cursor | **Implemented** (September 2026): F1 in a script opens the command reference at the command or function under the caret (else the statement's command, else the word; `zs.cmd.x` is `#x` in Lua) | `ScriptAssistance.HelpTopicAt`, `ScriptEditor.cs`, `SettingsEditorOptions.ShowHelp`; `EditorAssistanceTests` | – |
 | Spell checking in the editor | Ctrl-L | **Implemented** (October 2026): with `SpellCheckEditor` (User Interface › Spelling, or Editor › Auto spell checking; off by default) the script editor underlines misspelled words in quoted text and comments (the rest of a script is commands and names); Editor › Check spelling… (⌘L / Ctrl+L) goes through them with the dictionary's suggestions or Ignore. The underlines themselves offer no suggestions | `src/AzMud.App/Spelling/ScriptSpellingRenderer.cs`, `SettingsEditorViewModel.Script.cs`; `SpellingTests`, `PackageEditorMenuTests` | – |
-| Claude assistant (azMUD's own, October 2026) | – (cMUD has no assistant) | **In progress** (new code, no cMUD equivalent): when the Claude Code CLI (`claude`) is installed (found on the PATH, through the login shell, or in the installers' folders), the package editor has ✦ Ask Claude… (toolbar, Edit menu, the tree's menu), Tools › Claude Assistant and `#CLAUDE [text]` open a dockable chat pane (in the session's dock, and docked in the package editor window), and Preferences › Agents sets the model, the effort, whether Claude sees the scrollback and a timeout; without `claude` none of it is shown. Claude reads azMUD's reference, the settings, variables and the masked scrollback through azMUD's own MCP tools only (no shell, files or web), checks scripts and patterns with azMUD's compilers, tests settings in a sandbox session that never reaches the MUD, and proposes new settings, changes to existing ones (shown before/after) and deletions, which reach the package editor as unsaved changes only with Apply (Save keeps them); conversations are kept per session, replies are rendered Markdown, and new settings are in zScript or Lua (`ClaudeLanguage`). Sending to the MUD or running anything in the live session needs the user's Allow every time | `src/AzMud.App/Claude/`, `ViewModels/ClaudeChatViewModel.cs`, `SessionViewModel.Claude.cs`, `SettingsEditorViewModel.Claude.cs`, `Views/ClaudeChatView.axaml`, `Docking/EditorDockLayout.cs`, `Preferences/PreferenceCatalog.Agents.cs`; `ClaudeDetectionTests`, `ClaudeMcpServerTests`, `ClaudeProposalTests`, `ClaudeSandboxTests`, `ClaudeAssistantUiTests`, `ClaudePaneTests` | In progress |
+| Claude assistant (azMUD's own, October 2026) | – (cMUD has no assistant) | **Implemented** (no cMUD equivalent): when the Claude Code CLI (`claude`) is installed (found on the PATH, through the login shell, or in the installers' folders), the package editor has ✦ Ask Claude… (toolbar, Edit menu, the tree's menu), Tools › Claude Assistant and `#CLAUDE [text]` open a dockable chat pane (in the session's dock, and docked in the package editor window), and Preferences › Agents sets the model, the effort, whether Claude sees the scrollback and a timeout; without `claude` none of it is shown. Claude reads azMUD's reference, the settings, variables and the masked scrollback through azMUD's own MCP tools only (no shell, files or web), checks scripts and patterns with azMUD's compilers, tests settings in a sandbox session that never reaches the MUD, and proposes new settings, changes to existing ones (shown before/after) and deletions, which reach the package editor as unsaved changes only with Apply (Save keeps them); conversations are kept per session, replies are rendered Markdown, and new settings are in zScript or Lua (`ClaudeLanguage`). Sending to the MUD or running anything in the live session needs the user's Allow every time | `src/AzMud.App/Claude/`, `ViewModels/ClaudeChatViewModel.cs`, `SessionViewModel.Claude.cs`, `SettingsEditorViewModel.Claude.cs`, `Views/ClaudeChatView.axaml`, `Docking/EditorDockLayout.cs`, `Preferences/PreferenceCatalog.Agents.cs`; `ClaudeDetectionTests`, `ClaudeMcpServerTests`, `ClaudeProposalTests`, `ClaudeSandboxTests`, `ClaudeAssistantUiTests`, `ClaudePaneTests` | – |
 
 ## 6. Wizards and testers
 
@@ -208,7 +207,7 @@ The planned **cMUD-style package editor redesign** covers most of the rows marke
 | Script Wizard | Builds simple scripts step by step: colour, gag, substitute, capture, send, print, play a sound | **Implemented** (October 2026): the package editor's Wizard tab for every scripted setting, reached from the tab strip, the button in the corner of a trigger's script box and the Pattern Wizard's Next: Add Actions. Overview (each step a link to it) and the numbered steps; Select an action + Add new step, Convert step (any step into a Custom script, text steps into each other, a Custom script into the step its code is), Delete, Move up/down; a form per step: colour the line (#COLOR) or the matching words (#CW) with a preview, capture to a window, run an alias or command, #SEND, #PRINT/#SAY, #GAG, set a variable, #PLAY/#BEEP, #HIGHLIGHT, #SUB, #RAISE, custom script; `// description` lines; the generated zScript shown as the Current script summary and written to the setting's draft, so it needs Save (Revert discards it); the script parsed back into steps (only unindented lines split, blocks stay whole, unknown parts are Custom steps, as cMUD); Hide wizard by default. Steps cannot be dragged to reorder | `src/AzMud.App/ViewModels/ScriptWizardViewModel.cs`, `Views/ScriptWizardView.axaml`; `EditorWizardTests`, `TriggerWizardTests` | Drag-and-drop of steps (S) |
 | Trigger Pattern Wizard | Pick a MUD line, mark the parts that change, choose wildcards, Merge several lines, see the regex | **Implemented** (October 2026): the trigger's Pattern tab (the first tab of a new trigger unless Hide wizard by default), reached from the tab strip, the wand button beside the Pattern box, Actions › Simple Trigger Wizard… and Make Trigger…, and the output's Create Trigger from Selection/This Line. A Text field (typed, or one of the last 30 lines from the MUD; Enter or ↑ makes it the pattern, ↓ puts the pattern's sample back); highlight a part and choose the match (exact text, `%d`, `%n`, `%w`, `%a`, `%s`, `%p`, `%x`, `*`, `{a\|b}`), Save captured subpattern, a Name (`($name:%d)`, or `&%d{name}` into a variable): applied as chosen, one Undo step per highlight, as cMUD; coloured parts, each wildcard over its sample text, clicked to change it; Merge (a highlight, or another line with the least greedy wildcards); unlimited Undo/Redo; ^/$ anchors; the match banner, the captured subpatterns, the matching recent lines, the regex with Copy; regex and alarm tips; the trigger is a new unsaved setting that needs Save. Not done: highlighting in the Pattern field, the Syntax Editor's `stxTrig*` colours for the parts | `src/AzMud.App/ViewModels/PatternWizardViewModel.cs`, `Views/PatternWizardView.axaml`; `EditorWizardTests`, `TriggerWizardTests`, `QuickCreateTests` | Highlighting in the Pattern field; the `stxTrig*` colours (S) |
 | Trigger tester | Test a pattern against sample or recent lines and show `%1..` | **Implemented** (October 2026): cMUD's Test Pattern tab for triggers (from the tab strip or the flask button beside the Pattern box): Sample text (typed, or one of the last 30 lines from the MUD), Test Trigger, whether it matches, the named patterns and `%1..%99` (and `&var` captures), every recent line marked matching or not with its captures, the regex. The Pattern Wizard has the same tester live, as cMUD's. Both match through AzMud.Client's `TriggerTester`, which `TriggerProcessor` also compiles and splits captures with: the session's own pattern compiler (its `@variables`) and the trigger's Case sensitive, Verbatim and Repeat within line options, so the captures are the ones the script gets. Only state 0 is tested; an ANSI colour trigger is tested on plain text (the tab says so) | `src/AzMud.Client/Triggers/TriggerTester.cs`, `src/AzMud.App/ViewModels/TriggerTesterViewModel.cs`, `Views/TriggerTesterView.axaml`; `TriggerWizardTests` (the tester against the session's trigger on the same line) | Testing a multi-state trigger's other states (S) |
-| AutoLog wizard | Detects the login on the second connection, offers the triggers, `#CH`/`#PW` | **Implemented · In progress** | `src/AzMud.App/Session/AutoLog.cs`, `AutoLogDetector.cs`, `ViewModels/AutoLogWizardViewModel.cs`, `Views/AutoLogWindow.axaml` | In progress |
+| AutoLog wizard | Detects the login on the second connection, offers the triggers, `#CH`/`#PW` | **Implemented** | `src/AzMud.App/Session/AutoLog.cs`, `AutoLogDetector.cs`, `ViewModels/AutoLogWizardViewModel.cs`, `Views/AutoLogWindow.axaml` | – |
 | Mapper configuration wizard | Sends a move, captures the room and highlights name, description and exits; Reconfigure | **Implemented** (October 2026): the map's Config › New Configuration… and Reconfigure… open a three-step wizard. **Room text**: Send and Capture sends the move typed (cMUD's default `south`, then the last one used) to the MUD once, straight (no aliases), and captures what the MUD shows until the prompt (GA/EOR, or a prompt-like line after the exits) or until the wait runs out (cMUD's delay, 5 s); nothing is ever sent again on its own. The mapper is told about the move only in Follow mode (the marker follows), not in Map mode (no room is made while the configuration is being replaced). Detect: room name, description (exits always, as azMUD finds rooms by them). **Mark the room**: the lines in the MUD's colours with the proposed name, description, exits and prompt highlighted, as cMUD's wizard does: the exit keyword (the current pattern, `exits:`, the word "exit", or a line of directions only), the line in a colour of its own as the name (else the first line of the block before the exits), the lines between as the description (after the exits for a MUD that shows them right after the name), the GA prompt; buttons mark the selected line as another part. **Settings**: what the marking gives (the name colour as a cMUD colour name, else its line; a vnum pattern for `[1234]` after the name; the exit pattern, or one made from the line's keyword; "a blank line ends the room" off when one is inside the room; a prompt pattern for a prompt the automatic detection misses; cMUD's Use vNum to match rooms on a GMCP MUD), as before/after rows, and a test that runs the capture on the text and says whether it finds the marked room. Finish stores them in the session and saves the profile; Cancel changes nothing. Reconfigure starts from the session's settings and proposes what they find; New Configuration starts from the default capture settings (failure messages, walking and colours kept). Not done: cMUD's paragraph numbers, multi-line exits and the other Room Exits switches azMUD lacks (the wizard sets only what azMUD has) | `MapperConfigurator` in `src/AzMud.Mapper/Services/MapperConfigurator.cs`; `src/AzMud.App/ViewModels/MapperConfigWizardViewModel.cs`, `Views/MapperConfigWizardWindow.axaml`, `Mapping/MapperConfigCapture.cs`, `RunConfigWizardAsync` in `ViewModels/MapperViewModel.Menu.cs`; `MapperConfiguratorTests`, `MapperConfigWizardTests` | – |
 | Mapper wizard offline mode | Configure from pasted text or a log file | **Implemented** (October 2026): the wizard's first step is also cMUD's offline mode, with or without a connection: text pasted into its box (ANSI escape codes in it become colours, so the name colour is found), or Load Log File… (a text, ANSI or HTML log: its last 300 lines with their colours, `LogReader`); a captured text can be edited too, as with cMUD's Capture from MUD. Without a connection Send and Capture is disabled. The rest is as with a capture | `MapperConfigWizardViewModel` (`LoadLogFileAsync`, `CurrentLines`); `MapperConfigWizardTests` | – |
 
@@ -290,7 +289,7 @@ Reset Layout restores the default, and cMUD's `.xly` layouts are imported (App R
 | Feature | cMUD behaviour | azMUD status | Evidence | Suggested work (size) |
 |---|---|---|---|---|
 | Session manager | Session list: new, edit, delete; host, port, character, password, packages | **Implemented** | `src/AzMud.App/ViewModels/SessionsViewModel.cs`, `Views/SessionsWindow.axaml` | – |
-| Save and Cancel in the sessions dialog | Changes are applied explicitly | **Partial · In progress**: Save and Revert buttons, `HasUnsavedChanges`, `ResolveChangesAsync` | `SessionsViewModel.cs`, `SessionsWindow.axaml` | In progress |
+| Save and Cancel in the sessions dialog | Changes are applied explicitly | **Implemented**: Save and Revert buttons, `HasUnsavedChanges`, `ResolveChangesAsync` | `SessionsViewModel.cs`, `SessionsWindow.axaml` | – |
 | Icons, folders and notes | Session icons, folders, Show All, notes shown under the list, drag an icon to the desktop | **Implemented** (September 2026; folders, Open Recent and the Dock menu October 2026): each session shows its icon (cMUD's Image file, `Profile.SessionIcon`: an image file, absolute or in the session's folder, shown 32×32; Browse… picks one) or its initial for cMUD's built-in image names; its notes (`azmud.notes`, an imported session's description until edited) are edited in the details and shown under the list when it is selected (a double-click there edits them); both are drafts saved with Save. Folders: New Folder (and the right-click menu), drag a session onto a folder (or Move to Folder ▸) to put it in and onto ".." to take it out, a double-click opens a folder, Rename and Delete Folder (its sessions move up), and Show All; saved at once, the empty ones too. In place of cMUD's desktop icons (Windows-only), File › Open Recent and the macOS Dock icon's menu list the ten sessions connected last and open them directly. cMUD's own folders are not imported from `sessions.db` (no sample has one) | `SessionsViewModel.cs` (`ProfileItemViewModel.SessionIcon`, `Notes`), `SessionsViewModel.Folders.cs`, `src/AzMud.App/Services/SessionIcons.cs`, `Services/SessionListFolders.cs`, `SessionsWindow.axaml`, `MainWindowViewModel.Recent.cs`, `MainMenu.cs` (`BuildDockMenu`); `SessionsOfflineRestoreTests`, `SessionFoldersTests` | – |
 | Open a session offline | Open the session to edit scripts without connecting | **Implemented** (September 2026): the sessions dialog's Open Offline opens the session in a tab with its settings, packages, map and scripts (onLoad runs, aliases and #commands work locally) and no connection; the status bar says Offline and File › Reconnect connects it | `SessionsViewModel.OpenOffline`, `SessionViewModel.ConnectTo(profile, connect: false)`, `ClientMudSession.OpenOffline`, `IWindowService.ChooseSessionAsync` (`SessionChoice`); `SessionsOfflineRestoreTests` | – |
 | Import cMUD sessions | Read cMUD's `sessions.db` | **Implemented**: cMUD 3.x's `chardb` + `hosts` schema (checked on the user's 2021 file, October 2026: the host comes from `hosts` when the session's own is empty, and a copied data folder's session folders are found next to it); other files heuristically | `CmudSessionsDb` in `src/AzMud.Import/Session/`, `src/AzMud.App/Services/CmudSessionList.cs` | – |
@@ -302,13 +301,13 @@ Reset Layout restores the default, and cMUD's `.xly` layouts are imported (App R
 | Session ID | `#SESSION id`; a session named on cMUD's command line | **Implemented** | `--connect "Profile"` (App README), `#SESSION` | – |
 | Password protection | "Prompt for password" before a session opens or is edited; a master password encrypts all passwords | **Implemented** (October 2026 for the prompt): passwords are kept in the Keychain or the platform's store (this replaces the master password). Edit Session's "Prompt for password" (cMUD: "When a password is set for this session, enabling this option will require that the password be entered into a popup window before this session can be edited or opened") is a checkbox under the password in the sessions list (a draft, saved with Save; only with a password; imported from `sessions.db`'s `PromptPass`). A protected session's properties stay hidden behind Unlock…, and Connect, Open Offline, Duplicate, Delete, File › Open Recent, the Dock menu, `#SESSION name`, `--connect`, `RestoreSessions` and a composite's members ask first. On macOS the check is Touch ID or the Mac's password (LocalAuthentication's `LAContext`, `LAPolicyDeviceOwnerAuthentication`, through the Objective-C runtime; the prompt itself was not run in the tests); elsewhere, or without Touch ID and a Mac password, the session's own password in a popup, as in cMUD. Unlocked in the sessions list, a session stays unlocked while the list is open. The package editor is not protected (cMUD's "edited" is Edit Session). Passwords are read only when a session connects or is shown, and written only when they change. When the macOS Keychain's prompt for a build it does not trust is denied (October 2026), azMUD asks no more that run, never deletes the saved password, says so under the password in the sessions list, and saves a password typed again as a new entry the build may read | `src/AzMud.App/Services/Credentials.cs`, `Services/SessionProtection.cs`, `Services/MacLocalAuthentication.cs`, `SessionsViewModel.cs`, `MainWindowViewModel.Recent.cs`; `CredentialTests`, `SessionProtectionTests` | – (the packaged macOS builds are signed with one stable local identity since October 2026, `build/macos-signing.sh`, so the Keychain trusts every build) |
 | DNS lookup, ping, total play time | Buttons in Edit Session; last-connected time and total time in the status bar | **Implemented** (October 2026): the sessions list's Lookup (the host's addresses) and Ping (a TCP connection to the host and port, timed and closed at once; cMUD's is ICMP, which needs privileges on macOS and which many MUDs block) beside the host, only on a click and only against the host in the field; the window's status bar shows Last Connected and Total Time, which the session tab records in the profile (`azmud.lastConnected`, `azmud.totalSeconds`) as its connection opens and ends, and which Import cMUD Sessions… brings over (`chardb.LastTime`, `Secs`) | `src/AzMud.App/Services/NetworkProbe.cs`, `SessionPlayTime.cs`, `ViewModels/SessionsViewModel.Network.cs`, `SessionViewModel.PlayTime.cs`, `Views/SessionsWindow.axaml`, `CmudSessionsDb` (AzMud.Import); `SessionsNetworkTests` (a local server and a fake; no real host) | – |
-| Auto-login | The AutoLog class with `#CH` and `#PW` | **Implemented · In progress** | `src/AzMud.App/Session/AutoLog.cs` | In progress |
+| Auto-login | The AutoLog class with `#CH` and `#PW` | **Implemented** | `src/AzMud.App/Session/AutoLog.cs` | – |
 | Auto-reconnect | Up to 20 tries (10 s, then 60 s apart); yellow tab dot | **Implemented** (September 2026): after the MUD closed the connection or the network failed, the output counts down to each try (one line, updated each second, with Cancel and Reconnect now links); 20 tries, the first 10 `ConnTime` seconds apart, the rest `ConnTime2` apart (Preferences › Network › Connection, per session with an All sessions default, on by default as in cMUD); never after Disconnect, `#DISCONNECT` or a quit command (azMUD's `QuitCommands`), Disconnect and File › Reconnect cancel the countdown; the tab's dot is yellow after an automatic reconnect; onConnect's ReconnectFlag is 1. azMUD's `ConnRetries` allows fewer than 20 tries, never more | `src/AzMud.Client/Net/AutoReconnect.cs`, `src/AzMud.App/ViewModels/SessionViewModel.Reconnect.cs`; `AutoReconnectTests` (Client and App, on in-memory transports) | – |
 | Connect timeout | Configurable | **Implemented** (September 2026): `ConnTimeout` (Preferences › Network › Connection, 30 s by default, per session with an All sessions default); it covers the TCP connect, the proxy handshake and TLS | `ClientSessionOptions.ConnectTimeout`, `TcpTransport.cs`; `ConnectionOptionsTests`, `ProxyTests` | – |
 | Proxy servers | SOCKS4 and SOCKS5 (with login), or a telnet proxy with a connect command | **Implemented** (September 2026): Preferences › Network › Proxy server (cMUD's IDs; All sessions with a per-session override): SOCKS4 (SOCKS4a for names the client cannot resolve), SOCKS5 with a user name and password (the MUD's name is resolved by the proxy), or a telnet proxy with a login and a connect command with `%host`/`%port`; the passwords are kept in the credential store. TLS runs inside the tunnel | `src/AzMud.Client/Net/ProxySettings.cs`, `SocksProxyConnectors.cs`, `TelnetProxyConnector.cs` (`IProxyConnector`), `TcpTransport.cs`; `src/AzMud.App/Preferences/ConnectionPreferences.cs`, `PreferenceSecrets.cs`; `ProxyTests`, `ConnectionOptionsTests` (a SOCKS5 server in the test) | – |
 | Character encoding | – | **Implemented** (per profile) | Encoding field in `SessionsWindow.axaml` | – |
 | MUD Connector list | A browsable list of MUDs from The Mud Connector | **Missing** | – | Optional (M, low priority) |
-| Update check | "Check for new versions" | **Missing**: it needs a release feed to ask, and azMUD publishes none yet (CI packages tagged builds as workflow artifacts only; the repository has no public releases) | – | A release feed (GitHub releases or a Sparkle appcast), then `CheckVers` and Help › Check for new version (S once the feed exists) |
+| Update check | "Check for new versions" | **Implemented** (November 2026): azMUD asks GitHub for the latest release 30 s after start-up and every 12 h, downloads it in the background, checks its SHA-256 and installs it as azMUD quits; or tells you when it is ready, restarts for it at once, or does not check (Preferences › User Interface › Updates, `AutoUpdate`). Help › Check for Updates… (the azMUD menu on macOS) checks at once | `src/AzMud.App/Updates/`; `UpdaterTests` | – |
 
 ## 11. Packages, import and export
 
@@ -395,8 +394,8 @@ Reset Layout restores the default, and cMUD's `.xly` layouts are imported (App R
 | Feature | cMUD behaviour | azMUD status | Evidence | Suggested work (size) |
 |---|---|---|---|---|
 | Script debugger | Messages for session text, `#DEBUG`, thread start, end and resume, triggers with `%1..`, output-line changes, ANSI codes, raw I/O, text sent, variable changes and compiles; class-tree filter; Save, Clear, Separator | **Implemented** (September 2026): cMUD's whole Show list, each ticked on or off: session text, `#DEBUG`, `#WATCH`, errors, thread start (every script run and #THREAD), thread end (ended, stopped, suspended, waiting), thread resume, triggers with their captures, output line changes (the original text and the result, gags), ANSI codes, raw input and output (the bytes as #DEBUGFILE writes them, telnet commands and options by name, and the options negotiated), text sent, variable changes (old and new value; other settings that change) and compiles; the class tree at the left (Refresh reads the classes again) hides unticked classes' messages, and a search box filters the entries; Save, Clear, Separator. Passwords never appear. A category is only listened to while it is recorded. The class tree filters what is shown, not what is recorded | `src/AzMud.App/ViewModels/DebuggerViewModel.cs`, `SessionViewModel.Debugger.cs`, `Views/DebuggerView.axaml`; `ZScriptEngine.Trace` (`src/AzMud.ZScript/ZScriptEngine.Trace.cs`), `ClientSession.RawData`/`TelnetNegotiation`/`CommandSent`/`LineChanged` (`src/AzMud.Client/ClientSession.Debug.cs`); `DebuggerCategoriesTests`, `ScriptTraceTests`, `DebugEventsTests` | – |
-| App Nap | – (a macOS need) | **In progress** | `src/AzMud.App/Services/BackgroundActivity.cs` (NSProcessInfo activity while connected) | In progress |
-| Crash log | – | **In progress** | `src/AzMud.App/Services/CrashReporter.cs`, `Program.cs`, `App.axaml.cs` | In progress |
+| App Nap | – (a macOS need) | **Implemented** | `src/AzMud.App/Services/BackgroundActivity.cs` (NSProcessInfo activity while connected) | – |
+| Crash log | – | **Implemented** | `src/AzMud.App/Services/CrashReporter.cs`, `Program.cs`, `App.axaml.cs` | – |
 
 ## 16. Help
 
@@ -473,7 +472,7 @@ whenever the session opens. An ID the registry does not know goes to the zScript
 so it reads back but has no effect. Those `pref.*` values stay where they are: the registry reads a session's values
 from the same keys, so what scripts set before the registry existed is applied now. cMUD 3.34 has no `#OPTION` command.
 
-**Implemented preferences** are marked **Implemented** below: 202 cMUD IDs, 192 of them in the registry (and so in the
+**Implemented preferences** are marked **Implemented** below. Most are in the registry (and so in the
 Preferences window and `%pref`); the others are features without a setting (`HelpTips`, `FullScreen`, `DoParse`,
 `MUDPrompt`, `AutoSave`...). The registry also has 75 options of azMUD's own (the GMCP options of
 [`gmcp.md`](../reference/gmcp.md), the mapper's capture settings, telnet switches, the echo style, timestamps in
@@ -490,17 +489,17 @@ seven spelling IDs, the anti-spam, `LogAfterTrig`, the eleven special-character 
 azMUD's own (`RestoreWindow`, `RestoreSessions`, `WindowMaximized`, `MXPTags`, `MXPDisabledElements`), plus
 azMUD's hidden `SplashSeconds` (the splash screen at startup; 0: none).
 
-**Counts** (one per `%pref` ID, 325 in all)
+**Counts** (one per `%pref` ID, 327 in all)
 
 | azMUD status | IDs |
 |---|---:|
-| Implemented | 227 |
-| Partial | 24 |
-| Missing | 24 |
-| N/A | 50 |
+| Implemented | 233 |
+| Partial | 23 |
+| Missing | 20 |
+| N/A | 51 |
 
-A further 50 options have no `%pref` ID (19 implemented, 9 partial, 16 missing, 6 N/A): 18 from the help pages, 31
-more from the screenshots of cMUD 3.34's window (October 2026), and the command line's position (cMUD moves it by customising its toolbars).
+A further 46 options have no `%pref` ID (18 implemented, 8 partial, 16 missing, 4 N/A): some from the help pages, most
+from the screenshots of cMUD 3.34's window (October 2026), and the command line's position (cMUD moves it by customising its toolbars).
 
 **The window.** azMUD's Preferences window follows cMUD 3.34's layout: its categories on the left (User Interface,
 Session, Scripting, Network, Styles, ANSI Colors, Sounds, MSP, MXP, Protocols, SSH), their tabs across the top, and
@@ -715,7 +714,7 @@ take the option names of the 3.34 window where they differ.
 
 | Preference (`%pref` ID) | What it does | cMUD | Scope | azMUD |
 |---|---|---|---|---|
-| `CheckVers` | Checks for new versions | Page (Connection) | G → App | **Missing**: needs a release feed, which azMUD does not publish yet (§10, Update check) |
+| `CheckVers` | Checks for new versions | Page (Connection) | G → App | **Implemented** (November 2026) as azMUD's own `AutoUpdate`, a choice of four (Preferences › User Interface › Updates, §10); `%pref(CheckVers)` does not change it |
 | `AutoConnect` | Reconnects automatically when the connection drops | Page (Connection) | L → Profile | **Implemented**: Preferences › Network › Connection, per session with an All sessions default, on by default as in cMUD (§10); azMUD adds `ConnRetries` (at most cMUD's 20) and `QuitCommands` |
 | `ConnTime`, `ConnTime2` | Seconds between the first 10 and the last 10 reconnect tries (10, 60) | Page (Connection) | L → Profile | **Implemented**: Preferences › Network › Connection (2 IDs) |
 | `ConnTimeout` | Connect timeout | Page (Connection) | L → Profile | **Implemented**: Preferences › Network › Connection, per session with an All sessions default (30 s; `ClientSessionOptions.ConnectTimeout`, covering the proxy and TLS too) |
@@ -835,21 +834,22 @@ keeping the rest of the file. They are listed here because they complete the pre
 | `AutoConnect`, `AutoDiag` | Auto Connect: all directions, not diagonals, or none | **Implemented** (October 2026): rooms made in Map mode are linked to their grid neighbours (`RoomTracker.AutoConnect`); "Only autoconnect using keypad" is azMUD's key `AutoConnectKeypad` (cMUD's is not known); Map Preferences › Interface |
 | `MaxSteps` | "Maximum steps in Safe mode" | **Implemented** (October 2026): the Safe walk's burst when the session has not set one (`MapperSettings.SafeWalkBurst` null → `MapPreferences.MaxSteps`) |
 | `DoubleSpeed` | "Speedwalk when double-click on room" | **Implemented** (October 2026): off, a double-click on a room does nothing (`MapViewModel.WalkOnDoubleClick`) |
-| `PromptStepSafe`, `PromptStepSlow`, `BlankPrompt` | Wait for the prompt to confirm Safe/Slow steps; a blank line counts as a prompt | **Missing**: read, not used (steps are confirmed by the room) |
-| `WarnWalk`, `WalkRefresh` | Warn about long walks; redraw the map at each step | **Missing**: read, not used (azMUD redraws each step anyway) |
+| `PromptStepSafe`, `PromptStepSlow`, `BlankPrompt` | Wait for the prompt to confirm Safe/Slow steps; a blank line counts as a prompt | **Implemented** (October 2026; `MapWalker.WaitForPromptSafe`, `SessionMapper`); Map Preferences › Configuration › MUD Prompt |
+| `WarnWalk`, `WalkRefresh` | Warn about long walks; redraw the map at each step | **Implemented** (October 2026): a walk longer than the limit asks first (`SessionMapper.ConfirmLongWalk`); off, `WalkRefresh` holds the view until a Safe or Slow walk ends; Map Preferences › Speedwalking |
 | `ShowOutput` | "Output room info when offline" | **Implemented** (October 2026): moving on the map without a connection shows the room in the session window (`SessionMapper.ShowRoomOffline`); Map Preferences › Interface |
-| `DrawPaused`, `TrackWindow` | Mark pause rooms; follow the focused session window | **Missing**: read, not used |
+| `DrawPaused` | Mark pause rooms | **Missing**: read and kept, not used |
+| `TrackWindow` | Follow the focused session window | **Implemented** (October 2026; `MapperViewModel.Trackers.cs`); Map Preferences › Appearance |
 | `RoomHint` | "Hint": the room tooltip template | **Implemented** (October 2026): `RoomHintTemplate` (`<name>`, `<id>`, `<vnum>`, `<x>`, `<y>`, `\n`, the session's @vars and %functions); Map Preferences › Interface |
-| `ColorvNum`, `RealCol` | Colour rooms without a real vnum (flag 1024) | **Missing**: read, not used |
+| `ColorvNum`, `RealCol` | Colour rooms without a real vnum (flag 1024) | **Implemented** (October 2026; `ZoneGeometry`); Map Preferences › Appearance |
 | `ShowGrid`, `GridInc`, `GridIncY` | Grid display and spacing | **Partial**: `ShowGrid` is used (View › Grid › Grid, Map Preferences › Appearance); the spacing comes from the zone's grid (Map Preferences › Interface, Zone Properties), as in cMUD 3 maps, so `GridInc`/`GridIncY` are read but not used |
 | `Snap`, `DragSelect` | Snap to Grid; Drag to Select rooms | **Implemented** (October 2026): View › Grid › Snap to Grid and View › Drag to Select rooms, and Map Preferences › Interface |
 | `UseRoomName`, `ShowRoomNum`, `ShowTested`, `DrawDoNotEnter` | Room labels, room numbers, tested exits, Do Not Enter marks | **Implemented** (`MapRenderSettings`) |
 | `FillAbove`, `FillBelow`, `AboveCol`, `BelowCol` | Draw the levels above and below solid | **Implemented** (`MapRenderer`). In cMUD's look (the default since December 2026) both levels are always drawn, a quarter of a room to the upper left and lower right, and the keys choose solid or outlined |
 | `AutoCenter` | Centre on the current room | **Implemented** (December 2026; `MapViewModel.CentreEveryMove`): on, the map is centred after every movement; off, following scrolls it only as needed. Map Preferences › Speedwalking |
-| `ShowPath` | Highlight the walk path | **Partial**: always shown |
+| `ShowPath` | Highlight the walk path | **Implemented**: Map Preferences › Speedwalking › Highlight speedwalk path |
 | `LookCommand`, `MapSpeed`, `ParseMode` | Look command; walk mode (`%walkmode`); parse mode (`%parsemode`) | **Implemented** |
-| `FontName`, `FontSize`, `FontStyle`, `FontCol` | Map label font (Set Map Font) | **Partial**: the name, size and colour are drawn (`MapRenderSettings`); `FontStyle` is not applied and there is no font picker |
-| `Color`, `RoomCol`, `LineCol`, `SelectCol`, `GridCol` | Map colours | **Partial**: drawn ("use cMUD colours", or automatically when the `.ini` sets them), but there are no controls to change them (cMUD's Appearance › Colors) |
+| `FontName`, `FontSize`, `FontStyle`, `FontCol` | Map label font (Set Map Font) | **Implemented** (`MapRenderSettings`; bold and italic for `FontStyle`); Map Preferences › Appearance › Set Map Font |
+| `Color`, `RoomCol`, `LineCol`, `SelectCol`, `GridCol` | Map colours | **Implemented**: Map Preferences › Appearance › Colors |
 | `HighlightColor`, `DimColor` | The light and dark edges of rooms | **Implemented** (December 2026), in cMUD's look; Map Preferences › Appearance › Colors |
 | `FlatZone` | The zone list without its tree | **Implemented** (December 2026): off, sub-zones are listed under their zone; Map Preferences › Interface |
 | `MapHue` | Hue shift | **Missing**: read, not used |
@@ -883,9 +883,8 @@ the section of this page it comes from.
   Save, and packages backed up before they are written back.)
 - ~~The trigger pattern wizard, trigger tester and script wizard (§6)~~ (done, October 2026: the Pattern tab, the Test
   Pattern tab and the Wizard tab, reached from the trigger panel's buttons and the Actions menu).
-- AutoLog login detection with `#CH`/`#PW` (§6, §10).
-- Explicit Save/Cancel in the sessions dialog (§10).
-- App Nap prevention and the crash log (§15).
+- ~~AutoLog login detection with `#CH`/`#PW` (§6, §10)~~, ~~explicit Save/Cancel in the sessions dialog (§10)~~, ~~App Nap
+  prevention and the crash log (§15)~~ (done).
 
 ### New work, in priority order
 

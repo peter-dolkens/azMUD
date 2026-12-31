@@ -13,14 +13,14 @@ On macOS the menus are in the screen's menu bar. On Windows and Linux they are i
 | Menu | What is in it |
 |---|---|
 | **File** | New Connection…, Open Session…, Open Recent, Save Session As…, Reconnect, Disconnect, Close Window, Close All, the imports and Export Settings…, the log commands, Save Buffer…, View Log…, Print |
-| **Edit** | Cut, Copy, Paste, Copy Special, Select All, Clear, Spell Check, Find…, Find Next, Find Previous |
+| **Edit** | Cut, Copy, Paste, Paste without Colour Codes, Copy Special, Select All, Clear, Spell Check, Find…, Find Next, Find Previous |
 | **View** | The package editor opened on one kind of setting (All Settings, Aliases, Variables, Paths, Triggers, Macro Keys, Buttons and so on), Timestamps, Freeze Output, Sounds, scrolling, text size |
 | **Options** | General…, Colours…, Fonts… and Sounds… (the Preferences window at that page), Theme (Dark, Light, Follow the System), Parse, Lua Command Line, Enable Triggers, Session Properties…, Map Preferences…, Set Up Auto-Login…, MSP Sounds… |
 | **Actions** | Make Alias…, Record Alias, Record Path, Speedwalk to Path…, Simple Trigger Wizard…, Make Trigger…, Define Macro Key…, Make Button…, Add Tab Word…, Pick Colour…, Define Status Bar…, Tick Timer…, Sync Timer, Send File To Server…, Execute Script… |
-| **Tools** | AutoMapper, the Map submenu, Room Properties…, Room Properties Pane, Command History…, Script Debugger, Status Window, Claude Assistant (when Claude Code is installed), Statistics…, Check Scripts… |
-| **Layout** | Auto-save Layout, Lock Layout, Lock Buttons, Main Toolbar, Command Line at Top, Panels, Float Panel, Dock Floating Panels, Split Window, Clear Window, Empty Scrollback, the layout save and load commands, Reset Layout |
+| **Tools** | AutoMapper, the Map submenu, Room Properties…, Room Properties Pane, Command History…, Countdowns…, Script Debugger, Status Window, Claude Assistant (when Claude Code is installed), Statistics…, Check Scripts… |
+| **Layout** | Auto-save Layout, Lock Layout, Lock Buttons, Main Toolbar, Command Line at Top, Panels, Float Panel, Dock Floating Panels, Split Window, Clear Window, Empty Scrollback, Save Session Layout and the other layout save and load commands, Reset Layout |
 | **Window** | Stay on Top, Transparency, Next Window, Previous Window, Move to New Window (or Merge into Main Window), Status Window, Reference, Script Debugger, Mapper Window, and the list of open sessions |
-| **Help** | Contents, Search…, Getting Started, Importing from cMUD and zMUD, Differences from cMUD, Language Reference, Mapper Reference, Commands and Functions, cMUD Online Help |
+| **Help** | Contents, Search…, Getting Started, Importing from cMUD and zMUD, Differences from cMUD, Language Reference, Mapper Reference, Commands and Functions, Countdowns, cMUD Online Help. Check for Updates… and About azMUD are here on Windows and Linux, and in the azMUD menu on macOS. |
 
 A **Scripts** menu appears before Window while the session has `#MENU` items.
 
@@ -61,7 +61,7 @@ The output shows the MUD's text with its colours and styles. It keeps 20,000 lin
 
 ### Scrolling back
 
-Scroll up with the wheel, ++page-up++, or the scroll bar. The view stops following new text, and the window splits: your place in the scrollback stays in the top pane while the live output keeps scrolling in a smaller pane below, so you never miss what is happening. A **N new lines below** button jumps back to the end. Scroll to the bottom to join the panes again.
+Scroll up with the wheel, ++page-up++, or the scroll bar. The view stops following new text, and the window splits: your place in the scrollback stays in the top pane while the live output keeps scrolling in a smaller pane below, so you never miss what is happening. A **N new lines below** button jumps back to the end. Scroll to the bottom, or press ++esc++, to join the panes again.
 
 ![Scrolled back while output arrives, with the live pane below](../images/shots/scrollback-split.png){ .shot }
 
@@ -95,9 +95,9 @@ The command line is at the bottom of the output. Whatever you type is run as a s
 
 | Key | What it does |
 |---|---|
-| ++enter++ | Sends the line |
+| ++enter++ | Sends the line. The command stays selected: press ++enter++ to send it again, or type to replace it. |
 | ++shift+enter++ | Starts a new line, so you can send several lines at once; the box grows up to eight lines |
-| ++esc++ | Clears the line and stops running scripts |
+| ++esc++ | Clears the line and stops running scripts. While you are scrolled back, it only returns to the end. |
 | ++ctrl+shift+enter++ | Opens the command editor for a long entry (++cmd+shift+enter++ on macOS also works) |
 | ++f1++ | Opens help at the word under the caret |
 
@@ -143,7 +143,7 @@ Press ++tab++ to complete the word before the caret, first from your tab words (
 
 The strip at the bottom of the window shows the connection ("Connected", "Offline" and so on), status messages, and badges such as FROZEN, LUA and PASSWORD MODE. It also has the tick timer and the connection timer, the size of the output in columns and rows, and the caret's column when that is switched on.
 
-Scripts can add gauges and status items to a status strip of their own. See the [Scripting](../scripting/index.md) section.
+Scripts can add gauges and status items to a status strip of their own. See the [Scripting](../scripting/index.md) section. [Countdowns](../guides/timers.md) show there too.
 
 ![A status bar with gauges](../images/shots/status-gauges.png){ .shot }
 
@@ -160,7 +160,7 @@ The output and command line are always in the middle. Everything else is a **pan
 | **Package editor** | Opens in a window of its own the first time; dock it like any other pane. Use it to edit aliases, triggers and the rest. |
 | **Status window** | A column at the right, for `#STWIN` text. |
 | **Button bars** | Strips on the window's edges, as thick as their buttons, shown while they have buttons. Each has a grip of dots at its start in place of a header. |
-| **Status strip** | Under the output, as tall as its gauges and status items, shown while it has any. It has a grip like a button bar's. |
+| **Status strip** | Under the output, as tall as its gauges, status items and countdowns, shown while it has any. It has a grip like a button bar's. |
 | **Script Debugger** | Its own window by default; it can be docked. |
 
 Any pane can be:

@@ -21,7 +21,8 @@ related: ["#FIND", "%query", "%numrec", "%viewrec"]
 - Returns a string list of record references: the record number with the database name attached, such as `8eq|20eq`.
 - A record matches when the column contains the text, ignoring case. When `text` is a number and the column holds a
   number, they must be equal.
-- Searching a view or database that is not open raises an error.
+- Returns an empty string when no database is open. When one is, naming a view that does not exist or a database that
+  is not open raises an error.
 
 ## Examples
 

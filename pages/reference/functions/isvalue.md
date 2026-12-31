@@ -7,7 +7,7 @@ related: ["%iskey", "%item", "%dbkey", "%dbvalues"]
 ---
 
 `%isvalue` finds a value in a record (database variable). Use the position it returns with [[%dbkey]] to get the key
-that holds it, or with [[%item]] to get the value.
+that holds it.
 
 ## Parameters
 

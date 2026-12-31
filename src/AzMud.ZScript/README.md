@@ -33,8 +33,9 @@ text ──Lexer──► statements ──ScriptParser──► AST (ScriptBloc
   the command's parameter kinds. `ScriptStyle` respells command and function names for the package editor's Reformat
   (cMUD's `ppCapCom`, `ppExpandCom`, `ppLowerFunc`, `ppSpaceBefore`) without changing what a script does.
 - **Commands/**: `CommandTable.Data.cs` is the full cMUD table (250 commands), with minimum abbreviations and
-  parameter kinds, generated from the documentation. The handlers are registered in `*Commands.cs`. Unknown commands and
-  the n/a ones (`NotApplicable`: "not supported on this platform" plus the reason) report an error and never reach the MUD.
+  parameter kinds, generated from the documentation. The handlers are registered in `*Commands.cs`. An unknown command is
+  a syntax error, so its script does not run; the n/a ones (`NotApplicable`: "not supported on this platform" plus the
+  reason) report an error when they run and the script goes on. Neither reaches the MUD.
 - **Functions/**: `FunctionTable.Data.cs` (231 functions) and the handlers. `%if`, `%case` and `%switch` are lazy.
 - **Runtime/**:
   - Values and variables: `ZValue` (string/integer/float/list/record), `ZList`/`ZRecord`, and `ZFormat` (list,
@@ -51,7 +52,7 @@ text ──Lexer──► statements ──ScriptParser──► AST (ScriptBloc
     `MapperState` (scripting location and walks), `ScriptObjects`/`SqlObjects`/`UrlObject`/`VariableReference`
     (script objects) and `RecordDatabase` (the database module).
 - **Patterns/**: `PatternCompiler`, which covers the complete zMUD pattern syntax (`*`, `%d %w %a %s %x %y %p %q %e %t %*`,
-  `[range]`, `{a|b}`, `{^x}`, `($name:...)`, `&var`, `&nn`, `@var`, `%/regex/%`, `%%func()`, `^`, `$`, `~` escapes) and
+  `[range]`, `{a|b}`, `{^x}`, `($name:...)`, `&var`, `&nn`, `@var`, `%1..%99` (TinTin style), `${name}` (filled in at creation), `%/regex/%`, `%%func()`, `^`, `$`, `~` escapes) and
   normalises PCRE for .NET. Groups are numbered explicitly, so `%1..%99` always follow cMUD's numbering.
 
 ## Public API (for Lua interop and the host)
@@ -134,6 +135,7 @@ member has a harmless default, so a UI can implement them one at a time.
 | `#STYLE n definition` | `SetSystemStyle` (0 text, 1 information, 2 command echo, 3 timestamp, 4 URL) |
 | `#PCOL`/`#PSUB` with YStart/YEnd, `#GAG -n` | `ReplaceLine`, `RemoveLines` (lines already shown) |
 | `%pref(id[, value])` | `Preference` (the host's preferences first, then the ones the engine owns) |
+| `#COUNTDOWN`, `#UNCOUNTDOWN`, `#SUSPEND`/`#RESUME` of a countdown, `%countdown` | `Countdowns` (null: the UI has none), `StartCountdown`, `ControlCountdown`, `SetCountdownRemaining` |
 | `%selected`, `%selline`, `%selword`, `%selpos`, `%caption` | `SelectedText`, `ClickedLine`, `ClickedWord`, `ClickedColumn`, `MenuCaption` |
 
 Host services used (`IClientHost`, implemented by `ClientSession`):
@@ -209,12 +211,14 @@ The commands create and use the Core settings model directly:
   `Language`). `@name(args)` and `CallUserFunction` call a `FunctionSetting` first; a zScript body returns its value
   with `#RETURN`/`#RESULT`, a body in another language runs through `Host.GetEngine(language).Run(...)` and its result
   is converted. `#FUNCTION` with no arguments lists the functions.
-- **Inline functions**: `#VARFUNC name($a) {expr}` creates a `Variable` of type `ExpandedString` with `Parameters`.
+- **Inline functions**: `#VARFUNC name($a) {expr}` creates a `Variable` with `Parameters`, whose type
+  follows the delimiters: `{...}` `ExpandedString`, `"..."` `String` (literal), `(...)` `Integer`, none `Auto`.
   Calling an `ExpandedString` or `Expression` variable with arguments expands its value with the arguments bound, and
   evaluates it only in an expression context (`#SHOW @f(1)` shows the expanded text). Reading an `ExpandedString`
   variable without a call (`@name`) expands it as text; an `Expression` variable is evaluated on read.
-- **`%vartype`** uses cMUD's codes both ways: 0 auto, 1 integer, 2 expanded string, 3 literal string (`String`),
-  4 string list, 5 record, 6 array, 7 float, 8 COM object. `Json` reports 5 and `Expression` 2.
+- **`%vartype`** returns the type's name in lower case, as cMUD 3.34 does (`auto`, `integer`, `string`, `literal`,
+  `stringlist`, `record`, `array`, `float`, `com`), and sets it from a name or cMUD's code: 0 auto, 1 integer, 2 expanded string, 3 literal string (`String`),
+  4 string list, 5 record, 6 array, 7 float, 8 COM object. `Json` reports `record` and `Expression` `string`.
 - **Parameters** (`#ALIAS kk($target,$n)`, `#EVENT`, `#FUNCTION`, `#VARFUNC`) are kept in the setting's `Parameters`
   as declared (usually with `$`) and bound as locals to `%1..`. The name is only `kk`. A `name($a)` suffix in the
   name of a setting from an old profile is still understood, and `#RENAME` moves it into `Parameters`.
@@ -324,9 +328,9 @@ The commands create and use the Core settings model directly:
 - **Windows**: `#EXECWIN name` with another session's name goes to `IClientUi.ExecuteInWindow`; otherwise `name` is a
   named window of this session and `#ECHO`, `#SAY`, `#SHOW`, `#CLR` inside the block act on it. The engine remembers
   the named windows its scripts opened (for `%window` and `%names`) and the `#NAME` of the session window.
-- **Constant words**: `true yes on` (1) and `false no off` (0) are constants in expressions. A bare word as the whole
-  value of #VAR or an assignment is the word itself (`#VAR autoloot on` stores "on", as `#VA people john` stores
-  john), and a constant word compared with a text equals any word of its group (`(@autoloot = on)` is true).
+- **Constant words**: only `true` (1) and `false` (0), in any case, are constants in expressions, so `#VAR v true` stores
+  1. `yes`, `no`, `on` and `off` are plain words, as in cMUD 3.34: `#VAR autoloot on` stores "on", and
+  `(@autoloot = on)` is true only for that text.
 - **Arrays**: `%array` makes a list flagged as an array: variables of type Array (`%vartype` 6), 0-based in `%arrget`,
   `%arrset` (which grows the array) and `%arrhigh`, shown as `<Array: 1, "test", "hello">` by #VAR and #SHOWARR.
 - **`%ref(var)`** returns a reference object; a variable holding it is another name for `var` (reading and assigning go
@@ -347,8 +351,9 @@ The commands create and use the Core settings model directly:
 - **`%subregex`** supports the "Advanced substitutions" help: `(?MEMBER:ref)`, `(?LIST:ref)`, `(?INSTANCE)`,
   `(?ERROR)`, `(?DEBUG)`, conditionals `(?(ref)yes|no)`, `(?(>7)...)`, `(?(^)...)`, `(?($)...)`, and instances
   (`\'1:7'`, `:-1`, `:+1`, `:$`) on every reference.
-- **`%expand(s, level)`**: 0/omitted expands until nothing changes, N expands N times, -1 expands zMUD's `<...>` and
-  `[...]`, -3 only `<...>`, -2 once (as a trigger pattern).
+- **`%expand(s, level)`**: 0/omitted expands until nothing changes, N allows N variable lookups (the last gives the
+  variable's stored text), -2 expands once (as a trigger pattern). -1 and -3 leave `<...>` and `[...]` as written, as
+  cMUD 3.34 does: they expand the references once in an expression and nothing in text.
 
 - `#SAY` or `#ECHO` inside a trigger inserts the line after the triggering line (`LineContext.InsertAfter`).
 
@@ -399,7 +404,6 @@ The commands create and use the Core settings model directly:
 | A `.NET` regex needs balanced groups. | Invalid regexes are reported, not auto-closed. |
 | n/a commands and functions (DDE, Windows COM, the Windows Script Host, plugins, #FTP, #TEST) report "not supported on this platform". | They cannot exist on a cross-platform client (or cMUD did not implement them either); the script continues. |
 | Files are confined to `ZScriptOptions.DataDirectory` (`#FILE`, `#READ`, `#SEND file`, `#HISTSAVE`, `#DEBUGFILE`, `#IMAGE`, `#LOAD`, SQL, record databases, `%url` downloads). | cMUD accepted any path; imported packages should not reach the rest of the disk. |
-| A bare `true`/`yes`/`on`/`false`/`no`/`off` as the whole value of #VAR or an assignment is stored as the word. | The help lists them as expression constants and also stores bare words as text (`#VA people john`); storing "on" keeps `#SAY @autoloot` readable, and comparisons with the constants still work. |
 | After #WAITFOR, the pattern's captures are `%pat(n)` (not `%1`). | `%1..` of the running alias or trigger keep their values; the help does not say. |
 | A statement that waits for a dialog function (`%prompt`...) runs again when the dialog is answered. | Side effects earlier in the same statement (e.g. `%pop` before the `%prompt`) happen twice. |
 | Dialog functions cannot wait in host evaluations (`Evaluate`: gauges, expression triggers) or in `Run`. | An open dialog gives an empty result and a warning there. |

@@ -21,8 +21,8 @@ You can put any command in parentheses and it is sent where it stands:
 .3n2w(unlock door;open door)s
 ```
 
-`3n2w(unlock door;open door)s` sends `n` three times, `w` twice, the two door commands, then `s`. A speedwalk goes through
-the command line like anything you type, so aliases still apply and the [mapper](../mapper/index.md) follows each move.
+`3n2w(unlock door;open door)s` sends `n` three times, `w` twice, the two door commands, then `s`. The steps go
+straight to the MUD, so an alias named `n` does not run, and the [mapper](../mapper/index.md) follows each move.
 
 ## Record a path
 
@@ -135,7 +135,7 @@ A route you use every day, as an alias that also does something at the end:
 #ALIAS gs {.shop;buy bread}
 ```
 
-A walk that stops when a monster shows up:
+A slow walk that pauses when a monster shows up:
 
 ```
 #TRIGGER {A gang member is here} {#PAUSE;kill gang}

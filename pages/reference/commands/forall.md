@@ -18,6 +18,7 @@ related: ["#LOOP", "#LOOPDB", "#LOOPVIEW", "#BREAK", "#CONTINUE", "%i"]
 ## Details
 
 - Use [[#BREAK]] to leave the loop early and [[#CONTINUE]] to go to the next item.
+- In a loop inside another loop, `%i` is the item of the outer loop and [[%j]] the one of the loop inside it.
 - When the items are records (from a JSON list or GMCP, for example), `%i.name` reads the `name` field of the current
   item.
 - When the items are database records (the result of [[%find]] or [[%query]]), each record becomes the current record in
