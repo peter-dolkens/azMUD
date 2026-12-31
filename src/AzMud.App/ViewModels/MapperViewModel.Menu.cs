@@ -775,6 +775,16 @@ public sealed partial class MapperViewModel
         if (RequireMap() && _mapper?.Look(MapLookMode.Find) == true) ActionText = "Finding your location from the MUD's room description.";
     }
 
+    /// <summary>
+    /// Actions › Find Likely Location on MUD, azMUD's <c>#FINDLIKE</c>: as Find Location on MUD, and when no room matches
+    /// exactly, the one most like it.
+    /// </summary>
+    [RelayCommand]
+    private void FindLikelyLocation()
+    {
+        if (RequireMap() && _mapper?.Look(MapLookMode.FindLike) == true) ActionText = "Finding the room most like the one the MUD shows.";
+    }
+
     private string RoomTitle(int roomId) =>
         _map?.Database.GetRoom(roomId) is { } r ? (r.Name.Length > 0 ? r.Name : "room " + r.Id) : "room " + roomId;
 

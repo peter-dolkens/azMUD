@@ -291,7 +291,9 @@ which is already a real dialog here.
     or portal), Set Current Position (the selected room), Set Recall Location and Set Start Location (the selected room,
     else the current one: the map's `[Startup] RecallRoom`, and `StartRoom` with `DoStart`), Clear Start Location, Look
     (Reload Room Info) and Find Location on MUD (send the map's look command, `look` unless `%look` or Map Preferences'
-    Look Command change it, and re-read the room or locate it on the map, as `#LOOK` and `#FIND`);
+    Look Command change it, and re-read the room or locate it on the map, as `#LOOK` and `#FIND`),
+    Find Likely Location on MUD (`#FINDLIKE`, azMUD's own: when no room matches exactly, the one most like it, searched
+    for off the window's thread; in Map mode it asks before the position moves);
   * **Config**: New Configuration… and Reconfigure…, the configuration wizard (`MapperConfigWizardViewModel`,
     `Views/MapperConfigWizardWindow.axaml`; cMUD's help topics 2772 and 2773), in three steps. *Room text*: Send and
     Capture sends the move typed (`south`, cMUD's default, then the last one used, `azmud.mapper.wizard.command`) to the

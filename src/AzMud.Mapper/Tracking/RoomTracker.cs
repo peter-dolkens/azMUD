@@ -66,6 +66,11 @@ public enum TrackOutcome
     Lost,
 }
 
+/// <summary>Event data for <see cref="RoomTracker.LikenessWanted"/>.</summary>
+/// <param name="Exact">The room it is, when one matched exactly: it is the current room already.</param>
+/// <param name="Steps">The rooms walked through and, last, the room to find.</param>
+public sealed record LikenessRequest(MapRoom? Exact, IReadOnlyList<RoomStep> Steps);
+
 /// <summary>Result of <see cref="RoomTracker.OnRoomInfo"/>.</summary>
 public sealed record TrackResult(TrackOutcome Outcome, MapRoom? Room, PendingMove? Move = null, bool NameMismatch = false);
 
@@ -219,6 +224,7 @@ public sealed class RoomTracker
         {
             if (_mode == value) return;
             _mode = value;
+            if (value == MapperMode.Off) ForgetSteps(); // moves are not seen any more
             ModeChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -246,6 +252,19 @@ public sealed class RoomTracker
     /// text arrives.
     /// </summary>
     public MapLookMode? PendingLook { get; set; }
+
+    /// <summary>
+    /// The answer to a <c>#FINDLIKE</c>: the room it is exactly, or what to look for among the rooms like it
+    /// (<see cref="RoomFinder"/>). The search is the host's, as it takes too long for this thread; <see cref="Relocate"/>
+    /// takes its result.
+    /// </summary>
+    public event EventHandler<LikenessRequest>? LikenessWanted;
+
+    /// <summary>
+    /// Changes with every move sent and every change of room: a search or a question that took a while is out of date when
+    /// this is no longer what it was.
+    /// </summary>
+    public int LocationStamp { get; private set; }
 
     /// <summary>Current room key, or -1.</summary>
     public int CurrentRoomId => _currentRoomId;
@@ -333,6 +352,8 @@ public sealed class RoomTracker
     /// </summary>
     public void CancelMove(bool all = false)
     {
+        if (all) _movesSent.Clear();
+        else if (_movesSent.Count > 0) _movesSent.RemoveAt(_movesSent.Count - 1);
         if (_queue.Count == 0) return;
         List<PendingMove> removed;
         if (all)
@@ -372,6 +393,7 @@ public sealed class RoomTracker
             ? $"{Options.MapDirChar}{m.Command}{Options.MapDirChar}{p.ShortName()}"
             : m.Command)).ToList();
         _queue.Clear();
+        _movesSent.Clear();
         foreach (var c in all) NotifyMove(c);
         QueueChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -448,6 +470,7 @@ public sealed class RoomTracker
     /// </summary>
     public TrackResult OnRoomInfo(RoomObservation observation)
     {
+        Remember(observation);
         if (Options.FastMoves && Mode == MapperMode.Follow && _queue.Count == 0 && PendingLook is null)
         {
             LastObservation = observation;
@@ -495,7 +518,12 @@ public sealed class RoomTracker
         if (move is null && PendingLook is { } look && observation.Source != "#OK")
         {
             PendingLook = null;
-            return look == MapLookMode.Find ? FindFromLook(observation) : ReloadFromLook(observation);
+            return look switch
+            {
+                MapLookMode.Find => FindFromLook(observation),
+                MapLookMode.FindLike => FindLikeFromLook(observation),
+                _ => ReloadFromLook(observation),
+            };
         }
 
         var fromId = _currentRoomId;
@@ -629,6 +657,72 @@ public sealed class RoomTracker
         ClearQueue();
         ChangeRoom(found.Id, RoomChangeReason.Relocated, null);
         return new TrackResult(TrackOutcome.Relocated, found);
+    }
+
+    /// <summary><c>#FINDLIKE</c>: as <c>#FIND</c>, and else asks for a search of the rooms like it.</summary>
+    private TrackResult FindLikeFromLook(RoomObservation obs)
+    {
+        var result = FindFromLook(obs);
+        LikenessWanted?.Invoke(this, new LikenessRequest(result.Outcome == TrackOutcome.Lost ? null : result.Room, _steps.ToArray()));
+        return result;
+    }
+
+    /// <summary>Makes the room a search found the current one, as <c>#FIND</c> does. False when it is no longer on the map.</summary>
+    public bool Relocate(int roomId)
+    {
+        if (Database.GetRoom(roomId) is not { IsDeleted: false }) return false;
+        if (roomId == _currentRoomId) return true;
+        ClearQueue();
+        ChangeRoom(roomId, RoomChangeReason.Relocated, null);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ the rooms walked through (#FINDLIKE)
+
+    /// <summary>The rooms the MUD showed as we walked, whatever the map made of them, the oldest first.</summary>
+    private readonly List<RoomStep> _steps = new();
+
+    /// <summary>The moves sent since the last of <see cref="_steps"/>, the oldest first.</summary>
+    private readonly List<string> _movesSent = new();
+
+    /// <summary>The next room is the one we are in (the answer to a look): moves that have shown no room did not happen.</summary>
+    internal void ForgetMovesSent() => _movesSent.Clear();
+
+    private void ForgetSteps()
+    {
+        _steps.Clear();
+        _movesSent.Clear();
+    }
+
+    private void Remember(RoomObservation room)
+    {
+        if (Mode == MapperMode.Off) return;
+        if (room.Source == "#OK") // a step into a room we did not see: what came before does not lead to the next one
+        {
+            ForgetSteps();
+            return;
+        }
+        static HashSet<string> Exits(RoomObservation r) => r.Exits?.Select(e => RoomFinder.Key(e.Direction)).ToHashSet() ?? [];
+        string? direction = null;
+        if (_steps.Count > 0)
+        {
+            var last = Exits(_steps[^1].Room);
+            // A move the last room has no exit for did not happen ("You can't go that way").
+            while (direction is null && _movesSent.Count > 0)
+            {
+                if (last.Contains(_movesSent[0])) direction = _movesSent[0];
+                _movesSent.RemoveAt(0);
+            }
+            if (direction is null && last.SetEquals(Exits(room)))
+            {
+                _steps[^1] = _steps[^1] with { Room = room }; // the same room again
+                return;
+            }
+            if (direction is null) _steps.Clear(); // somewhere else, by a way we do not know
+        }
+        else if (_movesSent.Count > 0) _movesSent.RemoveAt(0); // led here from a room we did not see
+        _steps.Add(new RoomStep(direction, room));
+        if (_steps.Count > RoomFinder.MaxSteps) _steps.RemoveAt(0);
     }
 
     private TrackResult Finish(TrackResult result, MapRoom room, RoomObservation obs, MapExit? via, int previous)
@@ -1003,6 +1097,9 @@ public sealed class RoomTracker
 
     private void Enqueue(PendingMove move)
     {
+        LocationStamp++;
+        _movesSent.Add(RoomFinder.Key(move.Direction.IsStandard() ? move.Direction.ToString() : move.Command));
+        if (_movesSent.Count > RoomFinder.MaxSteps) _movesSent.RemoveAt(0); // the MUD shows us no rooms
         PendingLook = null; // a #LOOK/#FIND answers only the room it was asked in: a move makes it stale
         _ignoreRoomInfo = 0; // a new move: the MUD's room output is tracked again (see IgnoreRoomInfo)
         if (Options.FastMoves && Mode == MapperMode.Follow)
@@ -1057,6 +1154,7 @@ public sealed class RoomTracker
     {
         var previous = _currentRoomId;
         _currentRoomId = roomId;
+        LocationStamp++;
         if (previous != roomId || reason == RoomChangeReason.Teleported)
             CurrentRoomChanged?.Invoke(this, new RoomChangedEventArgs(previous, roomId, reason, via));
     }

@@ -4,7 +4,7 @@ syntax:
   - "#FIND text [view|database [column [suppress]]]"
   - "#FIND"
 categories: [Database, Automapper]
-related: ["#QUERY", "#VIEW", "#LOOPVIEW", "#LOOK", "%find"]
+related: ["#FINDLIKE", "#QUERY", "#VIEW", "#LOOPVIEW", "#LOOK", "%find"]
 ---
 
 `#FIND` has two uses. With text, it searches the records of a database. With no arguments, it asks the mapper to work
@@ -27,6 +27,7 @@ out which room you are in.
 - With no arguments, azMUD sends the MUD's look command and compares the room that comes back with the map: first by
   room number (vnum), then by a name and description that only one room has, then by a name that only one room has. The
   room it finds becomes the current room. This needs a map; without one, a warning says so.
+- The room must match exactly. If the MUD's descriptions change with the weather or the time of day, use [[#FINDLIKE]].
 
 ## Examples
 

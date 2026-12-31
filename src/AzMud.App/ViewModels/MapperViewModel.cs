@@ -434,6 +434,7 @@ public sealed partial class MapperViewModel : ViewModelBase
             _mapper.ModeChanged -= OnModeChanged;
             _mapper.SettingsChanged -= OnSettingsChanged;
             if (_mapper.ConfirmLongWalk == _confirmLongWalk) _mapper.ConfirmLongWalk = null;
+            if (_mapper.ConfirmLikelyRoom == _confirmLikelyRoom) _mapper.ConfirmLikelyRoom = null;
         }
         _mapper = mapper;
         WatchRegistry(mapper);
@@ -441,6 +442,7 @@ public sealed partial class MapperViewModel : ViewModelBase
         if (mapper is not null)
         {
             mapper.ConfirmLongWalk = _confirmLongWalk ??= ConfirmLongWalkAsync;
+            mapper.ConfirmLikelyRoom = _confirmLikelyRoom ??= ConfirmLikelyRoomAsync;
             mapper.MapChanged += OnMapChanged;
             mapper.WalkChanged += OnWalkChanged;
             mapper.ModeChanged += OnModeChanged;
@@ -499,6 +501,12 @@ public sealed partial class MapperViewModel : ViewModelBase
     /// <summary>Warn about long speedwalks: asks before a long walk (no dialogs: it walks).</summary>
     private Task<bool> ConfirmLongWalkAsync(string question) =>
         Dialogs is { } dialogs ? dialogs.ConfirmAsync("Long speedwalk", question, "Walk") : Task.FromResult(true);
+
+    private Func<string, Task<bool>>? _confirmLikelyRoom;
+
+    /// <summary>#FINDLIKE in Map mode: asks before a guess becomes the position (no dialogs: it stays).</summary>
+    private Task<bool> ConfirmLikelyRoomAsync(string question) =>
+        Dialogs is { } dialogs ? dialogs.ConfirmAsync("Find Likely Location", question, "Move") : Task.FromResult(false);
 
     private void SetMap(MapService? map)
     {

@@ -1245,8 +1245,14 @@ public sealed class MapService : IMapService
         set => Preferences.LookCommand = value?.Trim() is { Length: > 0 } v ? v : "look";
     }
 
-    /// <summary><c>#LOOK</c> / <c>#FIND</c>: sets <see cref="RoomTracker.PendingLook"/>.</summary>
-    public void ExpectLook(MapLookMode mode) => Tracker.PendingLook = mode;
+    /// <summary><c>#LOOK</c> / <c>#FIND</c> / <c>#FINDLIKE</c>: sets <see cref="RoomTracker.PendingLook"/>.</summary>
+    public void ExpectLook(MapLookMode mode)
+    {
+        // Lost, the moves still waiting are most likely ones the MUD refused: they must not take the answer.
+        if (mode == MapLookMode.FindLike) Tracker.ClearQueue();
+        Tracker.ForgetMovesSent();
+        Tracker.PendingLook = mode;
+    }
 
     /// <summary>
     /// <c>%maplocked</c>: the map is locked against editing in the map view (scripts can still edit). It follows the

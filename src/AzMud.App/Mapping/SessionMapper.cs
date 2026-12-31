@@ -442,6 +442,7 @@ public sealed class SessionMapper : IDisposable
         map.Tracker.CurrentRoomChanged += OnRoomChanged;
         map.WalkWaitChanged += OnWalkerChanged; // a walk waiting in a Pause room shows as paused
         map.Tracker.RoomCreated += OnRoomCreated;
+        map.Tracker.LikenessWanted += OnLikenessWanted;
         _walker = new MapWalker(map.Tracker, _time, _dispatcher.Post);
         _walker.Changed += OnWalkerChanged;
         _walker.RoomReached += OnWalkRoomReached;
@@ -596,7 +597,8 @@ public sealed class SessionMapper : IDisposable
 
     /// <summary>
     /// Actions › Look (<see cref="MapLookMode.Reload"/>: re-read the current room, cMUD's <c>#LOOK</c>) and Find location on
-    /// MUD (<see cref="MapLookMode.Find"/>: locate the room on the map, <c>#FIND</c>): sends the map's look command
+    /// MUD (<see cref="MapLookMode.Find"/>: locate the room on the map, <c>#FIND</c>) or Find Likely Location on MUD
+    /// (<see cref="MapLookMode.FindLike"/>, <c>#FINDLIKE</c>): sends the map's look command
     /// (<c>%look</c>, <c>look</c> by default) and handles the room text that answers it. False when not connected.
     /// </summary>
     public bool Look(MapLookMode mode)
@@ -606,9 +608,123 @@ public sealed class SessionMapper : IDisposable
             Status(Map is null ? "No map is open." : "Not connected.");
             return false;
         }
+        if (mode == MapLookMode.FindLike && map.Tracker.Mode == MapperMode.Off)
+        {
+            Status("The mapper is off. Turn on Follow mode to find where you are.");
+            return false;
+        }
         map.ExpectLook(mode);
         client.SubmitInput(map.LookCommand);
         return true;
+    }
+
+    // ------------------------------------------------------------------ #FINDLIKE
+
+    private CancellationTokenSource? _likenessSearch;
+
+    /// <summary>
+    /// Map mode: asks whether to move to the room <c>#FINDLIKE</c> takes to be ours, as a wrong one would get the rooms and
+    /// links made next. False (also without anybody to ask) leaves the position as it is.
+    /// </summary>
+    public Func<string, Task<bool>>? ConfirmLikelyRoom { get; set; }
+
+    private void StopLikenessSearch()
+    {
+        _likenessSearch?.Cancel();
+        _likenessSearch = null;
+    }
+
+    /// <summary>The MUD's answer to <c>#FINDLIKE</c>: searches the rooms like it on another thread.</summary>
+    private async void OnLikenessWanted(object? sender, LikenessRequest request)
+    {
+        StopLikenessSearch();
+        if (Map is not { } map) return;
+        if (request.Exact is { } exact)
+        {
+            Status($"You are at {RoomTitle(map, exact.Id)}.");
+            return;
+        }
+        var search = _likenessSearch = new CancellationTokenSource();
+        var near = map.CurrentRoomId;
+        var stamp = map.Tracker.LocationStamp;
+        try
+        {
+            Status("Looking for the room most like this one.");
+            var rooms = RoomFinder.Take(map.Database);
+            var finder = RoomFinder.For(map.Database);
+            var match = await OnSessionThread(Task.Run(() => finder.Find(rooms, request.Steps, near, search.Token), search.Token));
+            if (search.IsCancellationRequested) return; // the map was closed, or another search started
+            await TakeLikelyRoomAsync(map, match, stamp, search);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Status($"The search for your room failed: {ex.Message}");
+        }
+        finally
+        {
+            if (_likenessSearch == search) _likenessSearch = null;
+        }
+    }
+
+    private async Task TakeLikelyRoomAsync(MapService map, RoomMatch match, int stamp, CancellationTokenSource search)
+    {
+        if (map.Tracker.LocationStamp != stamp)
+        {
+            Status("You moved during the search, so its result was not used. Try again.");
+            return;
+        }
+        if (match.RoomId < 0 || map.Database.GetRoom(match.RoomId) is not { IsDeleted: false })
+        {
+            Status("No room on the map is like this one.");
+            return;
+        }
+        var title = RoomTitle(map, match.RoomId);
+        var alike = match.Candidates == 1 ? "" : $" {match.Candidates} rooms are as much like it, and this is the nearest.";
+        if (match.RoomId == map.CurrentRoomId)
+        {
+            Status($"Most likely you are at {title}, where the map has you.{alike}");
+            return;
+        }
+        if (map.Tracker.Mode == MapperMode.Map)
+        {
+            var yes = ConfirmLikelyRoom is { } ask &&
+                await OnSessionThread(ask($"Most likely you are at {title}.{alike} In Map mode, the rooms you walk to next are linked to this one. Move your position there?"));
+            if (search.IsCancellationRequested) return;
+            if (!yes)
+            {
+                Status($"Most likely you are at {title}.{alike} Your position was not changed.");
+                return;
+            }
+            if (map.Tracker.LocationStamp != stamp)
+            {
+                Status("You moved before you answered, so your position was not changed. Try again.");
+                return;
+            }
+        }
+        Status(map.Tracker.Relocate(match.RoomId) ? $"Most likely you are at {title}.{alike}" : "No room on the map is like this one.");
+    }
+
+    /// <summary>Goes on with a task's result on the thread the session runs on, whichever thread it ends on.</summary>
+    private Task<T> OnSessionThread<T>(Task<T> task)
+    {
+        var done = new TaskCompletionSource<T>();
+        task.ContinueWith(t => _dispatcher.Post(() =>
+        {
+            if (t.IsCanceled) done.SetCanceled();
+            else if (t.Exception is { } ex) done.SetException(ex.InnerExceptions);
+            else done.SetResult(t.Result);
+        }), CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        return done.Task;
+    }
+
+    private static string RoomTitle(MapService map, int roomId)
+    {
+        var room = map.Database.GetRoom(roomId);
+        var name = room is { Name.Length: > 0 } ? room.Name : $"room {roomId}";
+        return room?.Zone is { Name.Length: > 0 } zone ? $"{name} ({zone.Name})" : name;
     }
 
     /// <summary>Saves (unless <paramref name="save"/> is false) and detaches the map.</summary>
@@ -623,6 +739,8 @@ public sealed class SessionMapper : IDisposable
         map.Tracker.CurrentRoomChanged -= OnRoomChanged;
         map.WalkWaitChanged -= OnWalkerChanged;
         map.Tracker.RoomCreated -= OnRoomCreated;
+        map.Tracker.LikenessWanted -= OnLikenessWanted;
+        StopLikenessSearch();
         RememberLocation(map, map.CurrentRoomId);
         if (Client is not null && ReferenceEquals(Client.Map, map)) Client.Map = null;
         if (_walker is { } walker)

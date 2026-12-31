@@ -74,7 +74,7 @@ public class MapperMenuTests
         Assert.Equal(["Grid", "Snap to Grid"], Headers(Item(panel, "View", "Grid"))); // X/Y spacing: Map Properties
         Assert.Equal(["New Zone…", "---", "Rename…", "Move Zone…", "Delete Zone…", "---", "Zone Script…", "Keyboard Creation", "Refresh"], Headers(Top(panel, "Zone")));
         Assert.Equal(["Speedwalk Mode", "---", "Recall", "Set Current Position", "---", "Set Recall Location", "Set Start Location",
-            "Clear Start Location", "---", "Look (Reload Room Info)", "Find Location on MUD"], Headers(Top(panel, "Actions")));
+            "Clear Start Location", "---", "Look (Reload Room Info)", "Find Location on MUD", "Find Likely Location on MUD"], Headers(Top(panel, "Actions")));
         Assert.Equal(["Fast Mode", "Safe Mode", "Slow Mode"], Headers(Item(panel, "Actions", "Speedwalk Mode")));
         Assert.Equal(["New Configuration…", "Reconfigure…", "---", "Import Config", "Export Config", "Save Config", "---", "Configuration Settings…"],
             Headers(Top(panel, "Config")));

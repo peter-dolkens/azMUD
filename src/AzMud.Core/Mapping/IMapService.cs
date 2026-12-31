@@ -64,6 +64,12 @@ public enum MapLookMode
 
     /// <summary><c>#FIND</c> (no arguments): find the room whose name and description match, and make it the current room.</summary>
     Find,
+
+    /// <summary>
+    /// <c>#FINDLIKE</c> (azMUD's own): as <see cref="Find"/>, and when no room matches exactly, the room most like the one the
+    /// MUD shows. In Map mode the user is asked before a guess becomes the current room.
+    /// </summary>
+    FindLike,
 }
 
 /// <summary>
@@ -358,7 +364,8 @@ public interface IMapService
 
     /// <summary>
     /// The next room text that arrives without a queued move answers a look command: <see cref="MapLookMode.Reload"/>
-    /// reloads the current room (<c>#LOOK</c>), <see cref="MapLookMode.Find"/> locates the room on the map (<c>#FIND</c>).
+    /// reloads the current room (<c>#LOOK</c>), <see cref="MapLookMode.Find"/> locates the room on the map (<c>#FIND</c>),
+    /// <see cref="MapLookMode.FindLike"/> the room most like it (<c>#FINDLIKE</c>).
     /// The caller sends <see cref="LookCommand"/> afterwards.
     /// </summary>
     void ExpectLook(MapLookMode mode) { }

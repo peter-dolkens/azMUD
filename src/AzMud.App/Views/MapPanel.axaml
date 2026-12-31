@@ -119,6 +119,7 @@
         <Separator />
         <MenuItem Header="Look (Reload Room Info)" Command="{Binding LookRoomCommand}" IsEnabled="{Binding HasMap}" />
         <MenuItem Header="Find Location on MUD" Command="{Binding FindLocationCommand}" IsEnabled="{Binding HasMap}" />
+        <MenuItem Header="Find Likely Location on MUD" Command="{Binding FindLikelyLocationCommand}" IsEnabled="{Binding HasMap}" />
       </MenuItem>
       <MenuItem Header="Config">
         <MenuItem Header="New Configuration…" Command="{Binding NewConfigurationCommand}" />

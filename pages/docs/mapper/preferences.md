@@ -135,7 +135,7 @@ The three prompt-wait options are saved in the map's `.ini`.
 
 See [Doors](links-doors-portals.md#doors). The options are **The door string**, **Command send to unlock and open locked door**, **Default door name if %2 is not defined**, **Only send door command, do not send direction**, **Auto Door creation**, **Look Command** and **Open doors while walking**.
 
-**Look Command** is what **Actions › Look** and **Find Location on MUD** send (also [[%look]] and [[#LOOK]]). It cannot be empty. The default is `look`.
+**Look Command** is what **Actions › Look**, **Find Location on MUD** and **Find Likely Location on MUD** send (also [[%look]] and [[#LOOK]]). It cannot be empty. The default is `look`.
 
 ## Speedwalking
 

@@ -110,6 +110,8 @@ New Configuration… walks you through it.
 - Double-click a room to walk there (speedwalking), as `#WALK` does.
 - The map looks as it does in cMUD and zMUD. Map Preferences › Appearance › General › **Map style** has azMUD's own look too.
 - Tools › Map › Map Edit Mode lets you draw and move rooms and exits; Tools › Room Properties… edits the selected room.
+- Lost? Actions › Find Location on MUD (`#FIND`) looks for the room that matches exactly. If the MUD changes its descriptions with
+  the weather, Actions › Find Likely Location on MUD (`#FINDLIKE`) makes the best guess, and asks before it moves you in Map mode.
 - Several sessions can share one map file; each keeps its own position on it.
 - Tools › Map › Export Map Image… saves the map as a picture.
 

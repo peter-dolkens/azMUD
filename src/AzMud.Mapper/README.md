@@ -153,6 +153,7 @@ key (`UseRoomKeys = true`, `%roommode 1`, default) or vnum (`%roommode 0`, curre
 | `#NOMAP` | `IgnoreLine(text)` → every text capture attached with `Tracker.Attach` drops the line (whether the trigger runs before or after the capture saw it) |
 | `#LOOK`, `%look` | `ExpectLook(MapLookMode.Reload)` then the host sends `LookCommand` (`[Options] LookCommand`): the next room text without a queued move reloads the current room's name, description, vnum, flags and exits (unexplored stubs the MUD does not list go; links stay; no exits shown = none change) and clears its reload flags. With a locked map, or when the vnum is another room's real vnum, it only locates the room, as `#FIND` does |
 | `#FIND` (no arguments) | `ExpectLook(MapLookMode.Find)` then send `LookCommand`: the next room text locates the room (vnum, else a unique name + description, or a unique name when no description came) |
+| `#FINDLIKE` (azMUD's own) | `ExpectLook(MapLookMode.FindLike)` (drops the queued moves) then send `LookCommand`: as `#FIND`, and `Tracker.LikenessWanted` hands the host the exact room or the rooms walked through. The host searches with `RoomFinder`: `Take` copies references on the map's thread, `Find` compares on another one and keeps the rooms' sentences as numbers, so later searches only read changed rooms. `Tracker.Relocate` takes the result; `LocationStamp` tells whether it is out of date |
 | `%parsemode` | `ParseMode` → `TrackerOptions.ParseMode`: 1 brief ignores descriptions, 2 look only takes them from room text without a move |
 | `%maplocked` | `Locked` (`IMapService.MapLocked`): locked in Follow mode, unlocked in Map mode, until set; `LockedChanged`. With `EnforceLock` (the App's sessions) a locked map refuses every edit (`MapLockedException`) but a script's portal changes (`ScriptEdits`); without it the lock is only the map view's and scripts can still edit. |
 | `#CONFIG name` | `LoadConfiguration(name)`: `name.zfg` (or the given extension) from the map's folder, read as mapper ini keys over the current preferences (`MapPreferences.Parse(text, baseline, configFile: true)`). cMUD's binary `.zfg` (`CmudMapperConfigFile`, docs/formats/cmud-other-files.md §1) is accepted and applies nothing to the map; its prompt pattern is imported by the map menu's Config › Import Config |
@@ -264,7 +265,7 @@ from the first query on; Dijkstra took 3.5 ms, 7.7 ms for nine in ten):
 - `SetCurrentRoom` (teleport) clears the queue unless `clearQueue` is false. `CancelMove()` removes the **last** queued
   move, as `#NODIR` does. `DequeueMove()` removes the oldest (`#MAKEROOM` without arguments). `RequeueMoves` recomputes
   the queue (`#QUEUE`).
-- `PendingLook` (`#LOOK`/`#FIND`) makes the next room text that arrives without a queued move reload the current room or
+- `PendingLook` (`#LOOK`/`#FIND`/`#FINDLIKE`) makes the next room text that arrives without a queued move reload the current room or
   locate the room; `Options.ParseMode` drops descriptions (brief), or keeps them only from look output (look).
 - `ModeChanged` fires when `Mode` changes (`MapService.Locked` follows it).
 - **Reload flags** (Room Properties › Other, `%roomload`; `MapRoom.ReloadName`/`ReloadDescription`/`ReloadExits`, stored

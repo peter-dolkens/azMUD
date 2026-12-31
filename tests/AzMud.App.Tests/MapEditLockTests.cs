@@ -62,7 +62,7 @@ public sealed class MapEditLockTests
             Assert.Equal(MapperViewModel.LockedHint, ToolTip.GetTip(item));
         }
         // What does not change the map stays enabled.
-        foreach (var (menu, header) in new[] { ("Edit", "Find Room"), ("Edit", "Room Properties…"), ("Actions", "Set Current Position"), ("Actions", "Find Location on MUD") })
+        foreach (var (menu, header) in new[] { ("Edit", "Find Room"), ("Edit", "Room Properties…"), ("Actions", "Set Current Position"), ("Actions", "Find Location on MUD"), ("Actions", "Find Likely Location on MUD") })
             Assert.True(Item(panel, menu, header).IsEnabled, $"{menu} › {header}");
         // Refresh current room (#LOOK) stays: with the map locked it only finds where you are (below).
         Assert.True(panel.FindControl<Button>("RefreshButton")!.IsEffectivelyEnabled);
@@ -382,6 +382,7 @@ public sealed class MapEditLockTests
         B("FindButton").Command!.Execute(null);
         Assert.True(vm.IsSearchOpen);
         Assert.Same(vm.FindLocationCommand, Item(panel, "Actions", "Find Location on MUD").Command);
+        Assert.Same(vm.FindLikelyLocationCommand, Item(panel, "Actions", "Find Likely Location on MUD").Command);
         // The others.
         foreach (var (name, command, tip) in new (string, System.Windows.Input.ICommand, string)[]
                  {

@@ -232,7 +232,7 @@ The categories come from the help's Scripting Reference pages (`cmud_ref_*`) and
 | Files | `#CLOSE` `#ERASE` `#FILE` `#FTP` `#IMAGE` `#LOG` `#READ` `#RESET` `#SEND` `#TYPE` `#WRITE` `#WRITELOG` `#GAGLOG` `#HISTLOAD` (v3) `#HISTSAVE` (v3) `#DEBUGFILE` |
 | Database module | `#DBCLOSE` `#DBDELETE` `#DBFIRST` `#DBGET` `#DBLOAD` `#DBNEXT` `#DBOFFLINE` `#DBONLINE` `#DBPREV` `#DBPUT` `#DBRESET` `#DBSAVE` `#FIND` `#LOOPVIEW` `#NEW` `#QUERY` `#VIEW` |
 | SQL (v3) | `#SQLDB` `#SQLCLOSE` |
-| Automapper | `#CONFIGURE` `#DESCRIBE` `#DOOR` `#FIND` `#LOCATION` (v3) `#LOOK` `#MAKEROOM` `#MAPQUERY` `#MERGE` `#MOVE` `#NODIR` `#NOMAP` `#OK` `#PORTAL` `#QUEUE` `#RECALL` `#TAG` `#TELEPORT` `#TRACK` (v3) `#UNLOC` (v3) `#UNPORTAL` `#WITHLOC` (v3) `#ZONE` (DB only) |
+| Automapper | `#CONFIGURE` `#DESCRIBE` `#DOOR` `#FIND` `#FINDLIKE` (azMUD) `#LOCATION` (v3) `#LOOK` `#MAKEROOM` `#MAPQUERY` `#MERGE` `#MOVE` `#NODIR` `#NOMAP` `#OK` `#PORTAL` `#QUEUE` `#RECALL` `#TAG` `#TELEPORT` `#TRACK` (v3) `#UNLOC` (v3) `#UNPORTAL` `#WITHLOC` (v3) `#ZONE` (DB only) |
 | Paths | `#BACKUP` `#MAP` `#MARK` `#PATH` `#PATHHIGH` `#RECORD` `#RETRACE` `#UNPATH` (v3) |
 | Speedwalking (slow walk) | `#OK` `#PAUSE` `#SLOW` `#STEP` `#STOP` `#WALK` |
 | Tick timer | `#T?` `#TIMER` `#TSET` `#TZERO` |
@@ -5584,6 +5584,22 @@ Commands azMUD adds; cMUD 3.34 does not have them.
 - `#COUNTDOWN Potion 5m {#ECHO Potion worn off.;#UNCOUNTDOWN Potion}` removes itself when it is done.
 
 **See also:** [Countdowns](Countdowns), `#COUNTDOWN`, `%countdown`
+
+### #FINDLIKE
+
+**Syntax:** `#FINDLIKE`
+
+- **Min. abbreviation:** `#FINDLIKE` (`#FIN` and `#FIND` are cMUD's `#FIND`)
+
+**Semantics**
+
+- azMUD's own. Sends the MUD's look command and finds the room on the map, for a MUD without room numbers whose descriptions change. It takes an exact match as `#FIND` does. Without one it takes the room most like what the MUD shows, by its sentences, its exits, the directions its text names and the rooms walked through before.
+- The status bar names the room, and says when several are as much like it (the nearest is taken).
+- In Follow mode the marker moves. In Map mode azMUD asks first, as a wrong guess would get the next rooms linked to it.
+- A result that comes after you moved is not used. Moves waiting in the queue are dropped.
+- The map window's Actions › Find Likely Location on MUD does the same.
+
+**See also:** `#FIND`, `#LOOK`, `#TELEPORT`
 
 ### #ROOMKIND
 
