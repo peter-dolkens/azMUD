@@ -163,7 +163,11 @@ sign_app() { # app
   xattr -cr "$app" 2>/dev/null || true
   # Inside out: every nested Mach-O first (dylibs, createdump, the per-arch app hosts), then the bundle.
   find "$app/Contents/MacOS" -type f ! -path "$app/Contents/MacOS/$EXE_NAME" | while read -r f; do
-    if is_macho "$f"; then codesign --force --sign "$SIGN_ID" ${opts[@]+"${opts[@]}"} "$f"; fi
+    is_macho "$f" || continue
+    # Microsoft's signature goes first: codesign refuses to replace one whose signing time and timestamp are minutes apart
+    # ("timestamps differ by 182 seconds - check your system clock"), as that of .NET 10.0.16's libclrgc.dylib (arm64).
+    codesign --remove-signature "$f"
+    codesign --force --sign "$SIGN_ID" ${opts[@]+"${opts[@]}"} "$f"
   done
   if [ "$SIGN_ID" = "-" ]; then
     codesign --force --deep --sign - "$app"
