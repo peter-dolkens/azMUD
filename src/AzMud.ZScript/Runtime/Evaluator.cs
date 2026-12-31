@@ -711,6 +711,8 @@ internal sealed class Evaluator
             else if (quoted) continue;
             else if (c == '{') braces++;
             else if (c == '}' && braces > 0) braces--;
+            else if (c == '(' && braces == 0 && IsCallParen(raw, i) && Scan.ParenClose(raw, i, raw.Length, escape) is var close and > 0)
+                i = close; // the arguments of %name(...), @name(...) or @object.Method(...): the call works them out
             else if (c == '(' && braces == 0 && (i == 0 || char.IsWhiteSpace(raw[i - 1])))
             {
                 var depth = 0;
@@ -742,6 +744,22 @@ internal sealed class Evaluator
         }
         if (at < raw.Length) sb.Append(Render(_engine.GetTemplate(raw[at..]), f));
         return sb.ToString();
+    }
+
+    /// <summary>
+    /// Whether the <c>(</c> at <paramref name="pos"/> opens a call's arguments: it follows <c>%name</c>, <c>@name</c>
+    /// (with its class path) or a method (<c>@row.Item(</c>, <c>$row.Item(</c>), and the reference is not escaped.
+    /// </summary>
+    private bool IsCallParen(string raw, int pos)
+    {
+        var syntax = _engine.Profile.Syntax;
+        var start = pos;
+        while (start > 0 && (Scan.IsNameChar(raw[start - 1]) || raw[start - 1] is '.' or '/')) start--;
+        if (start == pos || start == 0 || !Scan.IsNameChar(raw[pos - 1])) return false;
+        var sign = raw[start - 1];
+        if (start > 1 && (raw[start - 2] == syntax.EscapeChar || sign == syntax.ParamChar && raw[start - 2] == sign)) return false;
+        if (sign == '$') return raw.AsSpan(start, pos - start).Contains('.');
+        return sign == syntax.VariableChar && raw[start] != '.' || sign == syntax.ParamChar && Scan.IsNameStart(raw[start]);
     }
 
     /// <summary>Like <see cref="ArgText"/> but keeps the type of a single reference (e.g. a list variable).</summary>

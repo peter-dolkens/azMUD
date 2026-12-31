@@ -135,6 +135,25 @@ public sealed class CmudSourceConformanceTests : ScriptTestBase
         Assert.Equal(shown, Host.Shown.Last());
     }
 
+    [Theory]
+    [InlineData("#SHOW %eval(2 * (3 + 4) + 1)", "15")]
+    [InlineData("#SHOW %if(@a > (@b + 1) , x, y)", "x")]
+    [InlineData("#SHOW %if( (@a > 1) and (@b > 5) , x, y) (1+2)", "y 3")] // a word after the call is still worked out
+    [InlineData("#SHOW a (1+2) %eval(2 * (3 + 4) )", "a 3 14")]
+    [InlineData("#SHOW %eval(1 + %abs( (2 - 5) ) )", "4")]
+    [InlineData("#SHOW @twice( (3 + 4) )", "14")]
+    [InlineData("#SHOW @Sums/half( (3 + 5) )", "4")]
+    [InlineData("#SHOW ~%eval (1+2)", "%eval 3")]
+    [InlineData("#SHOW ~%eval(x (1+2) y)", "%eval(x 3 y)")] // not a call
+    [InlineData("say %eval(2 * (3 + 4) + 1)", "15")]
+    public void Parentheses_inside_a_functions_arguments_belong_to_the_function(string script, string shown)
+    {
+        Run("#VAR a 5;#VAR b 1;#VARFUNC twice($n) {%eval($n * 2)};#VARFUNC half($n) {%eval($n / 2)} Sums");
+        Input(script);
+        if (script[0] == '#') Assert.Equal(shown, Host.Shown.Last());
+        else Assert.Equal("say " + shown, Host.Sent.Last());
+    }
+
     [Fact]
     public void Parenthesised_words_sent_to_the_mud_stay_as_typed()
     {

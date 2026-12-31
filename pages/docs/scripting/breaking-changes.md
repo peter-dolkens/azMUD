@@ -20,6 +20,8 @@ Each entry says what changed, what to look for in your scripts, and what to do.
 - **After a [[#WALK]] in Fast mode the map stays on the destination.** Before, the rooms the MUD showed on the way could
   move it back. *Look for* scripts that corrected this themselves, for example with [[#TELEPORT]] after a walk; they are
   no longer needed.
+- **Brackets with spaces around them work inside a function's arguments again.** `#SHOW %eval(2 * (3 + 4) + 1)` shows 15.
+  In v0.2.18 and v0.2.19 it showed `(2 * 7 + 1)`, and calls such as `%if(@a > (@b + 1) , x, y)` broke in the same way. Nothing to do.
 - **[[#SUSPEND]] and [[#RESUME]] with a name also find a [[#COUNTDOWN]]**, azMUD's new countdowns, when no thread,
   alarm or trigger has the name. No existing script changes unless you add countdowns.
 

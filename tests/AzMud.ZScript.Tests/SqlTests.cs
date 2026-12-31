@@ -79,6 +79,21 @@ public sealed class SqlTests : ScriptTestBase, IDisposable
     }
 
     [Fact]
+    public void ParenthesesInsideAMethodsArguments_BelongToTheMethod()
+    {
+        CreateSessions();
+        Run("""
+            #SQLDB sessions
+            row = %sql(sessions, "SELECT Title, Level FROM chardb ORDER BY Level")
+            $r = @row
+            #SHOW @row.Item( (2 - 1) ) (1+2)
+            #SHOW $r.Item( (1 - 1) ) (1+2)
+            """);
+        Assert.Equal(["10 3", "Zugg 3"], Host.Shown);
+        AssertNoErrors();
+    }
+
+    [Fact]
     public void QueryProperties()
     {
         CreateSessions();
