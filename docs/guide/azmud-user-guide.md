@@ -15,6 +15,7 @@ Where to start:
 - [Importing from cMUD and zMUD](Importing from cMUD and zMUD): bring your sessions, packages and maps over.
 - [The command line](The command line): what you can type, and the keys it understands.
 - [The mapper](The mapper): the automapper and speedwalking.
+- [Countdowns](Countdowns): timers on the screen, for spells, cooldowns and anything else that takes time.
 - [Differences from cMUD](Differences from cMUD): what works differently, and what azMUD does not have.
 
 The zScript reference is in the same window: search for a command (`#ALIAS`), a function (`%len`) or a word. The help
@@ -65,7 +66,7 @@ azMUD reads cMUD's and zMUD's files directly; it never changes the originals.
   cMUD's data folder, often `Documents\My Games\CMUD`). Hosts, ports, characters, saved passwords, Last Connected and
   Total Time, and "Prompt for password" come over.
 - **Settings**: File › Import from zMUD or cMUD… reads a cMUD package (`.pkg`), an XML export, a zScript text export or a
-  session folder into the open session (or a new one). For zMUD scripts azMUD offers to convert zMUD's syntax to cMUD's,
+  zMUD settings file (`.mud`) into the open session (or a new one). The window layout (`.xly`) beside a package comes too. For zMUD scripts azMUD offers to convert zMUD's syntax to cMUD's,
   and shows a Compatibility Report of what it changed. zMUD scripts that build settings with `%%1` need Preferences ›
   Scripting › "zMUD compatibility: %1 and %%1 in settings made by scripts", because cMUD reversed the meaning of `%1`
   and `%%1` there.
@@ -106,13 +107,119 @@ Tools › AutoMapper shows the map beside the output. When the MUD sends room da
 otherwise Map Preferences › Configuration sets up how rooms are recognised in the MUD's text, and the map's Config ›
 New Configuration… walks you through it.
 
-- In Map mode a double-click on a room walks there (speedwalking), as `#WALK` does.
-- Edit mode lets you draw and move rooms and exits; Tools › Room Properties… edits the selected room.
+- Double-click a room to walk there (speedwalking), as `#WALK` does.
+- The map looks as it does in cMUD and zMUD. Map Preferences › Appearance › General › **Map style** has azMUD's own look too.
+- Tools › Map › Map Edit Mode lets you draw and move rooms and exits; Tools › Room Properties… edits the selected room.
+- Lost? Actions › Find Location on MUD (`#FIND`) looks for the room that matches exactly. If the MUD changes its descriptions with
+  the weather, Actions › Find Likely Location on MUD (`#FINDLIKE`) makes the best guess, and asks before it moves you in Map mode.
 - Several sessions can share one map file; each keeps its own position on it.
 - Tools › Map › Export Map Image… saves the map as a picture.
 
 See `#WALK`, `#TELEPORT` and `%roomvnum` in the reference, and the Mapper Reference (Help › Mapper Reference) for the
 mapper's commands and functions.
+
+## Countdowns
+
+A countdown is a gauge that empties as its time runs out, and can run commands when it reaches zero: how long a spell
+still lasts, when a skill is ready again, when a shop restocks. Make one with the toolbar's **Countdowns** button or with
+`#COUNTDOWN`, by hand or from a trigger.
+
+**Make one by hand**
+
+1. Click **Countdowns** on the toolbar (or Tools › Countdowns…).
+2. Type a **Name** and a **Duration**. All of these are two minutes: `120`, `2:00`, `00:02:00`, `2m`. A variable such as `@ShieldTime` works too; it is read each time the countdown starts.
+3. In **When done**, type the commands to run at zero, for example `#ECHO Shield is down.` Leave it empty for one that only shows.
+4. In **Show on**, pick where it goes (see below).
+5. Click **Save**, or **Save and Start**.
+
+**Use the gauge**
+
+- **Click** it to pause it, and again to go on. One that is stopped or done starts from its full time.
+- **Right-click** it for the rest:
+  - **Stop** goes back to the full time and waits. The commands do not run.
+  - **Reset** goes back to the full time. A running one keeps running.
+  - **Edit…** opens it in the countdowns editor.
+  - **Delete** removes it.
+
+**Where it is shown**
+
+- **Status bar**: beside the gauges. A new countdown goes here unless you say otherwise.
+- **Button bar 1 to 4**: after the buttons there, or at a place of its own with **Left** and **Top** (in pixels).
+- **Over the output**: on top of the MUD's text, at **Left** and **Top**.
+- **A window**: at the top of the window you name. A new name makes a new window, which you can dock or float like any other.
+
+To move one with the mouse, turn off Layout › Lock Buttons and drag it to another button bar or over the output, as you
+would a button. One on the status bar or in a window can't be dragged: change **Show on** in the editor.
+
+In a window without text the countdowns fill the window: one has all of it, two have half each, and so on, until they
+would be too small to read: then they scroll. To choose the font or a fixed size yourself, use the countdowns editor, or
+right-click the window and choose **Window Options…**.
+
+**Commands**
+
+- `#COUNTDOWN Shield 2m {cast shield}` makes a countdown, or changes the one of that name, and starts it. The commands are optional.
+- `#COUNTDOWN Shield pause` holds it. The other words are `start`, `resume`, `stop`, `reset` and `delete`.
+- `#COUNTDOWN` alone lists them.
+- `#SUSPEND`, `#RESUME` and `#UNCOUNTDOWN` pause, go on with and remove the one you name, as cMUD's commands do for alarms and other settings.
+- `%countdown` gives the seconds left, and can set them.
+
+The place comes after the commands. Leave the commands empty (`{}`) if there are none, or to keep the ones it has:
+
+```
+#COUNTDOWN Shield 2m {} 1
+#COUNTDOWN Shield 2m {} 0 10 200
+#COUNTDOWN Shield 2m {} {Buffs}
+#COUNTDOWN Shield 2m {} statusbar
+```
+
+These show it on button bar 1, over the output at 10 pixels from the left and 200 from the top, at the top of the window
+Buffs, and on the status bar. Without a place, a countdown stays where it is.
+
+**Examples**
+
+A two minute countdown that says when it is over:
+
+```
+#COUNTDOWN Shield 120 {#ECHO Shield is down.}
+```
+
+Start it when the spell is cast, and remove it if the shield breaks early:
+
+```
+#TRIGGER {^A shimmering shield surrounds you} {#COUNTDOWN {Shield} {00:02:00} {#ECHO Shield is down.}}
+#TRIGGER {^Your shield shatters} {#UNCOUNTDOWN Shield}
+```
+
+Do something only while it runs, or say how long is left:
+
+```
+#ALIAS bash {#IF (%countdown(Bash) > 0) {#ECHO Bash is ready in %countdown(Bash) seconds.} {~bash;#COUNTDOWN Bash 30}}
+```
+
+Keep the length in a variable, to change it in one place (`#COUNTDOWN` reads it when it runs):
+
+```
+#VAR ShieldTime 2:30
+#COUNTDOWN Shield @ShieldTime
+```
+
+Give a running countdown another 30 seconds:
+
+```
+#CALL %countdown(Shield, %eval(%countdown(Shield) + 30))
+```
+
+**Good to know**
+
+- Put a name with spaces in braces: `#COUNTDOWN {Ice Shield} pause`. In a condition, put it in quotes: `#IF (%countdown("Ice Shield") > 0)`.
+- If an alarm, trigger or thread has the same name, `#SUSPEND` and `#RESUME` work on that one. `#COUNTDOWN name pause` always means the countdown.
+- A window can't be called 0 to 4 or `statusbar` here: those are the other places.
+- Each session keeps its own countdowns. A running one goes on while azMUD is closed or the computer sleeps. If it ends meanwhile it shows Done, and its commands do not run.
+- Countdowns go on while you are disconnected, and their commands run then too.
+- With the same session open in two tabs, the first one has the saved countdowns. Those made in the second are not saved.
+- A session has at most 200 countdowns.
+- cMUD does not have countdowns: a script that uses them does not work there, and they are not part of an export.
+- `#TIMER` is something else: the tick timer, which counts down to the MUD's tick. For a repeating job, or one at a fixed time of day, use `#ALARM`.
 
 ## Packages and the package editor
 
@@ -168,6 +275,19 @@ names, and cMUD's `%pref` IDs for scripts. Each preference has an "All sessions"
 (Options › Session Properties…). A search box finds a preference by name. Nothing changes until you click OK or Apply;
 Cancel throws the changes away.
 
+## Updates
+
+azMUD keeps itself up to date. It looks for a newer release on GitHub shortly after it starts and every 12 hours while it
+runs, and downloads it while you play. By default it installs the new version when you quit.
+
+- **Check now**: Help › Check for Updates… (on a Mac, in the azMUD menu). It says what it found, and works with the
+  automatic checks turned off too.
+- **Change it**: Preferences › User Interface › Updates. azMUD can tell you when a new version is ready, restart to install
+  it straight away, or not check at all.
+
+If azMUD is in a folder it cannot write to, it cannot update itself: Check for Updates says so and names the page to
+download from.
+
 ## Differences from cMUD
 
 azMUD follows cMUD 3.34 closely, but some things are different:
@@ -180,22 +300,25 @@ azMUD follows cMUD 3.34 closely, but some things are different:
 - **Desktop icons**: in their place, File › Open Recent and the Dock icon's menu open your recent sessions.
 - **Saving**: the sessions list and the package editor have explicit Save and Revert, and Preferences OK, Apply and
   Cancel; nothing changes until you save.
-- **Look**: azMUD has its own dark (or light) theme rather than cMUD's Windows themes (Options › Theme).
+- **Look**: azMUD has its own dark (or light) theme rather than cMUD's Windows themes (Options › Theme). The map is drawn
+  as in cMUD.
 - **#READ** runs a script file one line at a time. cMUD joins a `{...}` block that spans lines into one statement and
   skips lines starting with `;`; turn on Preferences › Scripting › cMUD Compatibility › "#READ works statement by
   statement" for that.
 - **Scripting languages**: zScript and Lua. VBScript, JScript, COM objects and DDE are Windows-only and not available.
+- **Updates**: azMUD downloads new versions itself and installs them as you quit; see [Updates](Updates).
 - **Not there yet**: cMUD's database window and its community package library. Database commands (`#DB…`) work on
   azMUD's own files.
 - **Your data** is in one folder; see [Where azMUD keeps your data](Where azMUD keeps your data).
 
 ## Where azMUD keeps your data
 
-Everything is in `~/.azMUD` (`%USERPROFILE%\.azMUD` on Windows):
+Everything is in `~/.azMUD` (`%USERPROFILE%\.azMUD` on Windows). On Linux the sessions and packages are in
+`~/.local/share/azmud` and the preferences in `~/.config/azmud`, unless you already have a `~/.azMUD`.
 
 - `azMUD.json`: the preferences.
 - `sessions/<session>/`: one folder per session, with its settings (`session.azmud.json`), its map, logs, sounds,
-  scripts and window layout. A session folder can be copied or moved as it is.
+  scripts, countdowns and window layout. A session folder can be copied or moved as it is.
 - `packages/<package>/`: the shared package library.
 
 Passwords are not in these files: they are in the system's password store. Files imported from cMUD are copied in;

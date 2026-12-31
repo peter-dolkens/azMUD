@@ -1,7 +1,7 @@
 # Buttons
 
 Buttons are clickable controls on the button bars around the output. They run commands when clicked, and they can show
-state: a toggle that stays pressed, a button that cycles through several states, or a gauge that fills with your hit points.
+state: a toggle that stays pressed, a button with several states, or a gauge that fills with your hit points.
 
 ## Make a button
 
@@ -38,8 +38,9 @@ In a script, put a caption with variables in quotes (`"HP @hp"`) to keep it as w
 value. In braces the variables are replaced once, when the button is defined.
 
 The first argument is the button's ID, or its position on the bar; `0` adds a new button after the last. A button with a
-number or ID that exists is changed. [[#UNBUTTON]] removes one. `#BUTTON 2` with no more arguments runs the second
-button's commands, which is a way to press buttons from a trigger or a macro. It does not change a toggle's state.
+number or ID that exists is changed. [[#UNBUTTON]] removes one. `#BUTTON 2` with no more arguments clicks the second
+button, which is a way to press buttons from a trigger or a macro. A toggle runs the commands of its state and flips, as
+it does when you click it. `#BUTTON 2 1` turns a toggle on and `#BUTTON 2 0` turns it off.
 
 ![Buttons on the session's button bar](../images/shots/button-bar.png){ .shot }
 
@@ -50,6 +51,10 @@ button's commands, which is a way to press buttons from a trigger or a macro. It
 There are four bars. A button goes on the bar its **Toolbar** field names, and on bar 1 when none is named. By default the
 bars are at the top, bottom, left and right of the output; **Preferences › User Interface › Buttons** sets where each
 bar goes (or hides it) and the default button size. A bar shows only while it has buttons.
+
+A bar is as tall as its buttons (as wide, at the left or right), and grows when they wrap onto another row. The dots at its
+start are its grip: drag them to move the bar to another edge or out into a window of its own, or right-click them for
+**Float**, **Auto Hide** and **Close**. A closed bar comes back from **Layout › Panels**.
 
 A button's **Toolbar** can also be `0`. The button then floats over the output at its **Left** and **Top**, and the text
 under it still takes the mouse.
@@ -83,14 +88,14 @@ Set **Variable** to a variable name, and the button's state goes into that varia
 changes the variable changes the button, so a toggle can show whether `@autoloot` is on, whoever turned it on:
 
 ```
-#BUTTON loot {Loot off} {autoloot = 1} {Loot on} {autoloot = 0} 0 autoloot
+#BUTTON loot {Loot off} {autoloot = 1} {Loot on} {autoloot = 0} {} autoloot
 ```
 
 ## Multi-state buttons
 
-A multi-state button cycles through several states. States are numbered: 0 is the master state, and 1 and up are the
+A multi-state button is in one of several states. States are numbered: 0 is the master state, and 1 and up are the
 entries of the "on caption", "off command" and on-colour lists. The button shows the current state's caption and colour. A
-click goes to the next state and runs that state's command. Its menu lets you pick a state directly. The state number goes
+click opens a menu of the states; pick one, and the button goes to it and runs its command. The state number goes
 to the **Variable**, and a script that sets the variable moves the button to that state. Use **Value** to compute the state
 from your values: it is worked out each time the status bar refreshes.
 
@@ -105,7 +110,7 @@ From a script, [[#GAUGE]] makes one:
 ```
 
 The arguments are the ID, the caption, the value, the maximum, a low threshold, the class, the colour of the bar and its
-colour while the value is under the threshold. The value and maximum are expressions, so the gauge follows them as they
+colour while the value is at or below the threshold. The value and maximum are expressions, so the gauge follows them as they
 change. A gauge made in the editor has **Maximum**, **Low value** and **Colour** fields.
 
 A gauge whose **Toolbar** names a bar is drawn on that bar. Without a bar, it goes on the status bar under the output. See
@@ -113,6 +118,14 @@ A gauge whose **Toolbar** names a bar is drawn on that bar. Without a bar, it go
 [[#BUTTON]] command, as `Gauge|colour|low colour|max|low`.
 
 A click on a gauge button runs its command.
+
+## Countdowns on a bar
+
+A [countdown](timers.md) can sit on a bar with your buttons, or over the output, and is dragged the same way:
+
+```
+#COUNTDOWN Bash 30 {} 1
+```
 
 ## Menu buttons and menus
 
@@ -140,5 +153,5 @@ A gauge pair for hit points and mana:
 ## If a button does not appear
 
 - A button on a bar that is hidden does not show. Check the bar's edge under **Preferences › User Interface › Buttons**.
-- A button in a disabled class is disabled.
+- A disabled button, or a button in a disabled class, is not shown.
 - An imported button whose cMUD option "Show on session toolbar" is off stays off the bars.

@@ -63,12 +63,12 @@ Every command and function, one page each, with examples.
 
 - **Runs your cMUD scripts.** azMUD's zScript engine is compatible with cMUD 3.34: every command and function is
   there, with the differences listed on each [reference](reference/index.md) page.
-- **Imports what you have.** cMUD packages and session folders, zMUD settings, and cMUD maps open as they are.
+- **Imports what you have.** cMUD packages, zMUD settings files, and cMUD maps open as they are.
 - **Maps for you.** The [mapper](mapper/index.md) follows you by GMCP, MXP or the room text. It speedwalks with
   your MUD's own run command, and stops at mazes and Pause rooms.
 - **Automates with triggers, aliases, variables and events** in a package editor modelled on cMUD's.
-- **Docks everything.** The map, named windows, the package editor and the status bar dock where you want them.
-- **Speaks the protocols:** GMCP, MXP, MSDP, MCCP, MSP, ATCP, telnet and TLS.
+- **Docks everything.** The map, named windows, the package editor, buttons, gauges and countdowns dock where you want them.
+- **Speaks the protocols:** GMCP, MXP, MSDP, MSSP, MCCP, MSP, telnet and TLS.
 - **Helps you write scripts.** The optional Claude assistant can write triggers for you, test them and explain old
   scripts.
 

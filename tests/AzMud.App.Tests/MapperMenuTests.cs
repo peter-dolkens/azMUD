@@ -1,3 +1,4 @@
+using AzMud.App.Session;
 using AzMud.App.Mapping;
 using AzMud.App.Tests.Support;
 using AzMud.App.ViewModels;
@@ -71,9 +72,9 @@ public class MapperMenuTests
             "Center on Selected Room", "Center on Current Room", "---", "Spreadsheet View…", "Room Properties Pane", "---", "Stay on Top"], Headers(Top(panel, "View")));
         Assert.Equal(["Main Toolbar", "Draw", "Tracking", "Room Name", "Zone"], Headers(Item(panel, "View", "Toolbars")));
         Assert.Equal(["Grid", "Snap to Grid"], Headers(Item(panel, "View", "Grid"))); // X/Y spacing: Map Properties
-        Assert.Equal(["New Zone…", "---", "Rename…", "Delete Zone…", "---", "Zone Script…", "Keyboard Creation", "Refresh"], Headers(Top(panel, "Zone")));
+        Assert.Equal(["New Zone…", "---", "Rename…", "Move Zone…", "Delete Zone…", "---", "Zone Script…", "Keyboard Creation", "Refresh"], Headers(Top(panel, "Zone")));
         Assert.Equal(["Speedwalk Mode", "---", "Recall", "Set Current Position", "---", "Set Recall Location", "Set Start Location",
-            "Clear Start Location", "---", "Look (Reload Room Info)", "Find Location on MUD"], Headers(Top(panel, "Actions")));
+            "Clear Start Location", "---", "Look (Reload Room Info)", "Find Location on MUD", "Find Likely Location on MUD"], Headers(Top(panel, "Actions")));
         Assert.Equal(["Fast Mode", "Safe Mode", "Slow Mode"], Headers(Item(panel, "Actions", "Speedwalk Mode")));
         Assert.Equal(["New Configuration…", "Reconfigure…", "---", "Import Config", "Export Config", "Save Config", "---", "Configuration Settings…"],
             Headers(Top(panel, "Config")));
@@ -485,6 +486,169 @@ public class MapperMenuTests
     }
 
     // ------------------------------------------------------------------ Zone
+
+    [AvaloniaFact]
+    public async Task Zones_are_made_inside_and_moved_into_other_zones()
+    {
+        await using var h = await LoopbackHarness.StartAsync();
+        h.MapperView.EditMode = true;
+        var vm = h.MapperView;
+        var map = h.Mapper.Map!;
+        async Task<MapZone> New(string name, MapZone? parent)
+        {
+            h.Windows.TextAnswers.Enqueue(name);
+            h.Windows.ZonePlaceDialog = p => p.Parent = p.Parents.Single(c => c.Zone?.Id == parent?.Id);
+            return (await vm.NewZoneAsync())!;
+        }
+        var city = await New("City", null);
+        var gardens = await New("Gardens", city);
+        var pond = await New("Pond", gardens);
+        var forest = await New("Forest", null);
+        Assert.Equal(city.Id, gardens.ParentId);
+        Assert.Equal(gardens.Id, pond.ParentId);
+        Assert.Equal(-1, forest.ParentId);
+
+        // Move Zone: the gardens go into the forest, and their pond with them; not into themselves or their pond.
+        vm.View.ShowZone(gardens.Id);
+        IReadOnlyList<ZoneChoice> offered = [];
+        h.Windows.ZonePlaceDialog = p =>
+        {
+            Assert.Equal(city.Id, p.ParentId);
+            offered = p.Parents;
+            p.Parent = p.Parents.Single(c => c.Zone?.Id == forest.Id);
+        };
+        Assert.True(await vm.MoveZoneAsync());
+        Assert.Null(offered[0].Zone);
+        Assert.DoesNotContain(offered, c => c.Zone?.Id == gardens.Id || c.Zone?.Id == pond.Id);
+        Assert.Equal(forest.Id, gardens.ParentId);
+        var names = vm.ZoneItems.Select(z => z.Name).ToList();
+        Assert.Equal(["Forest", "Gardens", "Pond"], names.GetRange(names.IndexOf("Forest"), 3));
+        Assert.Equal("Gardens", vm.SelectedZoneItem?.Name);
+
+        // To the top, then Undo.
+        h.Windows.ZonePlaceDialog = p => p.Parent = p.Parents[0];
+        Assert.True(await vm.MoveZoneAsync());
+        Assert.Equal(-1, gardens.ParentId);
+        map.Editor.Undo();
+        Assert.Equal(forest.Id, gardens.ParentId);
+
+        foreach (var place in new[] { ZonePlaceViewModel.ForNew(map.Database, city.Id), ZonePlaceViewModel.ForMove(map.Database, gardens) })
+        {
+            var window = new ZonePlaceWindow { DataContext = place };
+            window.Show();
+            Ui.Drain();
+            Assert.Equal(!place.IsNew, place.OkCommand.CanExecute(null));
+            using (var frame = window.CaptureRenderedFrame()!) TestShots.Save(frame, place.IsNew ? "zone-new.png" : "zone-move.png");
+            window.Close();
+        }
+    }
+
+    /// <summary>Undo and Redo put the zone back in the list too, and the tree is the same when the map is opened again.</summary>
+    [AvaloniaFact]
+    public async Task A_moved_zone_is_listed_where_it_is_after_Undo_Redo_and_opening_the_map_again()
+    {
+        var saved = "";
+        await using (var h = await LoopbackHarness.StartAsync(createMap: path => MapWithZones(path, ("City", null), ("Gardens", "City"), ("Pond", "Gardens"), ("Zoo", null))))
+        {
+            var vm = h.MapperView;
+            vm.EditMode = true;
+            var map = h.Mapper.Map!;
+            MapZone Zone(string name) => map.Database.Zones.Single(z => z.Name == name);
+            Assert.Equal(["City", "  Gardens", "    Pond", "Zoo"], ZoneRows(vm));
+            vm.View.ShowZone(Zone("Gardens").Id);
+            h.Windows.ZonePlaceDialog = p => p.Parent = p.Parents.Single(c => c.Zone?.Name == "Zoo");
+            Assert.True(await vm.MoveZoneAsync());
+            Assert.Equal(["City", "Zoo", "  Gardens", "    Pond"], ZoneRows(vm));
+            Assert.Equal(["Zoo", "Gardens"], vm.ZonePath.Select(z => z.Name));
+            vm.UndoCommand.Execute(null);
+            Assert.Equal(["City", "  Gardens", "    Pond", "Zoo"], ZoneRows(vm));
+            Assert.Equal(["City", "Gardens"], vm.ZonePath.Select(z => z.Name));
+            vm.RedoCommand.Execute(null);
+            Assert.Equal(["City", "Zoo", "  Gardens", "    Pond"], ZoneRows(vm));
+
+            // A new zone inside another, and moving to where it is already: nothing to undo.
+            h.Windows.TextAnswers.Enqueue("Cage");
+            h.Windows.ZonePlaceDialog = p => p.Parent = p.Parents.Single(c => c.Zone?.Name == "Zoo");
+            Assert.NotNull(await vm.NewZoneAsync());
+            var undo = map.Editor.UndoDescription;
+            Assert.False(await vm.MoveZoneAsync());
+            Assert.Equal(undo, map.Editor.UndoDescription);
+            Assert.True(h.Mapper.Save());
+            saved = h.Dir.File("saved.dbm");
+            File.Copy(map.Database.FilePath!, saved);
+
+            await using var again = await LoopbackHarness.StartAsync(createMap: path => File.Copy(saved, path, true));
+            Assert.Equal(["City", "Zoo", "  Cage", "  Gardens", "    Pond"], ZoneRows(again.MapperView));
+        }
+    }
+
+    /// <summary>
+    /// A map file with zones inside each other in a circle, inside themselves or inside a zone that is not there: all of
+    /// them are listed once and can be shown, and moved to a proper place.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task Zones_with_a_circular_or_missing_parent_in_the_file_are_listed_and_can_be_moved()
+    {
+        await using var h = await LoopbackHarness.StartAsync(createMap: path =>
+        {
+            var db = MapWithZones(path, ("Ape", null), ("Bee", "Ape"), ("Cat", "Bee"), ("Dog", null), ("Eel", null), ("Fox", "Eel"));
+            MapZone Zone(string name) => db.Zones.Single(z => z.Name == name);
+            Zone("Ape").ParentId = Zone("Cat").Id;
+            Zone("Dog").ParentId = Zone("Dog").Id;
+            Zone("Eel").ParentId = 4711;
+            db.Save();
+        });
+        var vm = h.MapperView;
+        vm.EditMode = true;
+        var map = h.Mapper.Map!;
+        Assert.Equal(["Ape", "Bee", "Cat", "Dog", "Eel", "Fox"], ZoneRows(vm).Select(r => r.Trim()).Order());
+        Assert.Contains("  Fox", ZoneRows(vm));
+        foreach (var item in vm.ZoneItems.ToList())
+        {
+            vm.SelectedZoneItem = item;
+            Ui.Drain();
+            Assert.Equal(item.Name, vm.View.Zone?.Name);
+            Assert.Equal(item.Name, vm.ZonePath[^1].Name);
+        }
+
+        // Out of the circle, and out of itself.
+        foreach (var name in new[] { "Ape", "Dog" })
+        {
+            vm.View.ShowZone(map.Database.Zones.Single(z => z.Name == name).Id);
+            h.Windows.ZonePlaceDialog = p => p.Parent = p.Parents.Single(c => c.Zone?.Name == "Eel");
+            Assert.True(await vm.MoveZoneAsync());
+        }
+        Assert.Equal(["Eel", "  Ape", "    Bee", "      Cat", "  Dog", "  Fox"], ZoneRows(vm));
+    }
+
+    [AvaloniaFact]
+    public async Task Zone_Properties_does_not_offer_the_zone_itself_or_a_zone_inside_it_as_its_parent()
+    {
+        await using var h = await LoopbackHarness.StartAsync(createMap: path => MapWithZones(path, ("City", null), ("Gardens", "City"), ("Pond", "Gardens"), ("Zoo", null)));
+        var vm = h.MapperView;
+        vm.EditMode = true;
+        ZonePropertiesViewModel Properties(string name) => new(h.Mapper.Map!, h.Mapper.Map!.Database.Zones.Single(z => z.Name == name));
+        var gardens = Properties("Gardens");
+        Assert.Equal("City", gardens.Parent.Zone?.Name);
+        Assert.Equal([null, "City", LoopbackMud.ZoneName, "Zoo"], gardens.Parents.Select(p => p.Zone?.Name));
+        Assert.Equal([null, LoopbackMud.ZoneName, "Zoo"], Properties("City").Parents.Select(p => p.Zone?.Name));
+        gardens.Parent = gardens.Parents.Single(p => p.Zone?.Name == "Zoo");
+        Assert.True(gardens.Apply());
+        Assert.Equal(["City", "Zoo", "  Gardens", "    Pond"], ZoneRows(vm));
+    }
+
+    /// <summary>The loopback map with more (empty) zones, each inside the named one.</summary>
+    private static MapDatabase MapWithZones(string path, params (string Name, string? Parent)[] zones)
+    {
+        var db = LoopbackMud.CreateMap(path);
+        foreach (var (name, parent) in zones) db.CreateZone(name, parent is null ? -1 : db.Zones.Single(z => z.Name == parent).Id);
+        db.Save();
+        return db;
+    }
+
+    /// <summary>The zone list without the loopback map's own zone, two spaces for each level.</summary>
+    private static string[] ZoneRows(MapperViewModel vm) =>
+        vm.ZoneItems.Where(z => z.Name != LoopbackMud.ZoneName).Select(z => new string(' ', 2 * (z.Guides?.Count ?? 0)) + z.Name).ToArray();
 
     [AvaloniaFact]
     public async Task Zone_menu_adds_renames_and_deletes_zones()

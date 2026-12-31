@@ -4,7 +4,7 @@ Room Properties shows everything the map knows about one room and lets you chang
 
 * **Edit › Room Properties…** or ++ctrl+p++ (the selected room, else the current room);
 * the **Room properties** toolbar button;
-* double-clicking a room in Edit map mode;
+* double-clicking the room you are in, with Edit map on (another room is [walked to](walking.md#starting-a-walk), unless **Speedwalk when double-click on room** is off);
 * a room's right-click menu › **Properties**, or a link's **Properties**, which opens the Exits page on that link;
 * **Tools › Room Properties…**, or **Tools › Room Properties Pane** to dock it as a pane of the session.
 
@@ -72,7 +72,7 @@ The kind, door name, label and Draw Link are set on both halves, as the link men
 | **No Portal** | Paths use no portal items from this room |
 | **No Recall** | Paths use no recall or home from this room |
 | **Maze** | Part of a maze. See [Mazes](walking.md#mazes) |
-| **Hint** | The room's tooltip on the map |
+| **Hint** | A text kept with the room, as in cMUD. The map's tooltip does not show it: that is set for the whole map with **Hint** in [Map Preferences](preferences.md#interface) |
 | **Reload Room Name**, **Reload Room Description**, **Reload Room Exits** | In Map mode, load that part again from the MUD the next time you enter the room, once |
 | **MUD Room Number** | The vnum is the MUD's own |
 | **Pause when speedwalking** | A walk that reaches this room pauses. See [Pause rooms](walking.md#pause-rooms) |

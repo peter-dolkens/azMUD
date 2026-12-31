@@ -19,7 +19,7 @@ up `%random(1,6)` twice.
 ## Details
 
 - Returns the total of the rolls plus or minus the fixed amount.
-- Returns 0 when the text is not valid dice notation.
+- Returns 1 when the text is not valid dice notation.
 - The argument is read as text, not as arithmetic: `%dice(2d6+2)` works, `%dice(2d6+@bonus)` does not.
 - At most 10,000 dice are rolled.
 

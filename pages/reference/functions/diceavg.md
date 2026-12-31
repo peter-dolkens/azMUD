@@ -18,7 +18,7 @@ related: ["%dice", "%dicemin", "%dicemax", "%dicedev"]
 ## Details
 
 - Returns a decimal number: `x * (y + 1) / 2`, plus or minus `n`.
-- Returns 0 when the text is not valid dice notation.
+- Returns 1 when the text is not valid dice notation.
 
 ## Examples
 

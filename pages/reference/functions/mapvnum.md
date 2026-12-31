@@ -17,7 +17,7 @@ other room functions, such as [[%roomname]], take.
 
 ## Details
 
-- Returns the room's number, or -1 when there is no such room or no map is open.
+- Returns the room's number, or -1 when there is no such room. Returns an empty string when no map is open.
 - The rooms are those of the current filter ([[%mapfilter]]), or the whole map without one, in order of room key.
 - It is the same as [[%roomvnum]].
 

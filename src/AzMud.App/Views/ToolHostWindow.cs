@@ -349,6 +349,7 @@ public class ToolHostWindow : HostWindow, IHostWindow, IRaisableWindow
         }
         // Not owned: it layers as any window (behind the main window when that is clicked); Stay on Top
         // (IsStayOnTop) keeps it in front of azMUD's windows.
+        if (Window is SessionDockWindow { OpensInactive: true }) ShowActivated = false;
         Show();
     }
 

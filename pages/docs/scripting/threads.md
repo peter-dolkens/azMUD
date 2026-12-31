@@ -58,8 +58,8 @@ next command. To give only the timeout block, write `{}` for the match block.
 
 Things to know:
 
-- The pattern uses the same [wildcards as triggers](patterns.md). It is tested against complete lines only, so a prompt
-  that has no end of line (such as a `Password:` prompt) matches only once its line ends.
+- The pattern uses the same [wildcards as triggers](patterns.md). It is tested against complete lines and
+  against prompts that have no end of line, such as `Password:`.
 - After the match, the parts caught by parentheses are `%pat(1)`, `%pat(2)`... (not `%1`: the `%1`... of the running alias keep
   their values). Named groups are locals, and `%line` is the line that matched.
 - **A timeout with no `{on-timeout}` block cancels the rest of the script.** Give a timeout block when the script

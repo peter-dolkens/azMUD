@@ -507,6 +507,13 @@ public partial class MapPanel : UserControl
         var toName = exit.IsStub ? "(unexplored)" : RoomTitle(db.GetRoom(exit.ToId));
         var drawn = view.LinkVisualOf(exit.Id) is not null;
 
+        // Links that share one dot: which of them the menu is for.
+        if (e.MarkedExits.Count > 1)
+        {
+            foreach (var shared in e.MarkedExits)
+                items.Add(Radio($"{LinkName(shared)} → {(shared.IsStub ? "(unexplored)" : RoomTitle(db.GetRoom(shared.ToId)))}", shared.Id == exit.Id, () => view.SelectExit(shared.Id)));
+            items.Add(new Separator());
+        }
         items.Add(Edit("Delete link", () => vm.DeleteLink(exit.Id), key: new KeyGesture(Key.Delete)));
         items.Add(Edit("Relink Link", () => vm.StartRelink(exit.Id), key: new KeyGesture(Key.R, KeyModifiers.Control)));
         items.Add(new Separator());
@@ -554,6 +561,9 @@ public partial class MapPanel : UserControl
         items.Add(properties);
         return items;
     }
+
+    /// <summary>What a link is walked with: its own command, else its direction.</summary>
+    private static string LinkName(MapExit exit) => exit.Command.Trim() is { Length: > 0 } command ? command : exit.Direction.ToString();
 
     /// <summary>The index of the bend nearest a map point.</summary>
     private static int NearestBend(MapExit exit, Point at)

@@ -17,8 +17,9 @@ compare as different. `%norm` rounds the value to 6 decimal places, which remove
 
 ## Details
 
-- Returns the value rounded to 6 decimal places.
-- Whole numbers are returned unchanged. Text that is not a number gives 0.
+- Returns the value rounded to 6 decimal places and stored in single precision, as in cMUD. Shown as text it has more
+  digits, so use `%norm` to compare and [[%round]] or [[%format]] to show a number.
+- Whole numbers up to 16777216 are returned unchanged; larger ones can lose their last digits. Text that is not a number gives 0.
 
 ## Examples
 
@@ -30,4 +31,4 @@ Compares two calculations that differ only by rounding error.
 ```
 #SHOW %norm(2.0/3.0)
 ```
-Shows `0.666667`.
+Shows `0.666666984558105`.

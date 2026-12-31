@@ -35,8 +35,8 @@ The menus follow cMUD's AutoMapper window.
 | **File** | New, Open, Save As, Print, the mode (Off, Follow, Map), Exit |
 | **Edit** | Move, Move Rooms to Zone, Merge Rooms, Delete, Add Link, Add Room, Find Room, Portals, Link Kinds, Room Types, Room Properties, Map Properties |
 | **View** | Toolbars, Grid, Show Panels, Drag to Select Rooms, Zoom In, Zoom Out, Normal Size, Center on Selected Room, Center on Current Room, Spreadsheet View, Room Properties Pane, Stay on Top |
-| **Zone** | New Zone, Rename, Delete Zone, Zone Script, Keyboard Creation, Refresh |
-| **Actions** | Speedwalk Mode, Recall, Set Current Position, Set Recall Location, Set Start Location, Clear Start Location, Look (Reload Room Info), Find Location on MUD |
+| **Zone** | New Zone, Rename, Move Zone, Delete Zone, Zone Script, Keyboard Creation, Refresh |
+| **Actions** | Speedwalk Mode, Recall, Set Current Position, Set Recall Location, Set Start Location, Clear Start Location, Look (Reload Room Info), Find Location on MUD, Find Likely Location on MUD |
 | **Config** | New Configuration, Reconfigure, Import Config, Export Config, Save Config, Configuration Settings |
 | **Help** | Topics from the mapper reference: Getting Started with the Mapper, Editing the Map, Configuring the Mapper, Using Zones, Speedwalking with the Map |
 
@@ -60,7 +60,7 @@ The main toolbar has the three mode buttons, search, **Refresh current room**, *
 
 * the **zone row**: the zone drop-down, the level (**Lvl**) with ▲ and ▼ buttons, and a **⋯** menu (Find Room, Centre on My Location, Keep My Location Centred, Zone Properties, Map Preferences);
 * the **Draw** toolbar, shown while you edit the map: the Select, Room and Text tools, undo, redo and delete;
-* the **nearby pane** at the left (**View › Show Panels**): **Nearby** (rooms up to six steps away, nearest first; double-click one to walk there), **Zones** and **Favorites**;
+* the **nearby pane** at the left (**View › Show Panels**): **Nearby** (rooms up to six steps away, nearest first; double-click one to walk there), **Zones** (sub-zones are listed under their zone) and **Favorites**;
 * the **status bar**: the tracked location, a hint line, and the direction queue (**Dir:**), with pause, resume and a button that clears the queue and stops the walk.
 
 **View › Toolbars** hides the Main Toolbar, Draw, Tracking, Room Name and Zone bars. Hidden bars are remembered per session.

@@ -1,11 +1,11 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:AzMud.App.ViewModels"
-             xmlns:v="using:AzMud.App.Views"
-             xmlns:c="using:AzMud.App.Controls"
-             x:Class="AzMud.App.Views.StatusStripView"
-             x:DataType="vm:StatusStripViewModel">
-  <!-- Script status strip: gauges (#GAUGE, gauge buttons, MXP <GAUGE>) and status-bar items (#STATUS, MXP <STAT>) in
+<c:BarView xmlns="https://github.com/avaloniaui"
+           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+           xmlns:vm="using:AzMud.App.ViewModels"
+           xmlns:v="using:AzMud.App.Views"
+           xmlns:c="using:AzMud.App.Controls"
+           x:Class="AzMud.App.Views.StatusStripView"
+           x:DataType="vm:StatusStripViewModel">
+  <!-- Script status strip: gauges (#GAUGE, gauge buttons, MXP <GAUGE>), countdowns (#COUNTDOWN) and status-bar items (#STATUS, MXP <STAT>) in
        their colours. A click on a gauge runs its command; a click on an item's MXP link runs the link. A dock tool,
        under the output by default. -->
   <Border Classes="scriptStrip" x:Name="Strip">
@@ -27,6 +27,18 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
+      <ItemsControl x:Name="CountdownItems" ItemsSource="{Binding Countdowns}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:CountdownViewModel">
+            <v:CountdownView Classes="gauge" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
       <ItemsControl ItemsSource="{Binding Items}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -35,10 +47,11 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:StatusItemViewModel">
-            <c:StyledTextBlock Classes="statusItem" Line="{Binding Line}" LinkCommand="{Binding LinkCommand}" ToolTip.Tip="{Binding Id}" />
+            <!-- Transparent: the whole item answers the mouse (tooltip, link), not only its letters. -->
+            <c:StyledTextBlock Classes="statusItem" Background="Transparent" Line="{Binding Line}" LinkCommand="{Binding LinkCommand}" ToolTip.Tip="{Binding Id}" />
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </WrapPanel>
   </Border>
-</UserControl>
+</c:BarView>

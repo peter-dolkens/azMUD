@@ -22,8 +22,8 @@ related: ["#REPEAT", "#FORALL", "#WHILE", "#UNTIL", "#BREAK", "#CONTINUE", "%i"]
 - The numbers can be variables or expressions: `#LOOP @num {...}`, `#LOOP 1,@max {...}`.
 - When text follows `%i`, write `%{i}` so that the name is not read as something longer: `%i.corpse` would be read as
   the `corpse` field of `%i`.
-- `%repeatnum` is the same as `%i`. In a loop inside another loop, `%i` is the inner counter and [[%j]] the next one
-  out.
+- `%repeatnum` is the same as `%i`. In a loop inside another loop, `%i` is the outer counter and [[%j]] the one of the
+  loop inside it.
 - [[#BREAK]] leaves the loop. [[#CONTINUE]] goes to the next number.
 - A loop that would run more than a million times is refused with an error before it starts.
 
@@ -50,6 +50,6 @@ Eats as many times as the variable says.
 Counts down from 5 to 1.
 
 ```
-#LOOP 2 {#LOOP 3 {#SHOW %j.%i}}
+#LOOP 2 {#LOOP 3 {#SHOW %i.%j}}
 ```
 Shows `1.1`, `1.2`, `1.3`, `2.1`, `2.2` and `2.3`.

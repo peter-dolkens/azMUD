@@ -15,29 +15,30 @@ different one.
 | Parameter | Description |
 |---|---|
 | `variable` | The name of the variable, **without** the `@` (`a`, or `$a` for a local variable). |
-| `type` | Optional. The type number to change the variable to. |
+| `type` | Optional. The type to change the variable to: its number or its name. |
 
 The types:
 
-| Number | Type |
-|---|---|
-| 0 | Auto: the type follows the value. |
-| 1 | Integer. |
-| 2 | Expanded string, such as `{@a+1}`. |
-| 3 | Literal string, such as `"@a+1"`. |
-| 4 | String list. |
-| 5 | Database variable (a record). |
-| 6 | Array. |
-| 7 | Floating point number. |
-| 8 | Object reference, such as the result of `%sql` or `%url`. |
+| Number | Name | Type |
+|---|---|---|
+| 0 | `auto` | The type follows the value. |
+| 1 | `integer` | Integer. |
+| 2 | `string` | Expanded string, such as `{@a+1}`. |
+| 3 | `literal` | Literal string, such as `"@a+1"`. |
+| 4 | `stringlist` | String list. |
+| 5 | `record` | Database variable (a record). |
+| 6 | `array` | Array. |
+| 7 | `float` | Floating point number. |
+| 8 | `com` | Object reference, such as the result of `%sql` or `%url`. |
 
 ## Details
 
-- Returns the type the variable had **before** the call, so when you change it the function returns the old type.
+- Returns the **name** of the type, such as `integer`. It is the type the variable had **before** the call, so when you
+  change it the function returns the old type.
 - Returns an empty value when there is no such variable.
-- An unknown type number sets the variable back to Auto.
+- An unknown type sets the variable back to Auto.
 - How you assign decides the type: `b = @a+1` is Auto, `b = "@a+1"` is a literal string and `b = {@a+1}` is an expanded
-  string. Variables that hold JSON or an expression report 5 and 2.
+  string. Variables that hold JSON or an expression report `record` and `string`.
 
 ## Examples
 
@@ -46,12 +47,12 @@ a = 1
 #CALL %vartype(a, 7)
 #SHOW (@a / 2)
 ```
-Makes `a` a floating point number, so the result is `2.5`.
+Makes `a` a floating point number, so the result is `0.5`.
 
 ```
 #SHOW %vartype(b)
 ```
-Shows the type number of `b`.
+Shows the name of `b`'s type, such as `auto`.
 
 ## Differences from cMUD
 

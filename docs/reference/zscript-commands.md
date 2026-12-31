@@ -232,10 +232,11 @@ The categories come from the help's Scripting Reference pages (`cmud_ref_*`) and
 | Files | `#CLOSE` `#ERASE` `#FILE` `#FTP` `#IMAGE` `#LOG` `#READ` `#RESET` `#SEND` `#TYPE` `#WRITE` `#WRITELOG` `#GAGLOG` `#HISTLOAD` (v3) `#HISTSAVE` (v3) `#DEBUGFILE` |
 | Database module | `#DBCLOSE` `#DBDELETE` `#DBFIRST` `#DBGET` `#DBLOAD` `#DBNEXT` `#DBOFFLINE` `#DBONLINE` `#DBPREV` `#DBPUT` `#DBRESET` `#DBSAVE` `#FIND` `#LOOPVIEW` `#NEW` `#QUERY` `#VIEW` |
 | SQL (v3) | `#SQLDB` `#SQLCLOSE` |
-| Automapper | `#CONFIGURE` `#DESCRIBE` `#DOOR` `#FIND` `#LOCATION` (v3) `#LOOK` `#MAKEROOM` `#MAPQUERY` `#MERGE` `#MOVE` `#NODIR` `#NOMAP` `#OK` `#PORTAL` `#QUEUE` `#RECALL` `#TAG` `#TELEPORT` `#TRACK` (v3) `#UNLOC` (v3) `#UNPORTAL` `#WITHLOC` (v3) `#ZONE` (DB only) |
+| Automapper | `#CONFIGURE` `#DESCRIBE` `#DOOR` `#FIND` `#FINDLIKE` (azMUD) `#LOCATION` (v3) `#LOOK` `#MAKEROOM` `#MAPQUERY` `#MERGE` `#MOVE` `#NODIR` `#NOMAP` `#OK` `#PORTAL` `#QUEUE` `#RECALL` `#TAG` `#TELEPORT` `#TRACK` (v3) `#UNLOC` (v3) `#UNPORTAL` `#WITHLOC` (v3) `#ZONE` (DB only) |
 | Paths | `#BACKUP` `#MAP` `#MARK` `#PATH` `#PATHHIGH` `#RECORD` `#RETRACE` `#UNPATH` (v3) |
 | Speedwalking (slow walk) | `#OK` `#PAUSE` `#SLOW` `#STEP` `#STOP` `#WALK` |
 | Tick timer | `#T?` `#TIMER` `#TSET` `#TZERO` |
+| Countdowns (azMUD) | `#COUNTDOWN` `#UNCOUNTDOWN` |
 | Sounds and external programs | `#BEEP` `#CALL` `#COM` `#DDE` `#LAUNCH` `#MEDIA` `#PLAY` `#PLUGIN` `#URL` |
 | DDE/COM | `#CALL` `#COM` `#DDE` |
 | Other script languages | `#LUA` (cMUD) `#MSS` `#SCRIPT` `#SS` |
@@ -2093,7 +2094,7 @@ Entry layout:
 - Minimum abbreviation `#I`.
 - Logical operators are short-circuit ("Expression optimization").
 - zMUD's `|` and `&` as OR and AND are not supported; use `||`/`OR` and `&&`/`AND`.
-- UNVERIFIED: an else-if chain is written by nesting `#IF` or with `#SWITCH`. The help shows no `elseif` keyword.
+- UNVERIFIED: an else-if chain is written by nesting `#IF` or with `#SWITCH`. The help shows no `elseif` keyword. azMUD adds `#ELSE` and `#ELSEIF` (section 6).
 
 **Examples**
 
@@ -3459,6 +3460,7 @@ Entry layout:
   - *id* may be the trigger id or its pattern.
   - With no id, the last suspended trigger is resumed.
 - v2.0+: *id* may be a **thread** name or numeric ID. The help text says "to suspend" here, a copy-paste slip; it resumes.
+- azMUD: *id* may also be the name of a paused countdown (`#COUNTDOWN`), when no thread, alarm or trigger has it.
 
 **Example:** `#ALARM {+4} {#RESUME ex}`, `#ALARM "ex" {+5} {#ECHO 5 seconds elapsed}`, `#SUSPEND ex`. After 9 seconds the message is shown.
 
@@ -4209,6 +4211,7 @@ Entry layout:
 - Suspends timing of an alarm or Wait-type trigger. The pattern may be used as the id.
 - With no id, the last trigger created is suspended.
 - v2.0+: *id* may be a thread name or ID, which suspends that thread.
+- azMUD: *id* may also be the name of a countdown (`#COUNTDOWN`), when no thread, alarm or trigger has it. `#RESUME` needs its name to go on with it.
 - It is listed among the commands that suspend the current thread (Threads page).
 
 **Example:** see `#RESUME`.
@@ -5468,6 +5471,26 @@ These are cases where the syntax-checker DB, which still carries zMUD-era text, 
 
 Commands azMUD adds; cMUD 3.34 does not have them.
 
+### #ELSE and #ELSEIF
+
+**Syntax:** `#ELSE {commands}`, `#ELSEIF (condition) {commands}`
+
+- **Min. abbreviation:** `#ELSE`, `#ELSEIF`
+
+**Semantics**
+
+- They continue the `#IF` straight before them in the same script or block (after a `;` or on the next line). The tests are made in order and stop at the first true one; `#ELSE` runs when none was true.
+- Without such an `#IF`, after an `#ELSE`, or after an `#IF` with a false-command of its own, they are a syntax error and the script does not run.
+
+**Examples:** `#IF (@x = 1) {#SHOW one};#ELSEIF (@x = 2) {#SHOW two};#ELSE {#SHOW other}`
+
+### #GMCP
+
+**Syntax:** `#GMCP Module.Message Data`
+
+- **Min. abbreviation:** `#GMCP`
+- Another name for `#SENDGMCP`.
+
 ### #CLAUDE
 
 **Syntax:** `#CLAUDE [text]`
@@ -5499,6 +5522,84 @@ Commands azMUD adds; cMUD 3.34 does not have them.
 - The mapper follows every step, as with `#WALK`, and a maze on the way stops the run as it stops `#WALK` (the walk goes on with `#RUN` once the player is out). In Slow walk mode `#RUN` walks as a Safe walk when a run command is set (the MUD walks the whole run at once).
 
 **Examples:** `#RUN temple`, `#RUN 2n3s6e`
+
+### #COUNTDOWN
+
+**Syntax:** `#COUNTDOWN [name [duration [{commands} [place [left top]]]]]` or `#COUNTDOWN name start|pause|resume|stop|reset|delete`
+
+- **Min. abbreviation:** `#COUNTDOWN`
+- **Params:** p1 `String` (optional): the countdown's name; p2 `String` (optional): how long it runs, or what to do; p3 `CommandStore` (optional): the commands to run at zero; p4 `WindowName` (optional): where to show it; p5, p6 `Expression` (optional): its left and top in pixels, on a button bar or over the output
+
+**Semantics**
+
+- azMUD's own. Makes a countdown and starts it: a gauge with its name and time that empties as the time runs out. If there is one of that name, it is changed and started again; *commands* or a *place* left out (or `{}`) keep what it has, as `#ALARM` and `#GAUGE` do with an id that exists.
+- *duration* is in seconds (`120`), `minutes:seconds` (`2:00`), `hours:minutes:seconds` (`00:02:00`) or with units (`2m`, `1h 30m`, `45s`, `1d`). It may be a variable, or a sum in seconds (`{@minutes*60}`), which is worked out when `#COUNTDOWN` runs. (A variable typed in the countdowns editor is read each time the countdown starts.)
+- The *commands* run once, when it reaches zero. They may start it again.
+- *place* is one of:
+  - `statusbar`: the status bar, beside the gauges. This is where a new countdown goes when no place is given.
+  - `1` to `4`: that button bar, after its buttons, or at *left* and *top* on it.
+  - `0`: over the output, at *left* and *top* (as a button with Toolbar 0).
+  - a window's name: the top of that window. A window that does not exist is made, and a closed one opens, without taking the keyboard from the command line.
+- With a word instead of a duration:
+  - `start` or `resume` (or only the name) starts a stopped or finished one from its full time, or goes on with a paused one.
+  - `pause` holds it where it is.
+  - `stop` goes back to the full time and waits. The commands do not run.
+  - `reset` goes back to the full time without changing whether it runs.
+  - `delete` removes it.
+- `#SUSPEND name`, `#RESUME name` and `#UNCOUNTDOWN name` pause it, go on with it and remove it, as for cMUD's own settings.
+- With no arguments, lists the countdowns with the time each has left.
+- A click on it starts or pauses it; its right-click menu has everything else. With Layout › Lock Buttons off it is dragged to another bar or over the output, as buttons are.
+- Countdowns are kept in the session's folder (`timers.json`). A running one goes on while azMUD is closed or the computer sleeps; if it ends meanwhile it shows Done and its commands do not run.
+- A session has at most 200; one more is an error.
+- Not to be confused with `#TIMER`, the tick timer. For a repeating job or a time of day, use `#ALARM`.
+
+**Examples**
+
+- `#COUNTDOWN Shield 120`
+- `#COUNTDOWN {Ice Shield} 00:02:00 {#ECHO Shield is down.}`
+- `#TRIGGER {^Your skin turns to stone} {#COUNTDOWN {Stone Skin} {@StoneTime} {cast stone skin}}`
+- `#COUNTDOWN Bash 30 {} 1` shows it on button bar 1.
+- `#COUNTDOWN Bash 30 {} 0 10 200` shows it over the output, 10 pixels from the left and 200 from the top.
+- `#COUNTDOWN Food 30m {eat bread} {Buffs}` shows it at the top of the window Buffs.
+- `#COUNTDOWN Shield pause`
+- `#COUNTDOWN` lists them: `Shield: 14:32 paused (duration 15:00, status bar)`
+
+**See also:** [Countdowns](Countdowns), `#UNCOUNTDOWN`, `%countdown`, `#SUSPEND`, `#RESUME`, `#ALARM`, `#GAUGE`
+
+### #UNCOUNTDOWN
+
+**Syntax:** `#UNCOUNTDOWN name`
+
+- **Min. abbreviation:** `#UNCOUNTDOWN`
+- **Params:** p1 `String`: the countdown's name
+
+**Semantics**
+
+- azMUD's own. Removes the countdown. Its commands do not run. Delete in its right-click menu and `#COUNTDOWN name delete` do the same.
+- A name no countdown has is an error. Upper and lower case do not matter, and a name with spaces may go without braces.
+
+**Examples**
+
+- `#UNCOUNTDOWN Shield`
+- `#COUNTDOWN Potion 5m {#ECHO Potion worn off.;#UNCOUNTDOWN Potion}` removes itself when it is done.
+
+**See also:** [Countdowns](Countdowns), `#COUNTDOWN`, `%countdown`
+
+### #FINDLIKE
+
+**Syntax:** `#FINDLIKE`
+
+- **Min. abbreviation:** `#FINDLIKE` (`#FIN` and `#FIND` are cMUD's `#FIND`)
+
+**Semantics**
+
+- azMUD's own. Sends the MUD's look command and finds the room on the map, for a MUD without room numbers whose descriptions change. It takes an exact match as `#FIND` does. Without one it takes the room most like what the MUD shows, by its sentences, its exits, the directions its text names and the rooms walked through before.
+- The status bar names the room, and says when several are as much like it (the nearest is taken).
+- In Follow mode the marker moves. In Map mode azMUD asks first, as a wrong guess would get the next rooms linked to it.
+- A result that comes after you moved is not used. Moves waiting in the queue are dropped.
+- The map window's Actions › Find Likely Location on MUD does the same.
+
+**See also:** `#FIND`, `#LOOK`, `#TELEPORT`
 
 ### #ROOMKIND
 

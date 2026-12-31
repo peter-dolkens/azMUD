@@ -18,7 +18,7 @@ line or after a `;`. Its commands run only if no earlier test in the chain was t
 ## Details
 
 - It must follow an `#IF` in the same script or block, with nothing in between. `#ELSE` on its own, after another
-  `#ELSE`, or after an `#IF` that already has its own second command block, is reported as an error and does nothing.
+  `#ELSE`, or after an `#IF` that already has its own second command block, is an error, and the script does not run.
 
 ## Examples
 

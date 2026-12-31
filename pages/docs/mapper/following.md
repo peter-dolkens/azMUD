@@ -29,6 +29,12 @@ Rooms that have a number from the MUD get the **MUD Room Number** flag (Room Pro
 
 In **Map** mode, a move into unknown territory creates a room. See [Editing the map](editing.md#map-mode-automapping).
 
+## Keeping your room in view
+
+The map scrolls when your room would leave the view, and shows another zone or level when you move into it. To have your room in the middle after every move, turn on **Center map after every movement** (Map Preferences › Speedwalking). To stop the map scrolling at all, turn off **Keep My Location Centred** in the **⋯** menu on the zone row.
+
+If you look at another zone or centre on another room, the map stays there until your next move. ++ctrl+w++ takes you back at once.
+
 ## Failed moves
 
 When a move fails, the mapper must be told, or it will move the marker to a room you never reached. azMUD checks every line from the MUD against a list of failure messages. A match while moves are queued cancels the last queued move, just like a [[#NODIR]] trigger would. In Map mode that also means no room is created.
@@ -57,14 +63,15 @@ If the marker is in the wrong room, you have several ways to put it right.
 
 * **Set Current Position** (Actions menu, or right-click a room › **Set Current Position**) moves the marker to the room you have selected. Nothing is sent to the MUD.
 * **Look (Reload Room Info)** sends the map's look command, `look` by default, and re-reads the current room. With Edit map off it only locates the room, and does not change it.
-* **Find Location on MUD** sends the look command and works out where you are: by number, else by a unique name and description, else by a unique name. [[#FIND]] does the same from a script.
+* **Find Location on MUD** sends the look command and works out where you are: by number, else by a unique name and description, or by a unique name when the MUD shows no description. [[#FIND]] does the same from a script.
+* **Find Likely Location on MUD** is for MUDs without room numbers whose descriptions change with the weather or the time of day. When no room matches exactly, it takes the one most like what the MUD shows, going by the text, the exits and the rooms you just walked through. It is a guess: the status bar names the room and says when several look alike. In Map mode it asks before it moves your position. [[#FINDLIKE]] does the same from a script.
 * The toolbar's **Refresh current room** button is the same as Look.
 * **Set current location** on the toolbar moves a tracker, this session's by default, to the selected room. When sessions share a map, the status bar's **Select tracking location** chooses which one the map shows.
 
-The look command is set in **Map Preferences › Strings and Doors › Look Command**. [[#LOOK]] reloads the current room's name, description, number and exits from the MUD, and (with Edit map on) clears its reload flags.
+The look command is set in **Map Preferences › Strings and Doors › Look Command**. With Edit map on, [[#LOOK]] reloads the current room's name, description, number and exits from the MUD, and clears its reload flags. New exits are added and unexplored exits the MUD no longer lists are removed. Links to other rooms stay, and a room shown with no exits at all keeps the ones it has. If the MUD's number belongs to another room on the map, the marker moves to that room and nothing is changed.
 
 !!! tip
-    Both **Look** and **Find Location on MUD** need the room to arrive in a form the mapper reads. If a plain `look` on your MUD does not show the exits, set **Look Command** to the command that does, or use GMCP.
+    **Look** and both **Find** items need the room to arrive in a form the mapper reads. If a plain `look` on your MUD does not show the exits, set **Look Command** to the command that does, or use GMCP.
 
 ## When the mapper gets lost
 
@@ -72,6 +79,7 @@ The usual causes, and what to do about each:
 
 * **A failed move the mapper did not see.** Add the MUD's message to **Failed moves**. Until then, use **Set Current Position** or Find Location on MUD.
 * **Rooms with the same name.** In a maze, or a forest of identical rooms, names do not tell rooms apart. Use GMCP room numbers if the MUD sends them. Mark maze rooms with **Maze** (see [Walking](walking.md#mazes)).
+* **Descriptions that change.** If the MUD adds the weather or the time of day to its rooms, Find Location on MUD finds nothing. Use **Find Likely Location on MUD**, after a few steps if the first guess is wrong.
 * **Fast walk mode.** A Fast walk ignores the MUD's output, so a locked door, a monster that blocks you or a lag spike leaves the marker ahead of you. Use Safe mode, or find your place again afterwards. Fast mode also applies to every typed move in Follow mode: the marker moves as the command is sent, without checking the room. See [Walk modes](walking.md#walk-modes).
 * **Moves that change nothing visible.** A step that does not change the room, such as an unlocked door you open, is not a move. Doors with their own commands belong on a [door link](links-doors-portals.md#doors).
 * **Rooms the mapper cannot recognise.** Tick **Force entry into this room** (Room Properties › Other) so a move into it is accepted without checking the MUD's output.

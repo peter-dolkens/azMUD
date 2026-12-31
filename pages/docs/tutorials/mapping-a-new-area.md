@@ -48,7 +48,7 @@ Everything on the map can be changed by hand while **Edit map** is on. Suppose t
 
 8. Undo whatever you like with ++ctrl+z++ (++cmd+z++ on a Mac) while the map has focus, or the Draw toolbar's undo button. Every change you make, a whole drag included, is one undo step.
 
-9. Double-click a room (with Edit map on) to open its **Room Properties**, where you can change its name, notes, type, cost and flags. **Edit › Room Properties…** (++ctrl+p++) opens the same window for the selected room.
+9. Click a room to select it, then choose **Edit › Room Properties…** (++ctrl+p++) to open its **Room Properties**, where you can change its name, notes, type, cost and flags. Double-clicking the room you are in opens the same window. Double-clicking any other room walks there.
 
 ### Stop mapping
 

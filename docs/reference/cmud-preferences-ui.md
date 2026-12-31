@@ -377,7 +377,7 @@ the label layout does not match the fields exactly.
 
 | Control | Type | Value | cMUD ID | azMUD |
 |---|---|---|---|---|
-| Check for new versions | checkbox | [x] | `CheckVers` | — |
+| Check for new versions | checkbox | [x] | `CheckVers` | azMUD's own `AutoUpdate` (User Interface › Updates) |
 | Auto reconnect | checkbox | [x] | `AutoConnect` | `AutoConnect` |
 | Reconnect retry interval (first 20 attempts[)] (truncated) | number | 10 | `ConnTime` | `ConnTime` |
 | Reconnect retry interval (second 20 attempt[s]) (truncated) | number | 60 | `ConnTime2` | `ConnTime2` |
@@ -388,8 +388,8 @@ the label layout does not match the fields exactly.
 The labels say "first 20" and "second 20" attempts; cMUD's help says 20 attempts in all, 10 at each interval. azMUD
 follows the help (10 + 10). azMUD adds `ConnRetries`, `QuitCommands` and `UseTls` here.
 
-**Not implemented in azMUD**: Check for new versions (it needs a release feed, which azMUD does not publish yet), Set
-KeepAlive (switch).
+**Not implemented in azMUD**: Set KeepAlive (switch). Check for new versions is a choice of four in
+azMUD (`AutoUpdate`, User Interface › Updates), not a check box here; `%pref(CheckVers)` does not change it.
 
 ### DNS Look[up] (screenshot 19)
 

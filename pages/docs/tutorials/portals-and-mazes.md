@@ -67,7 +67,7 @@ The exits of a maze room cannot be trusted: they change, or lead where they plea
     The walk starts, goes east to Market Street and into the Spice Market, and stops there. A line in the output says the walk stops at a maze, and that it goes on to the Docks once you are out.
 
     ![A walk stopped at a maze](../images/shots/map-maze.png){ .shot }
-    *A walk stopped at a maze: the route highlighted as far as the maze room, the rest dimmed.*
+    *A walk stopped at a maze: the marker is in the first room of the maze.*
 
 11. Find your own way out. In Loopback Town, type `e`. You are in the Harbour Walk, outside the maze, and the walk goes on by itself: one step south, to the Docks.
 

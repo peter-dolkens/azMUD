@@ -39,8 +39,10 @@ last line. Combine it with [[#GAG]] to move chat out of the main window:
 You can also write to a window yourself, with the captured text changed:
 
 ```
-#TRIGGER {^(%w) tells you, '(*)'} {#WINDOW tells "%1: %2";#GAG}
+#TRIGGER {^(%w) tells you, '(*)'} {#WINDOW tells {%1: %2};#GAG}
 ```
+
+Use braces here. Text in quotes is shown as it is written, so `"%1: %2"` would show `%1: %2`.
 
 ### Close, clear and arrange
 
@@ -65,8 +67,8 @@ pixels, `50%` of the screen, or `10c` characters) float it. `persistant` remembe
 ### A window's own options
 
 Right-click a named window for **Show/Hide Command Line**, **Show/Hide Status Bar** and **Window Options…**. A window's
-own command line runs what you type in the session. **Window Options…** sets how many lines the window keeps, word wrap
-and timestamps. These settings are remembered for that window name.
+own command line runs what you type in the session. **Window Options…** sets how many lines the window keeps, word wrap,
+timestamps, and the font and its size. These settings are remembered for that window name.
 
 Text that arrives through MXP (`<DEST>` and `<FRAME>`) also goes to named windows, and GMCP channel text can go to one
 (see [protocols](protocols.md)).
@@ -74,7 +76,8 @@ Text that arrives through MXP (`<DEST>` and `<FRAME>`) also goes to named window
 ## The status bar
 
 The status bar is the thin strip under the output. It shows gauges and the items you define with [[#STATUS]]. It only
-shows while it has something to show.
+shows while it has something to show, and is as tall as its rows of gauges and items. The dots at its start are its grip, as
+on a [button bar](buttons.md): drag them to move it, or right-click them for **Float**, **Auto Hide** and **Close**.
 
 ```
 #STATUS {Gold: @gold  Tank: @tank}
@@ -106,13 +109,15 @@ A gauge is a bar that fills in proportion to a value. [[#GAUGE]] makes one:
 ```
 
 The arguments are the id, the caption, the value, the maximum, a low threshold, a class, the colour of the bar and its
-colour below the threshold. The value and maximum are expressions, written without working them out (`@hp`, not its value),
+colour at or below the threshold. The value and maximum are expressions, written without working them out (`@hp`, not its value),
 because azMUD works them out again whenever it draws the gauge. Run `#GAUGE` with the same id to change a gauge.
 
 A gauge goes on the status bar, or on a button bar if its **Toolbar** option names one (see [buttons](buttons.md)). In the
 [package editor](package-editor.md), **New ▾ › Gauge** has fields for the value, **Maximum**, **Low value** and **Colour**.
 MXP `<GAUGE>` and `<STAT>` tags from the MUD add gauges and items to the bar too, for the length of the connection. GMCP
 vitals can drive gauges: see [protocols](protocols.md).
+
+For a gauge that empties by itself as time runs out, such as a spell or a cooldown, use a [countdown](timers.md).
 
 ## The status window
 

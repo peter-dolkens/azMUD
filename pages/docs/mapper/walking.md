@@ -13,7 +13,7 @@ The mapper can take you to any room it can find a path to. It works out the chea
 
 ## Starting a walk
 
-* **Double-click** a room, outside edit mode. This is on by default. **Speedwalk when double-click on room** (Map Preferences › Speedwalking) turns it off, and then a double-click only selects.
+* **Double-click** a room, with Edit map on or off. **Speedwalk when double-click on room** (Map Preferences › Speedwalking) turns this off. A double-click then only selects the room, or opens its Room Properties with Edit map on.
 * Right-click a room › **Speedwalk to room**.
 * Double-click a room in the **Nearby** list, or press **Walk** in a room search result.
 * Double-click a favourite, or right-click it › **Walk To Room**.
@@ -23,7 +23,7 @@ The mapper can take you to any room it can find a path to. It works out the chea
 
 A walk you start from the map that is longer than a limit asks first, if **Warn about long speedwalks** is on. The limit is **A long speedwalk has more than** steps. [[#WALK]] in a script never asks.
 
-The path stays highlighted until you arrive, teleport or leave it, when **Highlight speedwalk path** is on. With **Update map on each step** off, the view does not scroll during a Safe or Slow walk. It jumps to your marker when the walk ends.
+The path stays highlighted until you arrive, teleport or leave it, when **Highlight speedwalk path** is on. With **Update map on each step** off (the default), the view does not scroll during a Safe or Slow walk. It jumps to your marker when the walk ends.
 
 ## Walk modes
 

@@ -283,6 +283,9 @@ Language features (parser and interpreter) are covered by the tests in `tests/Az
 | #ELSEIF | `#ELSEIF (cond) {cmds}` after an `#IF` |
 | #GMCP | same as `#SENDGMCP` |
 | #CLAUDE | `#CLAUDE [text]`: the Claude assistant's pane, with an optional message for Claude (azMUD's own) |
+| #COUNTDOWN |  |
+| #UNCOUNTDOWN |  |
+| #FINDLIKE |  |
 | #RUN |  |
 | #ROOMKIND |  |
 | #UNROOMKIND |  |
@@ -529,6 +532,7 @@ Language features (parser and interpreter) are covered by the tests in `tests/Az
 | Function | Notes |
 |---|---|
 | %connected | azMUD extension: 1 if the session is connected |
+| %countdown | azMUD's: the seconds a #COUNTDOWN timer has left |
 | %date | azMUD extension (zMUD compatibility): the date, formatted like %time (default: short date) |
 | %reverse | azMUD extension: reverses a string |
 | %roomdonotenter | Do Not Enter: paths avoid the room unless it is where they go (its cost is 2147483647); a second argument (1 or 0) sets it (Edit map) |
@@ -549,8 +553,8 @@ Language features (parser and interpreter) are covered by the tests in `tests/Az
 |---|---|---|
 | %1..%99, %0 | implemented | trigger captures, alias/event/function arguments |
 | %-1..%-99 | implemented | the parsed arguments from n on, joined with single spaces (cMUD); the typed text when Parse arguments is off |
-| %i, %repeatnum | implemented | innermost #LOOP/#FORALL/#REPEAT/#nnn counter; loops in calling scripts are visible |
-| %j | implemented | the next outer loop counter (zMUD) |
+| %i, %repeatnum | implemented | counter of the outermost #LOOP/#FORALL/#REPEAT/#nnn; loops in calling scripts are visible |
+| %j | implemented | the counter of the loop inside %i's (zMUD) |
 | %key, %val | implemented | #LOOPDB |
 | %cr, %lf, %crlf | implemented |  |
 | %char, %pass, %host, %port | implemented | from the profile |

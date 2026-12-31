@@ -12,7 +12,7 @@ related: ["%dbkeys", "%dbvalues", "%numitems", "%db"]
 
 | Parameter | Description |
 |---|---|
-| `record` | A record: a variable that holds one (`@MyChar`), a literal record in quotes, or the number of a record of the open database such as `1sa`. |
+| `record` | A record: a variable that holds one (`@MyChar`, or its name, `MyChar`), a literal record in quotes, or the number of a record of the open database such as `1sa`. |
 
 ## Details
 

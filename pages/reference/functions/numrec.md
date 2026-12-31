@@ -17,6 +17,7 @@ related: ["%query", "%find", "%viewrec", "%dbget"]
 ## Details
 
 - Returns the number of records in the view, 0 when it is empty.
+- Returns an empty string when no database is open.
 
 ## Examples
 

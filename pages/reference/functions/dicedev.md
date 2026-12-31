@@ -17,7 +17,7 @@ within the average plus or minus this value. The notation is the one [[%dice]] r
 
 ## Details
 
-- Returns a decimal number rounded to two places, by cMUD's formula sqrt(x*(y-1)^2/12), which is not the exact standard deviation: `%dicedev(2d6+2)` is 2.04. The fixed amount `+n` does not change it.
+- Returns a decimal number, by cMUD's formula sqrt(x*(y-1)^2/12), which is not the exact standard deviation: `%dicedev(2d6+2)` is 2.04124140739441. Use [[%round]] to shorten it. The fixed amount `+n` does not change it.
 - Returns 0 when the text is not valid dice notation.
 
 ## Examples

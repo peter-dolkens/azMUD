@@ -13,7 +13,7 @@ azMUD is built so that you can bring your cMUD and zMUD settings over and carry 
 | What | How |
 |---|---|
 | A cMUD package (`.pkg`) | **File › Import from zMUD or cMUD…** |
-| A cMUD session folder | **File › Import from zMUD or cMUD…**, and choose the folder |
+| A cMUD session folder | One file at a time: see [Importing a single session folder](#importing-a-single-session-folder) |
 | cMUD's XML export, or a zScript text export | **File › Import from zMUD or cMUD…** |
 | A zMUD settings file (`.MUD`) | **File › Import from zMUD or cMUD…** |
 | cMUD's list of sessions (`sessions.db`) | **Import cMUD Sessions…** in the sessions list |
@@ -26,7 +26,7 @@ An import goes into the active session, or into a new one if you have none open.
 ## Importing packages and settings
 
 1. Open the session you want the settings in, or create a new one.
-2. Choose **File › Import from zMUD or cMUD…** and pick the file or folder.
+2. Choose **File › Import from zMUD or cMUD…** and pick the file.
 3. If azMUD has something to tell you about the import, it shows a report, which you can **Copy** or **Save…**.
 
 The imported aliases, triggers, macros, variables, paths, buttons, events, classes and the rest appear in the package editor, in the same classes you had.
@@ -41,13 +41,17 @@ A cMUD 3 package (`.pkg`) is read exactly, down to the columns azMUD has no use 
 
 In the sessions list, choose **Import cMUD Sessions…** and pick cMUD's `sessions.db`. azMUD reads each session's name, host, port and character, brings over its last-connected time and total time, and puts saved passwords in your system's credential store. A session whose name is already in your list is skipped.
 
-If you have a copy of cMUD's data folder from another machine, put `sessions.db` and the session folders next to each other and azMUD will find the folders.
+This brings the connection details only. For each session's aliases, triggers and map, open the session and import them from its cMUD folder, as below.
 
-cMUD's folders for organising the list are not imported; make them again with **New Folder**. An imported session folder's description becomes the session's notes.
+cMUD's folders for organising the list are not imported; make them again with **New Folder**.
 
 ### Importing a single session folder
 
-Choose the session's folder in **File › Import from zMUD or cMUD…**. azMUD reads the package in it, finds its map, and takes the host and port from the session's settings, or from a `sessions.db` in the folder or the one above it. If it finds neither, it warns you that the connection details are missing, and you can type them into the session.
+A cMUD session folder holds the session's package, its map and its window layout.
+
+1. Open the azMUD session you want them in. If you have not imported `sessions.db`, create one with the MUD's host and port.
+2. Choose **File › Import from zMUD or cMUD…** and pick the package (`.pkg`) in the folder. The window layout (`.xly`) beside it is applied too.
+3. Choose **Tools › Map › Import Map…** and pick the map (`.dbm`) in the folder.
 
 ## From zMUD
 
@@ -66,7 +70,6 @@ cMUD `.dbm` maps open directly and are saved back in cMUD's own format, so the s
 
 - **Tools › Map › Import Map…** asks whether to **Copy into Session** (the default) or **Use Original File**. A copy keeps your cMUD file safe: azMUD works on the copy in the session's folder.
 - **Tools › Map › Open Map…** uses the file you pick in place. Use it when several sessions share one map on purpose.
-- Importing a session folder copies its map the same way.
 
 Map settings that cMUD keeps in the map's `.ini` file are read and written too. See the [Mapper](../mapper/index.md) section for everything the map can do.
 
@@ -80,7 +83,7 @@ Map settings that cMUD keeps in the map's `.ini` file are read and written too. 
 - **Settings**: aliases, triggers (including multi-state triggers and the GMCP, expression and command-line types), macros, variables of every type, paths, directions, buttons and gauges, events, functions, classes, menus, tab words, status items and location markers.
 - **Maps**: rooms, exits, zones, room types, portals and the map's preferences.
 - **Protocols**: telnet with MCCP, GMCP, MSDP, MSSP, MXP, MSP, NAWS, terminal type, TLS and more.
-- **Sessions**: names, hosts, ports, characters, passwords, notes, icons and play time.
+- **Sessions**: names, hosts, ports, characters, passwords and play time.
 
 ## Known differences
 
@@ -90,7 +93,6 @@ feature azMUD does not have, see [What azMUD leaves out](not-in-azmud.md).
 - **Menus and toolbars cannot be customised.** The layout follows cMUD's, but you cannot drag items between menus or toolbars. `#MENU` items go on the output's right-click menu and on a Scripts menu instead.
 - **There is no database window.** cMUD's database window, with its grid and form editing, is not in azMUD yet.
 - **No community package library.** cMUD's online library, run by Zuggsoft, is not part of azMUD. The Library button on the toolbar is disabled. Load packages from files instead.
-- **No update check.** azMUD does not ask for new versions. See [Installing](installing.md#updating).
 - **Preferences without a feature behind them are left out.** For example the GSL (Simutronics) tabs, SSH and the backup options are not shown. See [Preferences](preferences.md).
 - **Lua differences.** In the Lua API, `windows[...]` works only for the session's own window, and `module()` and `setfenv(0, ...)` are not available.
 - **Keys on Windows and Linux.** Reconnect is ++ctrl+shift+r++, because ++ctrl+r++ toggles parsing as in cMUD. On macOS, ++cmd++ takes the place of ++ctrl++ for the menu shortcuts, and some cMUD ++ctrl++ quick-create keys are menu commands instead (for example **Actions › Make Alias…** and **Actions › Make Trigger…**), because plain ++ctrl++ letters are left free for macros.

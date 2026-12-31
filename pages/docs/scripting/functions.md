@@ -33,7 +33,7 @@ Some rules:
 - **Names are not case sensitive.** `%UPPER` works as well as `%upper`.
 - **A name that is also a predefined variable is the variable without a `(`.** `%line` is the current line, `%line(1)` is a
   function that reads a line from the output.
-- **An unknown function** is a warning in the editor and an error when the script runs (it gives empty text). The hint line shows each function's
+- **An unknown function** is an error, and none of the line or script it is in runs. The hint line shows each function's
   syntax. See [Debugging](debugging.md).
 
 The functions are grouped by what they work on. The [function reference](../reference/index.md) has a page for every one.

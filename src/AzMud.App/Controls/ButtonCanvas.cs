@@ -6,7 +6,7 @@ namespace AzMud.App.Controls;
 
 /// <summary>
 /// The panel of a button bar's buttons with Auto Position off (and of the buttons floating over the output): each at its
-/// button's Left and Top (<see cref="ButtonBarItemViewModel"/>, the item's DataContext), at its own size. It asks for
+/// button's Left and Top (<see cref="IBarPlaced"/>, the item's DataContext: a countdown too), at its own size. It asks for
 /// the room its buttons reach, so a bar grows to hold them.
 /// </summary>
 public sealed class ButtonCanvas : Panel
@@ -35,5 +35,5 @@ public sealed class ButtonCanvas : Panel
     }
 
     private static (double Left, double Top) PositionOf(Control child) =>
-        child.DataContext is ButtonBarItemViewModel b ? (b.Left, b.Top) : (0, 0);
+        child.DataContext is IBarPlaced b ? (b.Left, b.Top) : (0, 0);
 }

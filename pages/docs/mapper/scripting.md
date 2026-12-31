@@ -70,6 +70,7 @@ Setting a flag from [[%roomflags]] replaces the whole string, so read it first i
 | [[#TAG]] | Tells the mapper what the current line is (name, desc, exit, vnum, flags, prompt) |
 | [[#NOMAP]] | Makes the text capture skip a line |
 | [[#LOOK]], [[#FIND]] | Re-read the current room, or find the room, using the look command |
+| [[#FINDLIKE]] | Finds the room most like the one the MUD shows, when none matches exactly |
 | [[#MAKEROOM]] | Creates a room in a direction |
 | [[#MERGE]] | Merges rooms stacked on the current one |
 | [[#QUEUE]] | Recomputes the queued moves |

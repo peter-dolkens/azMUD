@@ -6,7 +6,7 @@ categories: [Database, Records]
 related: ["%dbkeys", "%dbvalues", "%item", "%iskey", "%numkeys", "%db"]
 ---
 
-`%dbkey` gives the name of a record's nth key. [[%item]] gives the matching value.
+`%dbkey` gives the name of a record's nth key. [[%db]] gives the value of a key.
 
 ## Parameters
 
@@ -28,6 +28,6 @@ related: ["%dbkeys", "%dbvalues", "%item", "%iskey", "%numkeys", "%db"]
 Shows `Name`.
 
 ```
-#LOOP %numkeys(@rec) {#SHOW %dbkey(@rec,%i) = %item(@rec,%i)}
+#LOOP %numkeys(@rec) {#SHOW %dbkey(@rec,%i) = %db(@rec,%dbkey(@rec,%i))}
 ```
 Shows every key and value of a record.

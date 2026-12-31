@@ -19,7 +19,7 @@ are written with `&` and the field name.
 ## Details
 
 - Returns a list of record references (a record number followed by the database code, such as `3eq`), separated by `|`.
-  Returns an empty list when no record matches.
+  Returns an empty list when no record matches or no database is open.
 - Only the records the view shows are tested.
 
 ## Examples

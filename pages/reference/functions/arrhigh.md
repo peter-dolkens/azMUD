@@ -18,6 +18,7 @@ related: ["%array", "%arrget", "%arrset"]
 
 - Returns the highest index, which is one less than the number of elements, because the first is 0.
 - An array of three elements gives 2. An empty array gives -1.
+- Returns an empty string when the variable does not exist.
 
 ## Examples
 

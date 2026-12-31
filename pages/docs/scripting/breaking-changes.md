@@ -11,6 +11,20 @@ few places where azMUD differs from cMUD on purpose.
 
 Each entry says what changed, what to look for in your scripts, and what to do.
 
+## Since v0.2.19 { #v0-2-20 }
+
+- **[[#LOOK]] takes unexplored exits off the map** when the MUD no longer lists them in the room, as cMUD does. Links to
+  other rooms stay, and nothing is removed when the MUD shows no exits at all (a dark room). Before, `#LOOK` only added
+  exits. *Look for* scripts that send `#LOOK` in a room where you added an unexplored exit by hand for a hidden exit:
+  link it to its room so that it stays.
+- **After a [[#WALK]] in Fast mode the map stays on the destination.** Before, the rooms the MUD showed on the way could
+  move it back. *Look for* scripts that corrected this themselves, for example with [[#TELEPORT]] after a walk; they are
+  no longer needed.
+- **Brackets with spaces around them work inside a function's arguments again.** `#SHOW %eval(2 * (3 + 4) + 1)` shows 15.
+  In v0.2.18 and v0.2.19 it showed `(2 * 7 + 1)`, and calls such as `%if(@a > (@b + 1) , x, y)` broke in the same way. Nothing to do.
+- **[[#SUSPEND]] and [[#RESUME]] with a name also find a [[#COUNTDOWN]]**, azMUD's new countdowns, when no thread,
+  alarm or trigger has the name. No existing script changes unless you add countdowns.
+
 ## Since v0.2.17 { #v0-2-18 }
 
 These changes follow the cMUD source code, Zugg's own release test script (which azMUD now passes except where cMUD
@@ -19,9 +33,9 @@ These changes follow the cMUD source code, Zugg's own release test script (which
 ### Variables
 
 - **An Auto variable that looks like an expression is worked out when it is read**, as in cMUD. `5-3` reads as 2,
-  `100/@temp` as 20, a value starting with `@`, `%`, `(` or `-` is evaluated, and other text with `@` or `%` in it is
-  expanded (`hi @who` reads as `hi Zugg`). *Look for* variables that hold text from the MUD such as `10/20` or
-  `-5 hp`: store them in quotes (`#VAR hp "10/20"`) or give them the String type.
+  `100/@temp` as 20, a value starting with `@`, `%`, `(`, `{` or `&` is evaluated, and other text with `@` or `%` in it
+  is expanded (`hi @who` reads as `hi Zugg`). *Look for* variables that hold text from the MUD such as `10/20` or
+  `2026-12-31`: store them in quotes (`#VAR hp "10/20"`) or give them the String (literal) type.
 - **[[#VARFUNC]]'s delimiters set its type**: `{...}` is String (expanded) as before, `"..."` a literal, `(...)` a
   number, and no delimiter is Auto, so `#VARFUNC B @A+1` reads as 2 (before, `1+1`).
 - **A braced value is String (expanded)**, as cMUD 3.34 does (checked in cMUD itself): `#VAR x {...}` and

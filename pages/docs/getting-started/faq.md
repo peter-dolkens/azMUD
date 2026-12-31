@@ -14,7 +14,7 @@ Check these in order:
 
 ### The text is garbled, or accents look wrong
 
-Change **Encoding** in the session's details. Most MUDs use UTF-8; some older ones use Latin-1.
+Change **Encoding** in the session's details. Most MUDs use UTF-8 (`utf-8`). Some older ones use Latin-1 (`iso-8859-1`) or `windows-1252`, MUDs with DOS line-drawing characters use `cp437`, and Chinese MUDs that send GBK or GB2312 need `gb18030`.
 
 ### azMUD keeps reconnecting, or does not reconnect
 
@@ -22,7 +22,7 @@ Automatic reconnect is on by default, up to 20 tries. It never starts after **Di
 
 ### Auto-login typed my password into the game
 
-It should not: auto-login switches itself off after you have typed five command lines. If a MUD's prompts are unusual, open **Options › Set Up Auto-Login…** and check the prompt patterns it will answer. If your password reached the MUD as a command, change it and tell the project.
+It should not: auto-login switches itself off after you have typed five command lines. If a MUD's prompts are unusual, open **View › Triggers** and check the patterns of the triggers in the **AutoLog** class: those are the prompts it answers. If your password reached the MUD as a command, change it and tell the project.
 
 ### macOS says azMUD cannot be opened, or asks about the Keychain
 

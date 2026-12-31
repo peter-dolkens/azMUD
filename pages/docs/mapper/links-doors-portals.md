@@ -36,7 +36,7 @@ A door is a link that needs a command before you walk through it.
 * Doors draw as markers on the link, in the **Door fill** and **Door border** colours of the link's kind, so a locked door can look different from an open one.
 * From a script, [[#DOOR]] `direction [name]` puts a door in a direction from the current room, and [[%doorname]] reads a door's name. "The door is closed" is in the built-in list of [failed moves](following.md#failed-moves), so the move you tried is cancelled without a trigger of your own.
 
-When a [walk](walking.md) crosses a door, azMUD first sends the door script of the link's kind. The default scripts are `open %1` for a door and `unlock %1;open %1` for a locked door. `%1` becomes the direction's long name ("open north"), and `%2` is the door's name, or the map's default door name when the link has none.
+When a [walk](walking.md) crosses a door, or you type a direction that leads through one, azMUD first sends the door script of the link's kind, once. A door on an unexplored exit is opened too. The default scripts are `open %1` for a door and `unlock %1;open %1` for a locked door. `%1` becomes the short direction (`open n`), and `%2` is the door's name, or the map's default door name when the link has none.
 
 You set the two door strings, and a few related options, on **Map Preferences â€º Strings and Doors**:
 
@@ -46,7 +46,8 @@ You set the two door strings, and a few related options, on **Map Preferences â€
 | **Command send to unlock and open locked door** | The Locked Door kind's script |
 | **Default door name if %2 is not defined** | `%2` for a door with no name. Empty means `door`. |
 | **Only send door command, do not send direction** | The door command takes the place of the move, for door scripts that move you (`open %1;%1`) |
-| **Open doors while walking** | A walk sends the door command before it goes through. Off, the walk sends the move alone. |
+| **Auto Door creation** | An exit the MUD shows as closed, such as `(north)`, is mapped as a door. On by default. |
+| **Open doors while walking** | Walks and typed directions send the door command before they go through. On by default. Off, the move is sent alone. |
 
 The two door strings are saved in the map, since they are the scripts of the Door and Locked Door kinds. The others are saved in the map's `.ini`. **Add door commands to Saved Paths** (Speedwalking) puts the door commands in the speedwalk paths the map makes with [[%pathfrom]].
 
@@ -110,12 +111,14 @@ Not every exit is a compass direction. A link can carry its own command, such as
 * On the Exits page of Room Properties, the **Name** box (the command that crosses the link) holds it. It is sent in place of a direction. Several commands may be joined with `;`.
 * When you type that command, the mapper recognises it as a move through the link, since commands of the room's exits count as moves. See [How a move is tracked](following.md#how-a-move-is-tracked).
 * A walk sends the command as it is, between the runs of directions. It appears in speedwalk strings in parentheses: `.3n2e(enter portal)w`.
-* Exits with their own commands are drawn with a solid dot at the lower right of the room. Up and down exits draw as triangles.
+* An exit with its own command is drawn as a solid circle on the side of the room it leaves by. One with no compass direction is a dot at the lower right of the room. You can click and right-click these like any link. See [The link menu](editing.md#the-link-menu).
 * From a script, [[%roomportal]] `(room, name, destination)` makes a one-way exit with the given command, and [[%roomlink]] and [[%roomexit]] read and set links by direction.
 
 ## Other exit markings
 
 * **One-way** links have an arrowhead.
+* **Up and down** exits are small arrows at the left of the room. An unexplored one is an outline.
+* A link that leads **back to its own room** is a small circle on the side it leaves by.
 * **Unexplored** exits are stubs that end in the open. Dragging one onto a room links it. See [Editing the map](editing.md#linking-rooms).
-* **Links between zones** and across levels are stubs, and a zone link shows the other zone's name.
+* **Links between zones** and across levels are stubs, and a zone link shows the other zone's name. In the cMUD and zMUD [map style](preferences.md#general) it ends in a solid square.
 * **Untested** links, ones you have not walked yet, draw dashed when **Show untested links as gray** is on.

@@ -291,7 +291,9 @@ which is already a real dialog here.
     or portal), Set Current Position (the selected room), Set Recall Location and Set Start Location (the selected room,
     else the current one: the map's `[Startup] RecallRoom`, and `StartRoom` with `DoStart`), Clear Start Location, Look
     (Reload Room Info) and Find Location on MUD (send the map's look command, `look` unless `%look` or Map Preferences'
-    Look Command change it, and re-read the room or locate it on the map, as `#LOOK` and `#FIND`);
+    Look Command change it, and re-read the room or locate it on the map, as `#LOOK` and `#FIND`),
+    Find Likely Location on MUD (`#FINDLIKE`, azMUD's own: when no room matches exactly, the one most like it, searched
+    for off the window's thread; in Map mode it asks before the position moves);
   * **Config**: New Configuration… and Reconfigure…, the configuration wizard (`MapperConfigWizardViewModel`,
     `Views/MapperConfigWizardWindow.axaml`; cMUD's help topics 2772 and 2773), in three steps. *Room text*: Send and
     Capture sends the move typed (`south`, cMUD's default, then the last one used, `azmud.mapper.wizard.command`) to the
@@ -1320,6 +1322,14 @@ in a loaded package is written back to the package with `PackageExport.SaveModul
 change as made outside it). Esc, or a drop anywhere else, leaves the button. The package editor's button options have
 Toolbar (0–4), Auto position, Left and Top as drafts.
 
+**Countdowns** (azMUD's own, `#COUNTDOWN`, the toolbar's Countdowns button; `SessionViewModel.Timers.cs`,
+`CountdownViewModel`, `Views/CountdownView`) are placed as gauges and buttons are (`CountdownPlace`): the status strip
+(`StatusStripViewModel.Countdowns`) by default, a button bar after its buttons or at a Left and Top, over the output
+(bar 0), or the top of a named window (`NamedWindowViewModel.Timers`). They are not settings: the session keeps them in
+`timers.json` (`CountdownStore`) with the time a running one ends. `FillButtonBars` adds them to the bars after the
+settings' buttons; `IBarPlaced` is what a bar positions and drags, a button or a countdown (`MoveButton` saves the drop
+with the countdowns). A click starts or pauses one, its context menu does the rest.
+
 **Colours** — Preferences › Styles › Schemes and ANSI Colors: colour schemes (`Scheme`: azMUD Dark, cMUD default = its ANSI scheme, VT100,
 Windows, and schemes saved with "Save as Scheme", which are application-wide `Values["ColorScheme:<name>"]`); choosing
 one sets the default text and background, messages, echo, selection, status window and the 24 ANSI colours in the scope
@@ -1515,6 +1525,7 @@ it elsewhere (tests, portable installs). `AppPaths` is the single source of trut
     layout.json                the docking layout (AppPaths.SessionLayoutFile)
     layouts/<name>.json        layouts saved with Layout › Save Layout As…
     history.txt                the command history, when saved (AppPaths.SessionHistoryFile)
+    timers.json                the countdowns (Session/CountdownStore; timers.damaged.json: a copy of a damaged one)
   layouts/default.json         Layout › Save Layout as Default: the layout sessions without their own start with
   packages/<package>/          the shared package library
     package.pkg | package.azmud.json, plus any assets
@@ -1526,8 +1537,8 @@ it elsewhere (tests, portable installs). `AppPaths` is the single source of trut
   Renaming a session renames its folder on the next save, unless the session is open (`SessionFolders.InUse`): then
   the folder moves after it closes. `SessionFolders` records which folder each profile uses, so the store, the script
   engines, the mapper and the importers always agree. Paths inside the folder are saved relative to it, so a session
-  folder can be copied or moved as a unit. Deleting a session deletes `session.azmud.json`, `layout.json` and
-  `history.txt`; its maps, logs and data files are kept.
+  folder can be copied or moved as a unit. Deleting a session deletes `session.azmud.json`, `layout.json`,
+  `history.txt` and `timers.json`; its maps, logs and data files are kept.
 * **Maps**: see *Mapper* (New Map in the session folder, Open Map in place, imports copied by default).
 * **Package library** (`PackageLibrary`, for the package editor): `List()`, `Find(name)`, `Import(source, name?)` (a
   `.pkg` is copied as `package.pkg`, a native `.azmud.json` as `package.azmud.json`, XML/text exports converted to
@@ -1573,9 +1584,9 @@ Each session tab is a dock layout (`Docking/SessionLayout`, on [Dock.Avalonia](h
 |---|---|---|
 | Map | docked at the right | open by default when the profile has a map (or the map was last shown); Tools › AutoMapper (⇧⌘M) opens and closes it, Tools › Map › Mapper Window (⌥⌘M) floats it |
 | Named windows (#WIN, #CAPTURE, MXP `<DEST>`) | docked below the output, tabbed together | created by the first text; the ×, #CLOSE or Layout › Panels closes the window (a later #WIN makes it again) |
-| Status bar (#GAUGE, #STATUS, MXP `<GAUGE>`/`<STAT>`) | a thin strip under the output | shows while it has gauges or items; closed with Layout › Panels it stays closed until opened there |
+| Status bar (#GAUGE, #STATUS, MXP `<GAUGE>`/`<STAT>`) | a strip under the output, as tall as its rows of gauges and items | shows while it has gauges or items; closed with Layout › Panels it stays closed until opened there |
 | Status window (#STWIN) | a column at the right | shows while it has lines; closed, it stays closed until opened again |
-| Button bars 1–4 (#BUTTON) | thin strips on the edges `Toolbar1`–`Toolbar4` name (top, bottom, left, right) | each shows while it has buttons; a bar whose edge changes moves there (if it is still in its home dock); none when `ButtonBarStyle` is fixed (the bars are then on the output's edges) |
+| Button bars 1–4 (#BUTTON) | strips as thick as their buttons on the edges `Toolbar1`–`Toolbar4` name (top, bottom, left, right) | each shows while it has buttons; a bar whose edge changes moves there (if it is still in its home dock); none when `ButtonBarStyle` is fixed (the bars are then on the output's edges) |
 | Script debugger (#DEBUG) | its own window | docks at the bottom when docked |
 
 Every tool can be dragged by its header onto a dock target (any edge of the window or of another dock, or into a dock
@@ -1585,6 +1596,14 @@ edge as an auto-hide tab (▾ › Auto Hide, the pin button), and closed (×, �
 from Layout › Panels ▸ — where it was: a tool closed while floating opens floating at the same place. A tool docked as a
 document next to the output shows the document tabs; otherwise they are hidden. Layout › Reset Layout puts the open tools
 back at their homes.
+
+A **button bar** alone in its pane, along the edge it is made for, or the **status bar** above or below other panes,
+takes the thickness its content needs rather than a share of the window (as cMUD's bars do; `Controls/DockSplitPanel`,
+the panel of every split, asks the `BarView`): it follows the content's sizes and wrapping (up to half the split),
+whatever share a saved layout gives it, and the panes around it share the rest. A splitter beside a bar resizes the
+panes on either side of the bar. In place of the tool header it has a grip at its start (`barGrip` in
+`Styles/Dock.axaml`), beside the content: Dock's drag area, with the header's ▾ menu on right-click. Floating, or tabbed
+with another tool, a bar is an ordinary tool with a header.
 
 The header's ▾ menu also has **Dock At ▸ Top / Right / Bottom** (`SessionLayout.DockAt(tool, dockId)`): the tool goes to
 that home dock of the main window (`dock.top` above the output, `dock.right`, `dock.bottom`) from wherever it is; a
@@ -2407,7 +2426,7 @@ and appends the flood measurements to `flood-timing.txt`.
   state shown but does not write the button's variable (cMUD's help does not say whether it does).
   Gauges without a Toolbar option are drawn in the status strip rather than on bar 1.
 * Scripting UI: #IMAGE shows one image at a time in a pane (cMUD's popup). MXP images (and `ISMAP` image maps) are inline,
-  but Pueblo's `<IMG>` is not read. %iconstate cannot change the macOS Dock icon (the tab shows it). #AFK uses the default password
+  but an image map's commands cannot be hidden (`PuebloImagemap`). %iconstate cannot change the macOS Dock icon (the tab shows it). #AFK uses the default password
   prompt loop. What scripts change in a loaded package (`#VAR` in its class) is not saved to its file (the package
   editor's Save writes its edits back). MSP pause/resume is not
   available with Windows MIDI.
@@ -2434,11 +2453,11 @@ and appends the flood measurements to `flood-timing.txt`.
   Window › Stay on Top and Transparency apply to the main window only; a session reopens in its own window only
   through its own layout (composite sessions and `RestoreSessions` included), and one that is the only session then leaves
   an empty tab in the main window.
-  The script editor's spelling underlines offer no suggestions (Editor › Check spelling… does). Pueblo is not supported. `sessions.db` is read heuristically (its schema is not documented); the Windows and Linux sound
+  The script editor's spelling underlines offer no suggestions (Editor › Check spelling… does). `sessions.db` is read heuristically (its schema is not documented); the Windows and Linux sound
   players and credential stores are written against the platform APIs but only the macOS ones were run.
 * Mapper:
-  * bends do not move with rooms that are dragged; the zone list and the favourites
-    are flat lists, not cMUD's drag-and-drop trees (favourites can be moved between folders by scripts only,
+  * bends do not move with rooms that are dragged; the zone tree and the favourites
+    have no drag and drop, unlike cMUD's (favourites can be moved between folders by scripts only,
     `MapEditor.MoveFavorite`); Room
     Properties' Exits page edits a link's command and door name (its directions, one-way and door kind are in the link's
     menu);

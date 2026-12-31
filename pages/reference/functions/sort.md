@@ -18,8 +18,8 @@ changed. To keep a list variable sorted, use [[#SORT]] instead.
 
 ## Details
 
-- The sort is alphabetical by text, not numeric: `9` comes after `45` and `008` before `123`. The items `10|9|100` sort to
-  `10|100|9`.
+- The sort is alphabetical by text, not numeric: `9` comes after `45`. The items `10|9|100` sort to `10|100|9`.
+- An item that is a whole number is read as a number first, so `008` becomes `8` in the result and sorts as `8`.
 - The case of letters is ignored when comparing: `ab` comes before `ABC` and `ABC` before `def`. Items that differ only in
   case keep the order they had in the list when sorting ascending.
 - Spaces count as characters, and sort before letters and digits: `ab cd` comes before `abc`.
@@ -30,12 +30,12 @@ changed. To keep a list variable sorted, use [[#SORT]] instead.
 ```
 #SHOW %sort({123|ab|45|008|789|ABC|ab cd|def|9})
 ```
-Shows `008|123|45|789|9|ab|ab cd|ABC|def`.
+Shows `123|45|789|8|9|ab|ab cd|ABC|def`.
 
 ```
 #SHOW %sort({123|ab|45|008|789|ABC|ab cd|def|9}, 1)
 ```
-Shows `def|ABC|ab cd|ab|9|789|45|123|008`.
+Shows `def|ABC|ab cd|ab|9|8|789|45|123`.
 
 ```
 #VAR names {Zugg|bob|Alice}

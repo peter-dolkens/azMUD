@@ -21,6 +21,7 @@ related: ["%average", "%sum", "%dbmax", "%dbmin", "%count"]
 - Returns the sample standard deviation (dividing by the number of values minus one) times 100, rounded to a whole number. A
   result of `153` means 1.53.
 - Rows whose value is not a number are ignored. With fewer than two numbers the result is `0`.
+- Returns an empty string when no database is open.
 - Divide by 100 to get the plain value: `%stdev(Hit, Weapons) / 100`.
 
 ## Examples

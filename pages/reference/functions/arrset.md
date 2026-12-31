@@ -20,6 +20,8 @@ related: ["%array", "%arrget", "%arrhigh", "#VARIABLE"]
 
 - If the element does not exist yet, the array grows to reach it and the elements in between are empty.
 - The variable is changed in place. If it did not hold an array it becomes one.
+- The variable must exist. When it does not, nothing is stored and the result is empty; create it first, with
+  `#VAR a %array()`.
 - Returns the value that was stored.
 - A negative index is treated as 0.
 

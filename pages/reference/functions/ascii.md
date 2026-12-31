@@ -17,7 +17,7 @@ related: ["%char", "%hexstr"]
 ## Details
 
 - Returns the character code, a number.
-- Returns 0 for an empty string.
+- Returns an empty string when `text` is empty.
 
 ## Examples
 

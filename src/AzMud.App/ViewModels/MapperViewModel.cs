@@ -32,6 +32,7 @@ public sealed partial class MapperViewModel : ViewModelBase
     private MapService? _map;
     private IReadOnlyList<MapZone> _zones = [];
     private IReadOnlyList<ZoneListItem> _zoneItems = [];
+    private bool _flatZones;
     private MapTheme _theme = MapTheme.Light;
     private bool _syncingLock;
 
@@ -131,7 +132,9 @@ public sealed partial class MapperViewModel : ViewModelBase
         var prefs = _map?.Preferences ?? new MapPreferences();
         View.Settings = MapRenderSettings.FromPreferences(prefs, _theme, UseCmudColors);
         View.SnapToGrid = prefs.Snap;
+        if (prefs.FlatZone != _flatZones) RefreshZones();
         View.DragSelect = prefs.DragSelect;
+        View.CentreEveryMove = prefs.AutoCenter;
         View.WalkOnDoubleClick = prefs.DoubleSpeed;
         // Map Preferences › Interface › Hint (RoomHint): the room tooltip, its @vars and %functions expanded by the session.
         var hint = prefs.RoomHint;
@@ -192,13 +195,13 @@ public sealed partial class MapperViewModel : ViewModelBase
     /// </summary>
     [ObservableProperty] public partial bool ShowSidePane { get; set; }
 
-    /// <summary>The zones with their room counts, by name.</summary>
+    /// <summary>The zones with their room counts, by name; sub-zones under their parent (unless Map Preferences › Interface › Flat view of the zone list is on).</summary>
     public IReadOnlyList<ZoneListItem> ZoneItems => _zoneItems;
 
     /// <summary>The zone list entry of the displayed zone.</summary>
     public ZoneListItem? SelectedZoneItem
     {
-        get => _zoneItems.FirstOrDefault(z => z.Zone.Id == View.ZoneId);
+        get => _replacingZones ? null : _zoneItems.FirstOrDefault(z => z.Zone.Id == View.ZoneId);
         set
         {
             if (value is not null && value.Zone.Id != View.ZoneId) ShowZone(value.Zone.Id);
@@ -431,6 +434,7 @@ public sealed partial class MapperViewModel : ViewModelBase
             _mapper.ModeChanged -= OnModeChanged;
             _mapper.SettingsChanged -= OnSettingsChanged;
             if (_mapper.ConfirmLongWalk == _confirmLongWalk) _mapper.ConfirmLongWalk = null;
+            if (_mapper.ConfirmLikelyRoom == _confirmLikelyRoom) _mapper.ConfirmLikelyRoom = null;
         }
         _mapper = mapper;
         WatchRegistry(mapper);
@@ -438,6 +442,7 @@ public sealed partial class MapperViewModel : ViewModelBase
         if (mapper is not null)
         {
             mapper.ConfirmLongWalk = _confirmLongWalk ??= ConfirmLongWalkAsync;
+            mapper.ConfirmLikelyRoom = _confirmLikelyRoom ??= ConfirmLikelyRoomAsync;
             mapper.MapChanged += OnMapChanged;
             mapper.WalkChanged += OnWalkChanged;
             mapper.ModeChanged += OnModeChanged;
@@ -496,6 +501,12 @@ public sealed partial class MapperViewModel : ViewModelBase
     /// <summary>Warn about long speedwalks: asks before a long walk (no dialogs: it walks).</summary>
     private Task<bool> ConfirmLongWalkAsync(string question) =>
         Dialogs is { } dialogs ? dialogs.ConfirmAsync("Long speedwalk", question, "Walk") : Task.FromResult(true);
+
+    private Func<string, Task<bool>>? _confirmLikelyRoom;
+
+    /// <summary>#FINDLIKE in Map mode: asks before a guess becomes the position (no dialogs: it stays).</summary>
+    private Task<bool> ConfirmLikelyRoomAsync(string question) =>
+        Dialogs is { } dialogs ? dialogs.ConfirmAsync("Find Likely Location", question, "Move") : Task.FromResult(false);
 
     private void SetMap(MapService? map)
     {
@@ -651,14 +662,20 @@ public sealed partial class MapperViewModel : ViewModelBase
         }
     }
 
+    private bool _replacingZones;
+
     private void RefreshZones()
     {
         _zoneCountsDirty = false;
         _zones = View.Zones;
         var db = _map?.Database;
-        _zoneItems = db is null ? [] : _zones.Select(z => new ZoneListItem(z, db.RoomsInZone(z.Id).Count)).ToList();
+        _zoneItems = db is null ? [] : ZoneListItem.Build(_zones, id => db.RoomsInZone(id).Count, nested: !(_flatZones = _map!.Preferences.FlatZone));
         OnPropertyChanged(nameof(Zones));
+        // The lists drop their selection when their items are replaced, so it is taken away first and given back below.
+        _replacingZones = true;
+        OnPropertyChanged(nameof(SelectedZoneItem));
         OnPropertyChanged(nameof(ZoneItems));
+        _replacingZones = false;
         OnPropertyChanged(nameof(SelectedZone));
         OnPropertyChanged(nameof(SelectedZoneItem));
         OnPropertyChanged(nameof(ZonePath));
@@ -1020,17 +1037,17 @@ public sealed partial class MapperViewModel : ViewModelBase
     /// <summary>"Move Rooms to Zone": the rooms (the selection, or <paramref name="roomId"/>) move to an existing zone.</summary>
     public void MoveRoomsToZone(int roomId, int zoneId) => View.MoveRoomsToZone(TargetRooms(roomId), zoneId);
 
-    /// <summary>"Move Rooms to Zone › New Zone…": asks for a name, creates the zone and moves the rooms (one undo step).</summary>
+    /// <summary>"Move Rooms to Zone › New Zone…": asks for a name and a parent zone, creates the zone and moves the rooms (one undo step).</summary>
     public async Task<MapZone?> MoveRoomsToNewZoneAsync(int roomId)
     {
         if (_map is null || Dialogs is null || !CanEditMap) return null;
         var rooms = TargetRooms(roomId);
-        var name = await Dialogs.PromptTextAsync("New Zone", "Name of the new zone:", "");
-        if (name is not { Length: > 0 } || name.Trim().Length == 0) return null;
+        var place = ZonePlaceViewModel.ForNew(_map.Database, View.Zone?.ParentId ?? -1);
+        if (!await Dialogs.ShowZonePlaceAsync(place)) return null;
         MapZone zone;
         using (_map.Editor.Group("Move rooms to new zone"))
         {
-            zone = _map.Editor.AddZone(name.Trim(), View.Zone?.ParentId ?? -1);
+            zone = _map.Editor.AddZone(place.Name.Trim(), place.ParentId);
             _map.Editor.MoveRoomsToZone(rooms, zone.Id);
         }
         View.ClearSelection();

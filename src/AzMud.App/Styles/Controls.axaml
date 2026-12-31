@@ -1,6 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:c="using:AzMud.App.Controls">
+        xmlns:c="using:AzMud.App.Controls"
+        xmlns:v="using:AzMud.App.Views">
   <Styles.Resources>
     <!-- The map panel's icon buttons (Button, ToggleButton, RadioButton): a flat 21×24 button (1 px apart) with the icon, a soft
          background on hover, and the accent tint and colour while checked (the mode and walk-mode radios). -->
@@ -614,6 +615,49 @@
   <Style Selector="Panel.barGauge">
     <Setter Property="Margin" Value="0,0,4,4" />
     <Setter Property="MinHeight" Value="18" />
+  </Style>
+
+  <!-- A countdown (#COUNTDOWN): as a gauge on the bars; in a named window, with that window's text over a lighter fill. -->
+  <Style Selector="v|CountdownView c|CountdownFill">
+    <Setter Property="Brush" Value="#2EA043" />
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+  <Style Selector="v|CountdownView Button.idle c|CountdownFill">
+    <Setter Property="Opacity" Value="0.15" />
+  </Style>
+  <Style Selector="v|CountdownView TextBlock.timerTime">
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="v|CountdownView Button.done TextBlock.timerTime">
+    <Setter Property="Foreground" Value="{DynamicResource ToolbarActiveBrush}" />
+  </Style>
+  <Style Selector="v|CountdownView.gauge">
+    <Setter Property="MinWidth" Value="140" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Margin" Value="0,1,8,1" />
+  </Style>
+  <Style Selector="v|CountdownView.gauge.bar">
+    <Setter Property="Margin" Value="0,0,4,4" />
+  </Style>
+  <Style Selector="v|CountdownView.gauge Border.countdownBack">
+    <Setter Property="Background" Value="#3A3A3A" />
+  </Style>
+  <Style Selector="v|CountdownView.gauge c|CountdownFill">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="v|CountdownView.gauge Button.idle c|CountdownFill">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+  <Style Selector="v|CountdownView.gauge TextBlock">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="v|CountdownView.gauge Button.done TextBlock.timerTime">
+    <Setter Property="Foreground" Value="{DynamicResource ToolbarActiveBrush}" />
+  </Style>
+  <Style Selector="v|CountdownView.gauge Button.idle TextBlock">
+    <Setter Property="Foreground" Value="#C8C8C8" />
   </Style>
 
   <!-- The status window (#STWIN) -->

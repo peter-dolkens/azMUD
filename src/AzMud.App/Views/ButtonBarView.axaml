@@ -1,10 +1,10 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:AzMud.App.ViewModels"
-             xmlns:v="using:AzMud.App.Views"
-             xmlns:c="using:AzMud.App.Controls"
-             x:Class="AzMud.App.Views.ButtonBarView"
-             x:DataType="vm:ButtonBarViewModel">
+<c:BarView xmlns="https://github.com/avaloniaui"
+           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+           xmlns:vm="using:AzMud.App.ViewModels"
+           xmlns:v="using:AzMud.App.Views"
+           xmlns:c="using:AzMud.App.Controls"
+           x:Class="AzMud.App.Views.ButtonBarView"
+           x:DataType="vm:ButtonBarViewModel">
   <!-- One of the four button bars (#BUTTON settings): a dock tool on its ToolbarN edge, or fixed on the output's edge;
        or (bar 0) the buttons floating over the output. Buttons are in stacks (a stacked button goes under the previous
        one); right-aligned ones go to the end; those with Auto Position off are at their Left and Top. Unlocked (Layout ›
@@ -29,6 +29,9 @@
           <TextBlock Text="{Binding Gauge.Text}" HorizontalAlignment="Center" VerticalAlignment="Center"
                      v:OptionalBrush.Foreground="{Binding Gauge.CaptionBrush}" />
         </Panel>
+      </DataTemplate>
+      <DataTemplate DataType="vm:CountdownViewModel">
+        <v:CountdownView Classes="gauge bar" />
       </DataTemplate>
       <DataTemplate DataType="vm:ButtonBarItemViewModel">
         <Panel>
@@ -112,4 +115,4 @@
     </ItemsControl>
     </Panel>
   </Border>
-</UserControl>
+</c:BarView>

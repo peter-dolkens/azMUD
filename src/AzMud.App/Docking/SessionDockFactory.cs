@@ -149,6 +149,9 @@ public sealed class SessionDockWindow : Dock.Model.Mvvm.Core.DockWindow
 {
     private double _opacity = 1;
 
+    /// <summary>It was opened by a script: showing it leaves the keyboard where it is.</summary>
+    public bool OpensInactive { get; set; }
+
     /// <summary>How opaque the window is, 0.2–1 (1: opaque).</summary>
     public double Opacity
     {

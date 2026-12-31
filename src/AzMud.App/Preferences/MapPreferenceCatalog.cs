@@ -90,11 +90,11 @@ public static class MapPreferenceCatalog
             new(null, false, "ShowTested", "ShowRoomNum"), new(null, false, "DrawDoNotEnter"), new(null, false, "TrackWindow"),
             new(null, false, "ColorvNum", "RealCol"),
             new("Set Map Font", false, "FontName", "FontSize", "FontStyle", "FontCol"),
-            new(AzMud, true, "UseRoomName", "ShowGrid")),
+            new(AzMud, true, "ClassicLook", "UseRoomName", "ShowGrid")),
         new("Appearance", "Colors",
             new(null, false, "Color", "RoomCol", "LineCol", "BelowCol", "AboveCol", "SelectCol"),
             new(null, false, "FillBelow", "FillAbove"),
-            new(AzMud, true, "GridCol", "MapCmudColors")),
+            new(AzMud, true, "GridCol", "MapHighlightColor", "MapDimColor", "MapCmudColors")),
         new("Configuration", "Room Name",
             new(null, false, "MapCaptureName", "MapNameLine", "MapVnumPattern"), new(null, false, "MapNameAfterPrompt"),
             new(null, false, "MapNamePeriod", "MapNameProperCase"),
@@ -118,7 +118,7 @@ public static class MapPreferenceCatalog
             new(null, false, "Snap", "ShowOutput"),
             new("Auto Connect", false, "AutoConnect", "AutoConnectKeypad", "ConnectStub"),
             new(null, false, "RoomHint"),
-            new(AzMud, true, "DragSelect", "AlwaysConnect"),
+            new(AzMud, true, "FlatZone", "DragSelect", "AlwaysConnect"),
             new("Grid of the zone {zone}", true, GridXId, GridYId)),
         new("Strings and Doors", "Strings and Doors",
             new(null, false, DoorStringId, LockedDoorStringId, "DefDoor", "SendDoorDir", "AutoDoor"),
@@ -126,7 +126,7 @@ public static class MapPreferenceCatalog
             new(AzMud, true, "OpenDoors")),
         new("Speedwalking", "Speedwalking",
             new(null, false, "MapWalkMode"), new(null, false, "MapStepConfirm"),
-            new(null, false, "DoubleSpeed", "WalkRefresh", "ShowPath", "SaveDoorPath", "WarnWalk", "MapUseVnum"), new(null, false, "MapSafeBurst"),
+            new(null, false, "AutoCenter", "DoubleSpeed", "WalkRefresh", "ShowPath", "SaveDoorPath", "WarnWalk", "MapUseVnum"), new(null, false, "MapSafeBurst"),
             new(AzMud, true, "SpeedwalkRun", "MapMazeStop", "WarnWalkSteps", "MapRecordVnums", "WalkTimeout", "AbortWalk")),
     ];
 
@@ -205,6 +205,17 @@ public static class MapPreferenceCatalog
         Switch("TrackWindow", "Appearance", "General", "Track session window changes", p => p.TrackWindow, (p, v) => p.TrackWindow = v,
             "When several sessions share this map, the map follows the location of whichever session window is active. " +
             "The status bar's Select tracking location chooses one by hand.", "follow active session shared map tracker");
+        list.Add(new MapIniOption(
+            new PreferenceDefinition("ClassicLook", "Appearance", "General", "Map style", PreferenceKind.Choice, defaults.ClassicLook ? "cMUD" : "azMUD")
+            {
+                Scope = PreferenceScope.Profile,
+                Choices = [new("cMUD", "cMUD and zMUD"), new("azMUD", "azMUD")],
+                Help = "cMUD and zMUD: rooms with a raised 1-pixel edge (the colours on the Colors tab), crisp 1-pixel links, and the " +
+                       "levels above and below a little to the side. azMUD: rooms with an outline, smooth links that thicken as you zoom in. " +
+                       "Saved in the map's .ini under azMUD's own key, ClassicLook.",
+                Keywords = "map ini ClassicLook style look classic zmud cmud border outline edge bevel raised line width thickness",
+            },
+            p => p.ClassicLook ? "cMUD" : "azMUD", (p, v) => p.ClassicLook = v == "cMUD"));
         Switch("UseRoomName", "Appearance", "General", "Show room names on the map", p => p.UseRoomName, (p, v) => p.UseRoomName = v);
         Switch("ShowGrid", "Appearance", "General", "Show the grid", p => p.ShowGrid, (p, v) => p.ShowGrid = v,
             "In edit mode too. Also View › Grid › Grid.");
@@ -260,6 +271,10 @@ public static class MapPreferenceCatalog
         Colour("GridCol", "Appearance", "Colors", "Grid color", p => p.GridColor, (p, v) => p.GridColor = v,
             "The grid (Show the grid, and edit mode). The map's GridCol key, which cMUD's window has no control for; a zone's own " +
             "grid colour wins.");
+        Colour("MapHighlightColor", "Appearance", "Colors", "Room edge light color", p => p.HighlightColor, (p, v) => p.HighlightColor = v,
+            "Map style cMUD and zMUD: the top and left edge of rooms. The map's HighlightColor key, which cMUD's window has no control for.");
+        Colour("MapDimColor", "Appearance", "Colors", "Room edge dark color", p => p.DimColor, (p, v) => p.DimColor = v,
+            "Map style cMUD and zMUD: the bottom and right edge of rooms. The map's DimColor key, which cMUD's window has no control for.");
         Switch("FillBelow", "Appearance", "Colors", "Solid below", p => p.FillBelow, (p, v) => p.FillBelow = v,
             "Shades the level below.", "Shade the level below");
         Switch("FillAbove", "Appearance", "Colors", "Solid above", p => p.FillAbove, (p, v) => p.FillAbove = v,
@@ -269,6 +284,10 @@ public static class MapPreferenceCatalog
         Switch("ConnectStub", "Interface", "Interface", "Only autoconnect stub exits", p => p.ConnectStub, (p, v) => p.ConnectStub = v,
             "When mapping, a move to where a room of the same name already is links to it, if its exit back is unexplored (a stub) or missing.",
             "Connect new rooms to unexplored exits");
+        Switch("FlatZone", "Interface", "Interface", "Flat view of the zone list", p => p.FlatZone, (p, v) => p.FlatZone = v,
+            "The Zone box above the map and the Zones tab beside it list all zones by name; off, a zone's sub-zones are under it. " +
+            "cMUD has it on the zone list's menu. A zone's parent is set with Zone › Move Zone or in its Zone Properties.",
+            "nested tree linear sub-zones subzones parent child indent");
         Switch("DragSelect", "Interface", "Interface", "Drag to select rooms", p => p.DragSelect, (p, v) => p.DragSelect = v,
             "Dragging on empty map space selects rooms; off, it scrolls the map. Also View › Drag to Select Rooms.",
             "Drag on empty space to select rooms (off: drag scrolls)");
@@ -329,6 +348,9 @@ public static class MapPreferenceCatalog
             "Walks and typed moves send a door link's door string before going through, as cMUD always does (azMUD's own OpenDoors key).");
         Switch("SaveDoorPath", "Speedwalking", "Speedwalking", "Add door commands to Saved Paths", p => p.SaveDoorPath, (p, v) => p.SaveDoorPath = v,
             "The speedwalk paths the map makes (%pathfrom) include the door commands.", "Put the door commands in speedwalk paths");
+        Switch("AutoCenter", "Speedwalking", "Speedwalking", "Center map after every movement", p => p.AutoCenter, (p, v) => p.AutoCenter = v,
+            "With Keep My Location Centred on (the map's right-click menu): on, the map centres on your room after every move; off, it " +
+            "scrolls only when your room would go off the edge of the view.", "follow my location centre scroll edge");
         Switch("DoubleSpeed", "Speedwalking", "Speedwalking", "Speedwalk when double-click on room", p => p.DoubleSpeed, (p, v) => p.DoubleSpeed = v,
             "Off: a double-click only selects the room; Speedwalk to room in its menu still walks.", "double click walk");
         Switch("WalkRefresh", "Speedwalking", "Speedwalking", "Update map on each step", p => p.WalkRefresh, (p, v) => p.WalkRefresh = v,

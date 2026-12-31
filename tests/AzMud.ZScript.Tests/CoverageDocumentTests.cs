@@ -106,8 +106,8 @@ public sealed class CoverageDocumentTests
     [
         ("1..%99, %0", "implemented", "trigger captures, alias/event/function arguments"),
         ("-1..%-99", "implemented", "the parsed arguments from n on, joined with single spaces (cMUD); the typed text when Parse arguments is off"),
-        ("i, %repeatnum", "implemented", "innermost #LOOP/#FORALL/#REPEAT/#nnn counter; loops in calling scripts are visible"),
-        ("j", "implemented", "the next outer loop counter (zMUD)"),
+        ("i, %repeatnum", "implemented", "counter of the outermost #LOOP/#FORALL/#REPEAT/#nnn; loops in calling scripts are visible"),
+        ("j", "implemented", "the counter of the loop inside %i's (zMUD)"),
         ("key, %val", "implemented", "#LOOPDB"),
         ("cr, %lf, %crlf", "implemented", ""),
         ("char, %pass, %host, %port", "implemented", "from the profile"),

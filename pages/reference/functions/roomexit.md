@@ -20,8 +20,8 @@ the room has.
 
 - Without `exits`, returns the room's exits as a list separated by `|`, each as its direction letter (`n`, `e`, `u`
   and so on, as your direction settings define). An exit that is a command and not a direction, such as `enter portal`,
-  is listed as its command. Hidden exits are left out and each exit is listed once. Returns an empty string when there
-  is no such room.
+  is listed as its command. Exits that are not explored yet are listed too. Hidden exits are left out and each exit is
+  listed once. Returns an empty string when there is no such room or no map is open.
 - With `exits`, the room gets an exit stub in each direction listed that it lacks, and loses the stubs of
   directions not listed. Exits that already lead to another room are kept. Returns the text you gave.
 - A direction can be given as its letter or its name (`north`).

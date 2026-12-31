@@ -23,6 +23,7 @@ items.
 - With a database open, a single argument that is a plain name (no `|`, not a number) is read as a column, and two
   arguments are always column and view. Anything else is read as a list.
 - Items and values that are not numbers count as 0.
+- Returns an empty string when no database is open, even for a list.
 - The result is the exact sum. Unlike [[%average]] and [[%stdev]] it is not multiplied by 100.
 
 ## Examples
@@ -35,13 +36,9 @@ Adds up the `Hit` column of the `Weapons` view.
 ```
 #SHOW %sum({1|2|3})
 ```
-Shows `6`.
+Shows `6` when a database is open.
 
 ```
 #SHOW %sum(@damage)
 ```
 Adds up the numbers of the list variable `damage`.
-
-## Differences from cMUD
-
-- Summing a plain list works whether or not a database is open.

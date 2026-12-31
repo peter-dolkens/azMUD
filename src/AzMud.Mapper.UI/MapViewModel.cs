@@ -163,6 +163,12 @@ public sealed partial class MapViewModel : INotifyPropertyChanged
     /// <summary>Stops following until the next move (see <see cref="FollowPaused"/>).</summary>
     public void PauseFollow() => _followPaused = true;
 
+    /// <summary>
+    /// Map preference Speedwalking › Center map after every movement (<c>AutoCenter</c>): on, follow mode centres the view
+    /// on the current room after every move; off, the view only scrolls when the room would leave it.
+    /// </summary>
+    public bool CentreEveryMove { get; set; }
+
     /// <summary>The size of the view showing the map (set by <see cref="MapView"/>; empty when it is not shown).</summary>
     public Size ViewportSize { get; set; }
 
@@ -172,7 +178,7 @@ public sealed partial class MapViewModel : INotifyPropertyChanged
     /// </summary>
     private void FollowRoom(int roomId)
     {
-        if (IsFullyVisible(roomId)) return;
+        if (!CentreEveryMove && IsFullyVisible(roomId)) return;
         CenterOnRoom(roomId);
     }
 

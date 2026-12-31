@@ -21,6 +21,7 @@ related: ["%count", "%stdev", "%sum", "%dbmax", "%dbmin", "%dblist"]
   keeps the result an integer; divide by 100 to get the real average.
 - Values that are empty or not numbers are left out.
 - Returns 0 when the column has no numbers.
+- Returns an empty string when no database is open.
 
 ## Examples
 

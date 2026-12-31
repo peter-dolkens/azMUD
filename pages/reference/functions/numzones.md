@@ -10,7 +10,7 @@ related: ["%numrooms", "%zonename", "%zonenum", "%zonevnum"]
 
 ## Details
 
-- Returns the number of zones, or 0 when there is no map.
+- Returns the number of zones, or an empty string when no map is open.
 
 ## Examples
 

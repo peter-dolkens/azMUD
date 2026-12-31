@@ -1,3 +1,4 @@
+using AzMud.Core.Mapping;
 using AzMud.Core.Text;
 using AzMud.Mapper.Directions;
 using AzMud.Mapper.Model;
@@ -280,6 +281,56 @@ public sealed class CaptureAndWalkTests
         Assert.Equal(0, Tracker.IgnoredRoomInfo);
         Arrive("Room 6");
         Assert.Equal(6, Tracker.CurrentRoomId);
+    }
+
+    /// <summary>#FIND after a Fast walk: the room it brings is the next one after the walk's, whichever way moves are tracked.</summary>
+    [Theory]
+    [InlineData(MapperMode.Follow)]
+    [InlineData(MapperMode.Map)]
+    public void After_a_fast_walk_the_first_look_is_answered(MapperMode mode)
+    {
+        _map.WalkMode = (int)WalkMode.Fast;
+        Tracker.Mode = mode;
+        Walk(WalkMode.Fast);
+        foreach (var name in new[] { "Room 2", "Room 5", "Room 6", "Room 9" }) Arrive(name);
+        Assert.Equal(9, Tracker.CurrentRoomId);
+        _map.ExpectLook(MapLookMode.Find);
+        Tracker.OnRoomInfo(new RoomObservation { Name = "Room 6", Vnum = 106 });
+        Assert.Equal(6, Tracker.CurrentRoomId);
+    }
+
+    /// <summary>A step that fails brings no room, so one room fewer is passed over.</summary>
+    [Theory]
+    [InlineData(MapperMode.Follow)]
+    [InlineData(MapperMode.Map)]
+    public void A_fast_walk_with_failed_steps_leaves_the_first_look_answered(MapperMode mode)
+    {
+        _map.WalkMode = (int)WalkMode.Fast;
+        Tracker.Mode = mode;
+        Walk(WalkMode.Fast);
+        var failures = new MoveFailureDetector();
+        Arrive("Room 2");
+        for (var i = 0; i < 3; i++) failures.Process("You can't go that way.", Tracker);
+        Assert.Equal(9, Tracker.CurrentRoomId); // a Fast walk does not watch where it gets to
+        _map.ExpectLook(MapLookMode.Find);
+        Tracker.OnRoomInfo(new RoomObservation { Name = "Room 2", Vnum = 102 });
+        Assert.Equal(2, Tracker.CurrentRoomId);
+    }
+
+    /// <summary>A look asked for while the walk's rooms still arrive waits for its own: the rooms before it are the walk's.</summary>
+    [Fact]
+    public void A_late_room_of_a_fast_walk_does_not_answer_a_look()
+    {
+        _map.WalkMode = (int)WalkMode.Fast;
+        Tracker.Mode = MapperMode.Map;
+        Walk(WalkMode.Fast);
+        Arrive("Room 2");
+        Arrive("Room 5");
+        _map.ExpectLook(MapLookMode.Find);
+        Arrive("Room 6"); // still the walk's
+        Arrive("Room 9");
+        Assert.Equal(9, Tracker.CurrentRoomId);
+        Assert.Equal(MapLookMode.Find, Tracker.PendingLook);
     }
 
     [Fact]

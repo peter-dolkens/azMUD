@@ -216,6 +216,14 @@ internal static partial class CommandRegistrations
             return Flow.Normal;
         });
 
+        Reg("COUNTDOWN", Countdown);
+        Reg("UNCOUNTDOWN", c =>
+        {
+            // A name with spaces may go without braces.
+            if (Countdowns(c) is { } ui) ControlCountdown(c, ui, string.Join(' ', Enumerable.Range(0, c.Count).Select(c.Text)).Trim(), CountdownAction.Delete);
+            return Flow.Normal;
+        });
+
         // ------------------------------------------------------------------ cannot exist here
         const string wsh = "the Microsoft Script Control (Windows Script Host: VBScript, JScript) is a Windows-only ActiveX component; use #LUA or zScript";
         NotApplicable("SS", wsh);
@@ -224,6 +232,89 @@ internal static partial class CommandRegistrations
         NotApplicable("FTP", "not implemented in cMUD 3.34 either (its help says \"Not currently implemented in CMUD\")");
         NotApplicable("PLUGIN", "not implemented in cMUD 3.34 either (its help says \"Not currently implemented in CMUD\"); zMUD plugins were Windows DLL/COM objects");
         NotApplicable("TEST", "an undocumented internal cMUD developer command (no help article, no documented behaviour)");
+    }
+
+    /// <summary>
+    /// azMUD's #COUNTDOWN: a gauge that empties as its time runs out. <c>#COUNTDOWN name duration [commands] [place [left top]]</c>
+    /// makes or changes one and starts it, as #GAUGE and #ALARM do with an id that exists; <c>#COUNTDOWN name
+    /// start|pause|resume|stop|reset|delete</c> does what its menu does (start without the word); without arguments it lists them.
+    /// </summary>
+    private static Flow Countdown(CommandContext c)
+    {
+        if (Countdowns(c) is not { Countdowns: { } countdowns } ui) return Flow.Normal;
+        var name = c.Text(0).Trim();
+        if (name.Length == 0)
+        {
+            if (countdowns.Count == 0) c.Echo("No countdowns.");
+            foreach (var t in countdowns)
+                c.Echo($"{t.Name}: {CountdownDuration.Format(t.Remaining)} {t.State.ToString().ToLowerInvariant()} (duration {t.Duration}, {t.Place})");
+            return Flow.Normal;
+        }
+        var what = c.Text(1).Trim();
+        CountdownAction? action = what.ToLowerInvariant() switch
+        {
+            "" or "start" or "resume" => CountdownAction.Start,
+            "pause" => CountdownAction.Pause,
+            "stop" => CountdownAction.Stop,
+            "reset" => CountdownAction.Reset,
+            "delete" => CountdownAction.Delete,
+            _ => null,
+        };
+        if (action is { } press) ControlCountdown(c, ui, name, press);
+        else StartCountdown(c, ui, name, what);
+        return Flow.Normal;
+    }
+
+    /// <summary>The session's user interface when it can show countdowns, or null (after a warning).</summary>
+    private static IClientUi? Countdowns(CommandContext c)
+    {
+        if (c.Ui is { Countdowns: not null } ui) return ui;
+        c.Warn("the session has no window to show countdowns in");
+        return null;
+    }
+
+    private static void ControlCountdown(CommandContext c, IClientUi ui, string name, CountdownAction action)
+    {
+        if (name.Length == 0) c.Error("give the countdown's name");
+        else if (FindCountdown(ui, name) is null) c.Error($"there is no countdown \"{name}\"");
+        else if (!ui.ControlCountdown(name, action)) c.Error($"the duration of the countdown \"{name}\" can't be read");
+    }
+
+    private static CountdownInfo? FindCountdown(IClientUi? ui, string name) =>
+        ui?.Countdowns?.FirstOrDefault(t => string.Equals(t.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>#SUSPEND and #RESUME with the name of a countdown: holds a running one, or goes on with a held one. False when there is none.</summary>
+    internal static bool HoldCountdown(CommandContext c, string name, bool hold)
+    {
+        if (name.Trim().Length == 0 || FindCountdown(c.Ui, name) is not { } countdown) return false;
+        if (countdown.State == (hold ? CountdownState.Running : CountdownState.Paused))
+            c.Ui!.ControlCountdown(countdown.Name, hold ? CountdownAction.Pause : CountdownAction.Start);
+        return true;
+    }
+
+    /// <summary>Makes or changes a countdown and starts it: its duration, then the command's third to sixth arguments (commands, place, left, top).</summary>
+    private static void StartCountdown(CommandContext c, IClientUi ui, string name, string time)
+    {
+        // A duration as written, or a sum of seconds (@minutes*60).
+        if (!CountdownDuration.TryParse(time, out var duration)
+            && !(time.Length > 0 && CountdownDuration.TryParse(c.Engine.EvaluateExpression(time).AsString(), out duration)))
+        {
+            c.Error($"\"{time}\" is not a duration (120, 2:00, 00:02:00 or 2m)");
+            return;
+        }
+        CountdownPlace? place = null;
+        if (c.HasValue(3) || c.HasValue(4) || c.HasValue(5))
+        {
+            if (!CountdownPlace.TryParse(c.Text(3), Position(4), Position(5), out place, out var wrong))
+            {
+                c.Error(wrong);
+                return;
+            }
+        }
+        if (!ui.StartCountdown(name, duration, c.HasValue(2) ? c.Stored(2) : null, place))
+            c.Error($"there are too many countdowns to add \"{name}\": delete some with #UNCOUNTDOWN");
+
+        double? Position(int i) => c.HasValue(i) ? c.Expr(i).AsDouble() : null;
     }
 
     /// <summary>Raises the <see cref="ZScriptEvents.Ui"/> fallback event (no user interface).</summary>

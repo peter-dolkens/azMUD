@@ -81,8 +81,10 @@ This sends `kill mound` ten times, the same as `#REPEAT 10 {kill mound}`. See [[
 ### Unknown commands
 
 A word that starts with `#` and is not a command is reported as an error (`Unknown command #FROBNICATE`) and is never sent to
-the MUD. The same is true for commands that cannot work on this platform, such as [[#DDE]]. Either way azMUD tells you
-once per command name and carries on with the script.
+the MUD. As in cMUD, none of the line or script it is in runs.
+
+Commands that cannot work on this platform, such as [[#DDE]], are different: azMUD tells you once per command name and
+carries on with the script.
 
 ## Arguments
 
@@ -196,7 +198,7 @@ restore), and `#DEFAULT {xx$}` sets the third one to `$`.
     with the standard characters, so a script written for one profile works in any other. Write stored scripts with `#`, `;`,
     `@` and `%`, whatever the command line uses.
 
-Position 10 of [[#DEFAULT]] sets the class character of the command line (`@Class/name`). Stored scripts always use `/`.
+Position 11 of [[#DEFAULT]] sets the class character of the command line (`@Class/name`). Stored scripts always use `/`.
 
 ## The smart command line
 

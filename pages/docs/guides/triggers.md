@@ -225,9 +225,11 @@ Heal at low hit points, using a prompt:
 Log in when the MUD asks (azMUD's AutoLog can set this up for you):
 
 ```
-#TRIGGER {^Username:} {#CH}
-#TRIGGER {^Password:} {#PW}
+#TRIGGER {^Username:} {#CH} "" "prompt|nocr"
+#TRIGGER {^Password:} {#PW} "" "prompt|nocr"
 ```
+
+These lines are prompts, so the triggers need the `prompt` option.
 
 Count kills in a variable:
 

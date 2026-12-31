@@ -4,6 +4,8 @@ A **session** is a saved connection: a name, a host and port, and everything you
 
 ## Try the Demo World
 
+The first time azMUD starts, it shows a [splash screen](preferences.md#the-splash-screen) and asks which [app icon](preferences.md#the-app-icon) you want. After that you are in the sessions list.
+
 azMUD creates a session called **Demo World** the first time it runs. It is a small made-up MUD built into the program, so it needs no network and no account. It is a safe place to try the command line, scrollback, find and the package editor.
 
 1. In the sessions list, select **Demo World**.
@@ -23,7 +25,7 @@ azMUD creates a session called **Demo World** the first time it runs. It is a sm
     | **Name** | Whatever you want to call it. azMUD names the session's folder after it. |
     | **Host** | The MUD's address, for example `mud.example.com`. |
     | **Port** | The MUD's telnet port. |
-    | **Encoding** | Leave it as it is unless the MUD uses a different character set. |
+    | **Encoding** | Leave it as `utf-8` unless the MUD uses a different character set, for example `gb18030` for Chinese MUDs. |
     | **Character** | Your character's name (optional; see [Logging in](#logging-in)). |
     | **Password** | Your password (optional). |
 
@@ -70,7 +72,11 @@ You do not have to work out the prompts yourself:
 
 - If you leave **Character** and **Password** blank, azMUD watches your next login, and from your second connection on it offers to remember it. Its message in the output says "azMUD saw you log in as ..." with a link to set it up now.
 - **Detect My Next Login** in the session's details starts that watch on the very next connection.
-- **Options › Set Up Auto-Login…** opens the same wizard at any time. There you check the prompt patterns, the character and the password, then choose **Create**, **Not now** or **Never for this session**.
+- **Options › Set Up Auto-Login…** does the same from an open session. If azMUD has seen this connection's login, the wizard opens straight away. Otherwise it opens after azMUD has watched you log in.
+
+In the wizard you check the prompt patterns, the character and the password, then choose **Create**, **Not now** or **Never for this session**.
+
+If the session already has a character and a password, **Set Up Auto-Login…** asks you to clear them in the sessions list first. To change only the prompts azMUD answers, open **View › Triggers** and edit the triggers in the **AutoLog** class.
 
 Auto-login switches itself off after you have typed five command lines, so your password can never be sent into the game by accident. It is on again at the next connection.
 

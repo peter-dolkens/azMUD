@@ -614,6 +614,7 @@ internal static partial class CommandRegistrations
                 tc.Suspend(t);
                 break;
             case null:
+                if (HoldCountdown(c, id, hold: true)) return Flow.Normal; // azMUD's #COUNTDOWN, after everything cMUD has
                 c.Warn($"no alarm, trigger or thread named \"{id}\"");
                 break;
         }
@@ -649,6 +650,9 @@ internal static partial class CommandRegistrations
                 break;
             case Trigger t when c.Host.TriggerControl is { } tc:
                 tc.Resume(t);
+                break;
+            case null:
+                HoldCountdown(c, id, hold: false);
                 break;
         }
         return Flow.Normal;

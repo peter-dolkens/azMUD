@@ -42,6 +42,8 @@ Three things to remember:
 | `{one\|two}` | one of the listed strings |
 | `{^text}` | does not match `text` |
 | `&nn` | exactly `nn` characters of anything |
+| `%1` to `%99` | any text, at least one character, captured as that number (TinTin style): `{%1 follows you}` puts the name in `%1` |
+| `${name}` | the value of the local variable `$name` of the script that creates the trigger, written into the pattern once |
 | `^` | the start of the line |
 | `$` | the end of the line. A pattern of `$` alone matches a blank line. |
 | `~c` | the character `c`, whatever it is: `~*`, `~[`, `~(`, `~~` |
@@ -86,7 +88,8 @@ on, numbered by counting `(` from the left:
 #TRIGGER {^(%w) tells you '(*)'} {#ECHO %1 said: %2}
 ```
 
-On `Zugg tells you 'hello there'`, `%1` is `Zugg` and `%2` is `hello there`. `%0` is the whole matched text.
+On `Zugg tells you 'hello there'`, `%1` is `Zugg` and `%2` is `hello there`. `%0` is all the captures joined
+with spaces (`Zugg hello there`), and is empty when the pattern has no parentheses. [[%line]] is the whole line.
 
 Groups can nest. In `((%w) (%d))` on `abc 12`, `%1` is `abc 12`, `%2` is `abc` and `%3` is `12`.
 

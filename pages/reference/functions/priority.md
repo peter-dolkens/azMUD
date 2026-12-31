@@ -19,7 +19,7 @@ Settings are tried in order of priority. `%priority` returns the priority of a s
 ## Details
 
 - Returns the priority the setting had before the call. When you set a value, the result is the old priority.
-- Returns an empty string when no setting has that name.
+- Returns -1 when no setting has that name.
 - Without `type`, the search looks at triggers first, then the other kinds, and uses the first match.
 
 ## Examples

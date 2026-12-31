@@ -67,6 +67,12 @@ public sealed class MapPreferences
     /// <summary>Snap to Grid (<c>Snap</c>): dragged rooms, new rooms and bends snap to the zone's grid.</summary>
     public bool Snap { get; set; } = true;
 
+    /// <summary>
+    /// The zone list's Flat view (<c>FlatZone</c>): all zones in one list by name; off, a zone's sub-zones
+    /// (<see cref="MapZone.ParentId"/>) are listed under it.
+    /// </summary>
+    public bool FlatZone { get; set; }
+
     /// <summary>Drag to Select rooms (<c>DragSelect</c>): dragging on empty map space selects (off: it scrolls the map).</summary>
     public bool DragSelect { get; set; } = true;
     public int GridInc { get; set; }
@@ -162,6 +168,13 @@ public sealed class MapPreferences
     public CmudColor RealVnumColor { get; set; } = new(8421504);
 
     /// <summary>
+    /// Appearance › Map style (azMUD's own key <c>ClassicLook</c>): on, the map is drawn as cMUD and zMUD draw it, rooms with
+    /// a raised 1-pixel edge (<see cref="HighlightColor"/>, <see cref="DimColor"/>) and links as crisp 1-pixel lines; off,
+    /// azMUD's own look (outlined rooms, smooth links that thicken with the zoom).
+    /// </summary>
+    public bool ClassicLook { get; set; } = true;
+
+    /// <summary>
     /// Interface › Hint (<c>RoomHint</c>): the room tooltip; <c>&lt;name&gt;</c>, <c>&lt;id&gt;</c>, <c>&lt;vnum&gt;</c>,
     /// <c>&lt;x&gt;</c>, <c>&lt;y&gt;</c>, <c>\n</c>, @vars, %funcs (<see cref="RoomHintTemplate"/>). Empty: azMUD's own tooltip.
     /// </summary>
@@ -199,7 +212,10 @@ public sealed class MapPreferences
     public CmudColor AboveColor { get; set; } = new(12632256);
     public CmudColor BelowColor { get; set; } = new(12632256);
     public CmudColor GridColor { get; set; } = new(12632256);
+    /// <summary>The light (top and left) edge of rooms (<c>HighlightColor</c>, Windows' button highlight).</summary>
     public CmudColor HighlightColor { get; set; } = new(-16777196);
+
+    /// <summary>The dark (bottom and right) edge of rooms (<c>DimColor</c>, Windows' button shadow).</summary>
     public CmudColor DimColor { get; set; } = new(-16777200);
     public int MapHue { get; set; } = -1;
 
@@ -289,6 +305,7 @@ public sealed class MapPreferences
         p.ShowGrid = B("Options.ShowGrid", p.ShowGrid);
         p.Snap = B("Options.Snap", p.Snap);
         p.DragSelect = B("Options.DragSelect", p.DragSelect);
+        p.FlatZone = B("Options.FlatZone", p.FlatZone);
         p.GridInc = I("Options.GridInc", p.GridInc);
         p.GridIncY = I("Options.GridIncY", p.GridIncY);
         p.UseRoomName = B("Options.UseRoomName", p.UseRoomName);
@@ -315,6 +332,7 @@ public sealed class MapPreferences
         p.DrawPaused = B("Options.DrawPaused", p.DrawPaused);
         p.TrackWindow = B("Options.TrackWindow", p.TrackWindow);
         p.ColorRoomsWithoutRealVnum = B("Options.ColorvNum", p.ColorRoomsWithoutRealVnum);
+        p.ClassicLook = B("Options.ClassicLook", p.ClassicLook);
         p.RealVnumColor = C("Options.RealCol", p.RealVnumColor);
         p.RoomHint = S("Options.RoomHint", p.RoomHint);
         p.FontName = S("Options.FontName", p.FontName);
@@ -360,6 +378,7 @@ public sealed class MapPreferences
             ["Options.ShowGrid"] = B(ShowGrid),
             ["Options.Snap"] = B(Snap),
             ["Options.DragSelect"] = B(DragSelect),
+            ["Options.FlatZone"] = B(FlatZone),
             ["Options.GridInc"] = I(GridInc),
             ["Options.GridIncY"] = I(GridIncY),
             ["Options.UseRoomName"] = B(UseRoomName),
@@ -386,6 +405,7 @@ public sealed class MapPreferences
             ["Options.DrawPaused"] = B(DrawPaused),
             ["Options.TrackWindow"] = B(TrackWindow),
             ["Options.ColorvNum"] = B(ColorRoomsWithoutRealVnum),
+            ["Options.ClassicLook"] = B(ClassicLook),
             ["Options.RealCol"] = I(RealVnumColor.Value),
             ["Options.RoomHint"] = RoomHint,
             ["Options.FontName"] = FontName,

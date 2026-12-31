@@ -1,6 +1,7 @@
 using AzMud.Core.Model;
 using AzMud.Core.Scripting;
 using AzMud.Core.Text;
+using AzMud.ZScript.Commands;
 
 namespace AzMud.ZScript.Tests;
 
@@ -26,6 +27,91 @@ public sealed class UiCommandTests : ScriptTestBase, IDisposable
         host.Engine = engine;
         engine.Initialize(host);
         return engine;
+    }
+
+    // ================================================================== countdowns (azMUD's)
+
+    [Fact]
+    public void Countdown_MakesAndControls()
+    {
+        var ui = UseUi();
+        ui.Timers = [];
+        SetVar("mins", "5");
+        SetVar("time", "2:30");
+        SetVar("bar", "2");
+        Run("#COUNTDOWN {Ice Shield} 00:02:00 {#ECHO down} {Chat}");
+        Run("#COUNTDOWN Food {@mins*60}");
+        Run("#COUNTDOWN Bash @time {} @bar");
+        Run("#COUNTDOWN Kick 30 {} 0 10 200;#COUNTDOWN Trip 30 {} 1 (@mins*4) 3;#COUNTDOWN Rest 30 {} statusbar");
+        Assert.Equal(["start Ice Shield 120 #ECHO down window Chat", "start Food 300 - -", "start Bash 150 - button bar 2",
+            "start Kick 30 - over the output at 10, 200", "start Trip 30 - button bar 1 at 20, 3", "start Rest 30 - status bar"], ui.TimerCalls);
+        ui.TimerCalls.Clear();
+        Run("#COUNTDOWN Food;#COUNTDOWN Food start;#COUNTDOWN Food resume;#COUNTDOWN {ice shield} pause;#COUNTDOWN Food stop;#COUNTDOWN Food reset;#COUNTDOWN Food delete;#UNCOUNTDOWN {Ice Shield};#UNCOUNTDOWN Ice Shield");
+        Assert.Equal(["Start Food", "Start Food", "Start Food", "Pause ice shield", "Stop Food", "Reset Food", "Delete Food", "Delete Ice Shield", "Delete Ice Shield"], ui.TimerCalls);
+        AssertNoErrors();
+        var list = EchoOf("#COUNTDOWN");
+        Assert.Contains("Food: 05:00 running (duration 05:00, status bar)", list);
+        Assert.Contains("Kick: 00:30 running (duration 00:30, over the output at 10, 200)", list);
+        Run("#VAR bare %countdown(ICE SHIELD);#VAR quoted %countdown(\"Ice Shield\");#IF (%countdown(\"Ice Shield\") > 100) {#VAR long 1}");
+        Assert.Equal(("120", "120", "1"), (Var("bare"), Var("quoted"), Var("long")));
+        Assert.Equal("-1", EvalText("%countdown(nothing)"));
+        Run("#CALL %countdown(Food, -5)"); // no less than nothing
+        Assert.Equal("left Food 0", ui.TimerCalls[^1]);
+    }
+
+    private static CountdownInfo Info(string name, CountdownState state) => new(name, state, TimeSpan.FromSeconds(30), "1:00", CountdownPlace.StatusBar);
+
+    [Fact]
+    public void SuspendAndResume_HoldACountdown_ButCmudsOwnThingsComeFirst()
+    {
+        var ui = UseUi();
+        ui.Timers = [Info("Shield", CountdownState.Running), Info("Held", CountdownState.Paused), Info("Still", CountdownState.Stopped), Info("Chore", CountdownState.Running)];
+        Run("#SUSPEND shield;#SUSPEND Held;#SUSPEND Still");
+        Assert.Equal(["Pause Shield"], ui.TimerCalls); // only a running one is held
+        Run("#RESUME held;#RESUME Shield;#RESUME Still");
+        Assert.Equal(["Pause Shield", "Start Held"], ui.TimerCalls); // only a held one goes on
+        ui.TimerCalls.Clear();
+        Run("#ALARM Chore {*30:00} {#NOOP};#SUSPEND Chore;#RESUME Chore;#RESUME");
+        Assert.Empty(ui.TimerCalls);
+        AssertNoErrors();
+    }
+
+    [Theory]
+    [InlineData("#COUNTDOWN Bad never", "is not a duration")]
+    [InlineData("#COUNTDOWN Bad 0", "is not a duration")]
+    [InlineData("#COUNTDOWN Bad 60 {} 5", "there is no button bar 5")]
+    [InlineData("#COUNTDOWN Bad 60 {} Chat 10 20", "a position needs a button bar")]
+    [InlineData("#COUNTDOWN Nobody pause", "there is no countdown \"Nobody\"")]
+    [InlineData("#UNCOUNTDOWN Nobody", "there is no countdown \"Nobody\"")]
+    [InlineData("#UNCOUNTDOWN", "")]
+    [InlineData("#COUNTDOWN Third 60", "too many countdowns")]
+    public void Countdown_SaysWhatIsWrong(string script, string error)
+    {
+        var ui = UseUi();
+        ui.Timers = [Info("One", CountdownState.Stopped), Info("Two", CountdownState.Stopped)];
+        ui.MaxTimers = 2;
+        Run(script);
+        Assert.Contains(Host.Errors, e => e.Contains(error));
+        Assert.Equal(2, ui.Timers.Count);
+    }
+
+    [Fact]
+    public void Countdowns_WithoutAWindow_AreNotThere()
+    {
+        Run("#COUNTDOWN Shield 60;#COUNTDOWN;#UNCOUNTDOWN Shield"); // no user interface at all
+        Assert.Equal("-1", EvalText("%countdown(Shield)"));
+        var ui = UseUi(); // one that has no countdowns
+        Run("#COUNTDOWN Shield 60");
+        Assert.Empty(ui.TimerCalls);
+    }
+
+    [Fact]
+    public void Countdown_LeavesCmudsCommandsAlone()
+    {
+        Assert.Equal("STOP", CommandTable.Resolve("STO")!.Name);
+        Assert.Equal("TIMER", CommandTable.Resolve("TI")!.Name);
+        foreach (var part in new[] { "COUNTDOW", "UNCOUNTDOW", "UNCO", "SETTIMER", "PAUSETIMER" })
+            Assert.False(CommandTable.Resolve(part) is { IsExtension: true }, part);
     }
 
     // ================================================================== history

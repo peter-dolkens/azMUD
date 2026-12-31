@@ -19,7 +19,8 @@ when classes held only triggers.)
 
 ## Details
 
-- Returns `1` when the setting is enabled, `0` when it is disabled, and `-1` when no such setting exists.
+- Returns `1` when the setting is enabled and `0` when it is disabled.
+- When no such setting exists, returns `-1`, or an empty string when you gave a `type`.
 - A setting counts as disabled when it is turned off itself or when its class is turned off.
 - Do not confuse the function `%trigger(name)` with the variable `%trigger` (no parentheses), which holds the line that
   fired the last trigger.

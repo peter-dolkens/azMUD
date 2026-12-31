@@ -17,6 +17,6 @@ trigger on the MUD's name prompt.
 ## Examples
 
 ```
-#TRIGGER {^Username:} {#CHARACTER}
+#TRIGGER {^Username:} {#CHARACTER} "" "prompt|nocr"
 ```
 Answers the login prompt with the character name.

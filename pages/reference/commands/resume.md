@@ -3,7 +3,7 @@ summary: "Resumes a suspended alarm, wait trigger or thread."
 syntax:
   - "#RESUME [id]"
 categories: [Triggers and events, Threads]
-related: ["#SUSPEND", "#ALARM", "#THREAD", "#WAIT", "#SIGNAL"]
+related: ["#SUSPEND", "#COUNTDOWN", "#ALARM", "#THREAD", "#WAIT", "#SIGNAL"]
 ---
 
 `#RESUME` lets something that [[#SUSPEND]] paused carry on: an alarm, a trigger waiting for a time, or a thread.
@@ -12,7 +12,7 @@ related: ["#SUSPEND", "#ALARM", "#THREAD", "#WAIT", "#SIGNAL"]
 
 | Parameter | Description |
 |---|---|
-| `id` | Optional. The name of the alarm or trigger, or its pattern, or the name or number of a thread. Without it, the last trigger or alarm that was suspended is resumed. |
+| `id` | Optional. The name of the alarm or trigger, or its pattern, the name or number of a thread, or the name of a paused [[#COUNTDOWN]]. Without it, the last trigger or alarm that was suspended is resumed. |
 
 ## Details
 
@@ -30,4 +30,4 @@ The alarm `ex` is suspended at once and resumed four seconds later, so the messa
 
 ## Differences from cMUD
 
-None.
+- The names of countdowns, which are azMUD's own.

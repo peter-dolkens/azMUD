@@ -18,7 +18,7 @@ related: ["%begins", "%pos", "%right", "%rightback"]
 ## Details
 
 - Returns 1 when it does and 0 when it does not.
-- The comparison ignores case.
+- Upper and lower case are different: a string that ends with `ORC` does not end with `orc`.
 - An empty `suffix` always matches.
 
 ## Examples

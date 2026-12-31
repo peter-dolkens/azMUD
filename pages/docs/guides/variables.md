@@ -53,7 +53,7 @@ a list depending on how you use it.
 | **Record** | A database variable: keys and values, like `hp=120\|mana=80`. Read a key as `@char.hp`. |
 | **Expression** | azMUD's own: an expression worked out each time the variable is read. |
 | **Json** | JSON text, such as data from the MUD. |
-| **ExpandedString** | cMUD's "String (expanded)": `@variables`, `%functions` and parameters in the value are worked out each time it is read. |
+| **ExpandedString** | cMUD's "String (expanded)": `@variables`, `%functions` and parameters in the value are replaced each time it is read, and nothing is calculated. `#VAR name {value}` makes this type. |
 
 [[%vartype]] reads or changes a variable's type from a script.
 
@@ -105,7 +105,9 @@ On the command line, locals last for that one line.
 ## Functions from variables
 
 A **Function** setting is called as `@name(args)` and returns its result with `#RETURN` (zScript) or `return` (Lua).
-From a script, [[#VARFUNC]] defines a function that is an expression: `#VARFUNC MySum($a,$b) {$a+$b}`.
+From a script, [[#VARFUNC]] defines a function that is an expression: `#VARFUNC MySum($a,$b) {$a+$b}`. In a calculation
+it gives the sum: `#EVALUATE @MySum(2,3)` shows 5. In text it is not worked out: `#SHOW @MySum(2,3)` shows `2+3`. For a
+function you use in text, write `{%eval($a+$b)}`.
 
 ## Removing and listing
 

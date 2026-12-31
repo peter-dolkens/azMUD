@@ -37,6 +37,7 @@ Reference them from a page as
 | `preferences-scripting.png` | Preferences › Scripting, special characters |
 | `button-bar.png` | Buttons on the session's button bar |
 | `status-gauges.png` | A status bar and gauges driven by #STATUS / #GAUGE |
+| `countdowns.png` | Countdowns on the status bar (one paused), on button bar 1 and at the top of the Chat window |
 | `named-windows.png` | Named windows (#WIN) capturing chat, docked beside the output |
 | `script-prompt.png` | A #PROMPT dialog |
 | `debugger.png` | The script debugger with a trace |

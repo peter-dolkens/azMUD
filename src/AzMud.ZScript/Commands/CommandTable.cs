@@ -24,6 +24,11 @@ internal static partial class CommandTable
         Add(new CommandInfo("ELSEIF", "ELSEIF", [(ParamKind.Boolean, false), (ParamKind.Command, false)], '-') { IsExtension = true });
         Add(new CommandInfo("GMCP", "GMCP", [(ParamKind.String, false), (ParamKind.String, true)], '-') { IsExtension = true });
         Add(new CommandInfo("CLAUDE", "CLAUDE", [(ParamKind.String, true)], '-') { IsExtension = true });
+        Add(new CommandInfo("COUNTDOWN", "COUNTDOWN", [(ParamKind.String, true), (ParamKind.String, true), (ParamKind.CommandStore, true), (ParamKind.WindowName, true),
+            (ParamKind.Expression, true), (ParamKind.Expression, true)], '-') { IsExtension = true });
+        Add(new CommandInfo("UNCOUNTDOWN", "UNCOUNTDOWN", [(ParamKind.String, false)], '-') { IsExtension = true });
+        // Its whole name is its shortest form, so #FIN and #FIND stay cMUD's #FIND.
+        Add(new CommandInfo("FINDLIKE", "FINDLIKE", [], '-') { IsExtension = true });
         Add(new CommandInfo("RUN", "RUN", [(ParamKind.Name, false), (ParamKind.String, true)], '-') { IsExtension = true });
         Add(new CommandInfo("ROOMKIND", "ROOMKIND", [(ParamKind.String, true), (ParamKind.String, true), (ParamKind.Expression, true)], '-') { IsExtension = true });
         Add(new CommandInfo("UNROOMKIND", "UNROOMKIND", [(ParamKind.String, false)], '-') { IsExtension = true });

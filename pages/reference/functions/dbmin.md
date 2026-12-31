@@ -21,7 +21,7 @@ becomes the current record, so you can read its other keys at once.
 - Returns the smallest value. Numbers are compared as numbers, so 9 is smaller than 10.
 - Records with an empty value in the column are skipped.
 - Sets the current record (`%rec`) to the record that holds the value. If two records tie, the first one wins.
-- Returns an empty value when no record has a value in the column.
+- Returns an empty value when no record has a value in the column, or when no database is open.
 
 ## Examples
 

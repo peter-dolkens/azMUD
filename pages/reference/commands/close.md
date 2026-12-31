@@ -18,6 +18,7 @@ related: ["#FILE", "#ERASE", "#WRITE", "#MAKEWINDOW"]
 
 ## Details
 
+- Closing an open file shows `Closed <file> on file 1`, with the slot's number.
 - A number always means a file, so a window cannot be closed by a numeric name.
 
 ## Examples

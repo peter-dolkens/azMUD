@@ -4,6 +4,7 @@ using AzMud.App.Session;
 using AzMud.Client;
 using AzMud.Client.Mxp;
 using AzMud.Core.Model;
+using AzMud.Core.Scripting;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -207,10 +208,34 @@ public sealed partial class SessionViewModel
                         else bars[(ButtonAppearance.BarNumber(b) ?? 1) - 1].Add(item);
                         break;
                 }
-        for (var i = 0; i < ButtonBars.Count; i++) ButtonBars[i].SetItems(bars[i]);
-        FloatingButtons.SetItems(floating);
-        OnPropertyChanged(nameof(HasButtons));
+        _barSettings = [floating, .. bars];
+        FillButtonBars();
         if (gauges) ScheduleStatusRefresh();
+    }
+
+    /// <summary>The buttons and gauges of the settings: those floating over the output, then those of bars 1 to 4.</summary>
+    private IReadOnlyList<List<object>> _barSettings = [[], [], [], [], []];
+
+    /// <summary>The countdowns the bars show now, and where.</summary>
+    private List<(CountdownViewModel Countdown, CountdownPlace Place)> _barCountdowns = [];
+
+    /// <summary>Fills the bars: the settings' buttons and gauges, then the countdowns placed there.</summary>
+    private void FillButtonBars()
+    {
+        _barCountdowns = CountdownsOnBars();
+        foreach (var bar in AllButtonBars)
+            bar.SetItems(_barSettings[bar.Number].Concat(_barCountdowns.Where(c => c.Place.Bar == bar.Number).Select(c => c.Countdown)));
+        OnPropertyChanged(nameof(HasButtons));
+    }
+
+    private List<(CountdownViewModel Countdown, CountdownPlace Place)> CountdownsOnBars() =>
+        Countdowns.Where(c => c.Place.Bar is not null).Select(c => (c, c.Place)).ToList();
+
+    /// <summary>Shows the countdowns placed on the status bar and the button bars there; does nothing when they are.</summary>
+    private void ShowBarCountdowns()
+    {
+        StatusStrip.SetCountdowns(Countdowns.Where(c => c.Place.IsStatusBar).ToList());
+        if (!CountdownsOnBars().SequenceEqual(_barCountdowns)) FillButtonBars();
     }
 
     /// <summary>Layout › Lock Buttons (the shell's, for every tab): off, the buttons are dragged to new places rather than clicked.</summary>
@@ -223,11 +248,19 @@ public sealed partial class SessionViewModel
     /// A button dragged while unlocked was dropped on <paramref name="target"/> (a bar, or the output for bar 0) at
     /// <paramref name="left"/>, <paramref name="top"/>: its Toolbar, Auto Position (off), Left and Top are set in the setting
     /// and saved at once, as cMUD does (a drop is the explicit action; there is no Save to wait for outside the package
-    /// editor, which shows the change as made outside it). A button in a loaded package is written back to the package.
+    /// editor, which shows the change as made outside it). A countdown is kept with the session's countdowns. A button in a loaded package is written back to the package.
     /// </summary>
-    internal void MoveButton(ButtonBarItemViewModel item, ButtonBarViewModel target, double left, double top)
+    internal void MoveButton(IBarPlaced item, ButtonBarViewModel target, double left, double top)
     {
-        var button = item.Model;
+        if (item is CountdownViewModel countdown)
+        {
+            countdown.Place = new CountdownPlace(target.Number, "", left, top);
+            ShowBarCountdowns();
+            SaveCountdowns();
+            StatusText = $"Countdown {countdown.Name} moved {(target.IsFloating ? "" : "to ")}{countdown.Place}.";
+            return;
+        }
+        if (item is not ButtonBarItemViewModel { Model: var button }) return;
         if ((ButtonAppearance.Toolbar(button) ?? 1) != target.Number) ButtonAppearance.SetToolbar(button, target.Number);
         ButtonAppearance.SetPosition(button, left, top);
         OnSettingsChanged(button);

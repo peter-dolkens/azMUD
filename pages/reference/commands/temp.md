@@ -28,6 +28,7 @@ See [[#TRIGGER]] for the parameters: `id`, `pattern`, `commands`, `class` and `o
 Casts the spell again, once, if it fails.
 
 ```
-#ALIAS hunt {#TEMP {%1 arrives} {kill %1}}
+#ALIAS hunt {$who=%1;#TEMP {^${who} arrives} {kill %%1}}
 ```
-An alias: `hunt orc` sets a trigger that attacks when the orc comes.
+An alias: `hunt orc` sets a trigger that attacks when the orc comes. `%%1` is the alias's argument; `%1` would be the
+trigger's own.

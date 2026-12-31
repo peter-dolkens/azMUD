@@ -12,7 +12,7 @@ related: ["%isvalue", "%delkey", "%addkey", "%dbkey", "%numkeys"]
 
 | Parameter | Description |
 |---|---|
-| `record` | The record: a variable or literal record, or the number of a database record such as `1sa`. |
+| `record` | The record: a variable (`@Char`, or its name, `Char`), a literal record, or the number of a database record such as `1sa`. |
 | `key` | The key to look for. Case does not matter. |
 
 ## Details
@@ -24,7 +24,7 @@ related: ["%isvalue", "%delkey", "%addkey", "%dbkey", "%numkeys"]
 ## Examples
 
 ```
-#IF (%iskey(@Char, "Level")) {#SHOW level %item(@Char, %iskey(@Char, "Level"))}
+#IF (%iskey(@Char, "Level")) {#SHOW level %db(@Char, "Level")}
 ```
 Shows the value of the `Level` key when the record has one.
 

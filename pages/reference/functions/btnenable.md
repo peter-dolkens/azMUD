@@ -19,7 +19,7 @@ when clicked. It is not the same as disabling the class the button is in, which 
 ## Details
 
 - Returns 1 when the button is enabled and 0 when it is disabled, after any change.
-- Returns 0 when there is no such button.
+- Returns an empty string when there is no such button.
 
 ## Examples
 

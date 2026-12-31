@@ -720,7 +720,8 @@ public sealed class SessionLayout : ObservableObject
         window.PropertyChanged += OnNamedWindowPropertyChanged;
         if (_suppress > 0 || _frozen) return;
         // A new window (#WIN, #CAPTURE, MXP <DEST>): docked at its home, or floating where it was when it was closed.
-        if (_floatingWhenClosed.Remove(id, out var bounds)) OpenFloating(tool, bounds);
+        if (_floatingWhenClosed.Remove(id, out var bounds))
+            OpenFloating(tool, bounds, focus: window.Timers.Count == 0); // a trigger may start a countdown while the user types
         else PlaceDocked(tool, DockedHome(tool), activateIfFirst: true);
         if (window.IsHidden) HideTool(tool);
         RaiseChanged();
@@ -916,26 +917,22 @@ public sealed class SessionLayout : ObservableObject
         if (!activateIfFirst || dock.ActiveDockable is null) dock.ActiveDockable = tool;
     }
 
-    private void OpenFloating(SessionTool tool, WindowBounds bounds)
+    private void OpenFloating(SessionTool tool, WindowBounds bounds, bool focus = true)
     {
         if (!HasContent(tool)) return;
         if (Locate(tool) is { } location) RemoveFromLayout(tool, location);
         if (tool.OriginalOwner is not null) tool.OriginalOwner = null;
         var window = Factory.CreateWindowFrom(tool);
         if (window is null) return;
-        // Dock copies the old dock's id and header mode to the window's dock: it is a plain tool dock.
-        if (window.Layout?.VisibleDockables?.FirstOrDefault() is IToolDock floatingDock)
-        {
-            floatingDock.Id = "";
-            floatingDock.GripMode = GripMode.Visible;
-        }
+        // Dock copies the old dock's id to the window's dock: it is a plain tool dock.
+        if (window.Layout?.VisibleDockables?.FirstOrDefault() is IToolDock floatingDock) floatingDock.Id = "";
         var size = bounds.HasSize ? bounds : DefaultFloatBounds(tool);
         window.X = bounds.HasPosition ? bounds.X : double.NaN;
         window.Y = bounds.HasPosition ? bounds.Y : double.NaN;
         window.Width = size.Width;
         window.Height = size.Height;
         window.Topmost = bounds.StayOnTop;
-        if (window is SessionDockWindow sessionWindow) sessionWindow.Opacity = bounds.Opacity ?? 1;
+        if (window is SessionDockWindow sessionWindow) (sessionWindow.Opacity, sessionWindow.OpensInactive) = (bounds.Opacity ?? 1, !focus);
         Factory.AddWindow(Root, window);
         window.Present(false);
         if (window.Layout is { } layout) Factory.SetFocusedDockable(layout, tool);
@@ -1141,7 +1138,7 @@ public sealed class SessionLayout : ObservableObject
         return split;
     }
 
-    /// <summary>A tool dock; the home docks (<see cref="DockIds"/>) get their edge, share and, for the strips, size limits.</summary>
+    /// <summary>A tool dock; the home docks (<see cref="DockIds"/>) get their edge, share and, for the status window, a least width.</summary>
     private IToolDock NewToolDock(string? id, string? alignment)
     {
         var dock = Factory.CreateToolDock();
@@ -1164,12 +1161,11 @@ public sealed class SessionLayout : ObservableObject
                 dock.Alignment = Alignment.Top;
                 dock.Proportion = 0.4;
                 break;
+            // The status strip and the button bars are as thick as their content while they are alone in their dock
+            // (Controls/DockSplitPanel); the share is for when they are not.
             case DockIds.StatusStrip:
                 dock.Alignment = Alignment.Bottom;
                 dock.Proportion = 0.05;
-                dock.MinHeight = 28;
-                dock.MaxHeight = 120;
-                dock.GripMode = GripMode.AutoHide;
                 break;
             case DockIds.StatusWindow:
                 dock.Alignment = Alignment.Right;
@@ -1178,20 +1174,15 @@ public sealed class SessionLayout : ObservableObject
                 break;
             case var bar when DockIds.IsButtonBar(bar):
                 var edge = EdgeOf(bar!);
-                dock.GripMode = GripMode.AutoHide;
                 if (edge is ButtonBarEdge.Left or ButtonBarEdge.Right)
                 {
                     dock.Alignment = edge == ButtonBarEdge.Left ? Alignment.Left : Alignment.Right;
                     dock.Proportion = 0.08;
-                    dock.MinWidth = 44;
-                    dock.MaxWidth = 280;
                 }
                 else
                 {
                     dock.Alignment = edge == ButtonBarEdge.Bottom ? Alignment.Bottom : Alignment.Top;
                     dock.Proportion = 0.06;
-                    dock.MinHeight = 36;
-                    dock.MaxHeight = 160;
                 }
                 break;
             default:

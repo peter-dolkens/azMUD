@@ -20,9 +20,22 @@ public enum ButtonBarEdge
     None,
 }
 
+/// <summary>What a bar can hold at a place of its own, and what is dragged there while the buttons are unlocked: a button or a countdown.</summary>
+public interface IBarPlaced
+{
+    string Caption { get; }
+
+    /// <summary>After the one before it, rather than at <see cref="Left"/> and <see cref="Top"/>.</summary>
+    bool IsAutoPosition { get; }
+
+    double Left { get; }
+
+    double Top { get; }
+}
+
 /// <summary>
 /// One of a session's four button bars (cMUD: "each CMUD window has four button bars that can be positioned on the
-/// different edges of the window"): its buttons and gauges in order, grouped into stacks (a stacked button goes under
+/// different edges of the window"): its buttons, gauges and countdowns in order, grouped into stacks (a stacked button goes under
 /// the previous one) and split into the ones after the previous button and the right-aligned ones. Shown as a dock strip
 /// (<c>ButtonBarTool</c>) or, with <c>ButtonBarStyle</c> fixed, on the output's edge. Buttons with Auto Position off are
 /// at their Left and Top on the bar (<see cref="Positioned"/>). Bar 0 is cMUD's free-floating buttons (Toolbar 0),
@@ -47,7 +60,7 @@ public sealed partial class ButtonBarViewModel(int number) : ViewModelBase
     public ObservableCollection<ButtonStackViewModel> EndStacks { get; } = [];
 
     /// <summary>The buttons with Auto Position off, at their Left and Top (pixels from the bar's, or the output's, top left).</summary>
-    public ObservableCollection<ButtonBarItemViewModel> Positioned { get; } = [];
+    public ObservableCollection<IBarPlaced> Positioned { get; } = [];
 
     /// <summary>The buttons can be dragged to new places (cMUD's Lock Buttons off).</summary>
     [ObservableProperty] public partial bool IsUnlocked { get; set; }
@@ -56,10 +69,10 @@ public sealed partial class ButtonBarViewModel(int number) : ViewModelBase
     internal object? Owner { get; set; }
 
     /// <summary>Saves a dropped button's place: (button, the bar it was dropped on, left, top); set by the session.</summary>
-    internal Action<ButtonBarItemViewModel, ButtonBarViewModel, double, double>? MoveButton { get; set; }
+    internal Action<IBarPlaced, ButtonBarViewModel, double, double>? MoveButton { get; set; }
 
     /// <summary>A button dragged while unlocked was dropped on <paramref name="target"/> at (<paramref name="left"/>, <paramref name="top"/>).</summary>
-    public void RequestMove(ButtonBarItemViewModel item, ButtonBarViewModel target, double left, double top) =>
+    public void RequestMove(IBarPlaced item, ButtonBarViewModel target, double left, double top) =>
         MoveButton?.Invoke(item, target, left, top);
 
     [ObservableProperty]
@@ -98,7 +111,7 @@ public sealed partial class ButtonBarViewModel(int number) : ViewModelBase
     /// <summary>Every button and gauge of the bar, in order.</summary>
     public IEnumerable<object> AllItems => Stacks.Concat(EndStacks).SelectMany(s => s.Items).Concat(Positioned);
 
-    /// <summary>Replaces the bar's buttons and gauges (<see cref="ButtonBarItemViewModel"/>, <see cref="ButtonBarGaugeViewModel"/>).</summary>
+    /// <summary>Replaces the bar's buttons and gauges (<see cref="ButtonBarItemViewModel"/>, <see cref="ButtonBarGaugeViewModel"/>, <see cref="CountdownViewModel"/>).</summary>
     public void SetItems(IEnumerable<object> items)
     {
         var had = HasButtons;
@@ -116,7 +129,7 @@ public sealed partial class ButtonBarViewModel(int number) : ViewModelBase
         }
         foreach (var item in items)
         {
-            if (item is ButtonBarItemViewModel { IsAutoPosition: false } placed)
+            if (item is IBarPlaced { IsAutoPosition: false } placed)
             {
                 Positioned.Add(placed);
                 continue;

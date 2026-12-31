@@ -172,6 +172,31 @@ public sealed class MapperEditingTests : ScriptTestBase
         Assert.Equal("l", Host.Sent[^1]);
     }
 
+    /// <summary>#FINDLIKE is azMUD's own: cMUD's #FIND and its short forms stay the exact search.</summary>
+    [Fact]
+    public void FindLike_LocatesTheMostLikelyRoom_AndLeavesFindAlone()
+    {
+        var map = CreateMap();
+        map.LookCommand = "l";
+        Run("#FINDLIKE");
+        Assert.Equal([MapLookMode.FindLike], map.Looks);
+        Assert.Equal(["l"], Host.Sent);
+        map.Looks.Clear();
+        Run("#FIN;#FIND;#findlike");
+        Assert.Equal([MapLookMode.Find, MapLookMode.Find, MapLookMode.FindLike], map.Looks);
+        map.Looks.Clear();
+        Run("#FINDL"); // no short form of its own
+        Assert.Empty(map.Looks);
+    }
+
+    [Fact]
+    public void FindLike_WithoutAMap_Warns()
+    {
+        Run("#FINDLIKE");
+        Assert.Empty(Host.Sent);
+        Assert.Contains(Host.Errors, e => e.Contains("map", StringComparison.OrdinalIgnoreCase));
+    }
+
     [Fact]
     public void Configure_Look_Tag_NoMap()
     {

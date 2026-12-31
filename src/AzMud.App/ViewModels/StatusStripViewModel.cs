@@ -36,10 +36,22 @@ public sealed class StatusStripViewModel : ViewModelBase
 
     public ObservableCollection<GaugeViewModel> Gauges { get; } = [];
 
+    /// <summary>The countdowns shown here (<c>#COUNTDOWN</c>; the session's, which <see cref="Clear"/> leaves alone).</summary>
+    public ObservableCollection<CountdownViewModel> Countdowns { get; } = [];
+
+    /// <summary>Shows <paramref name="countdowns"/>, in that order.</summary>
+    internal void SetCountdowns(IReadOnlyList<CountdownViewModel> countdowns)
+    {
+        if (Countdowns.SequenceEqual(countdowns)) return; // each start of a countdown comes here
+        Countdowns.Clear();
+        foreach (var countdown in countdowns) Countdowns.Add(countdown);
+        OnPropertyChanged(nameof(HasContent));
+    }
+
     /// <summary>The status window (#STWIN).</summary>
     public StatusWindowViewModel Window { get; } = new();
 
-    public bool HasContent => Items.Count > 0 || Gauges.Count > 0;
+    public bool HasContent => Items.Count > 0 || Gauges.Count > 0 || Countdowns.Count > 0;
 
     /// <summary>Number of refreshes so far (diagnostics, tests).</summary>
     public int RefreshCount { get; private set; }

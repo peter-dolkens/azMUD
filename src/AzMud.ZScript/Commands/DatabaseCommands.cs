@@ -108,9 +108,10 @@ internal static partial class CommandRegistrations
             ShowResults(c, db, view, c.HasValue(2) && c.Expr(2).AsBool());
             return Flow.Normal;
         });
+        Reg("FINDLIKE", c => FindCurrentRoom(c, Core.Mapping.MapLookMode.FindLike));
         Reg("FIND", c =>
         {
-            if (c.Count == 0) return FindCurrentRoom(c);
+            if (c.Count == 0) return FindCurrentRoom(c, Core.Mapping.MapLookMode.Find);
             var (db, view) = Db(c).ResolveView(c.TextValue(1));
             view.QuickFilter = RecordDatabaseModule.FindFilter(db, view, c.Text(0), c.HasValue(2) ? c.Text(2) : null);
             ShowResults(c, db, view, c.HasValue(3) && c.Expr(3).AsBool());
@@ -322,11 +323,12 @@ internal static partial class CommandRegistrations
     /// <summary>
     /// #FIND without arguments (the mapper's Find): sends the MUD's look command; the room text that comes back is
     /// located on the map (vnum, then a unique name and description, then a unique name) and becomes the current room.
+    /// #FINDLIKE (azMUD's own) does the same, and takes the room most like it when none matches.
     /// </summary>
-    private static Flow FindCurrentRoom(CommandContext c)
+    private static Flow FindCurrentRoom(CommandContext c, Core.Mapping.MapLookMode mode)
     {
         if (RequireMap(c) is not { } map) return Flow.Normal;
-        map.ExpectLook(Core.Mapping.MapLookMode.Find);
+        map.ExpectLook(mode);
         c.Engine.SendCommand(map.LookCommand, c.Frame);
         return Flow.Normal;
     }

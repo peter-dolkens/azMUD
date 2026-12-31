@@ -42,14 +42,14 @@ The same report points out zMUD syntax that cMUD and azMUD do not accept. See
 
 ### Errors and warnings
 
-An **error** is a syntax mistake. The rest of the script still runs where it can. A **warning** is something that looks wrong
-but runs.
+An **error** is a syntax mistake. As in cMUD, none of the script runs until you fix it. A **warning** is something that
+looks wrong but runs.
 
 | Message | What it means |
 |---|---|
 | `Missing closing brace '}'` | A `{` was never closed. |
-| `Unknown command #FROBNICATE` | There is no such command. It is never sent to the MUD. |
-| `Unknown function %nosuch` | There is no such function. |
+| `Unknown command #FROBNICATE` | There is no such command. The script does not run, and nothing is sent to the MUD. |
+| `Unknown function %nosuch` | There is no such function. The script does not run. |
 | `#ELSE without a matching #IF` | `#ELSE` or `#ELSEIF` has no `#IF` before it. |
 | `Empty expression` | `( )` with nothing in it. |
 | `'@name = value' is not valid in cMUD (write 'name = value')` | You assigned with an `@`. azMUD runs it anyway. |
@@ -78,14 +78,14 @@ The **Show** list on the left chooses what is recorded. Tick what you need:
 | Category | Shows |
 |---|---|
 | Session text | the text of the session |
-| Debug messages | what scripts write with `#DEBUG` |
-| Watches | the values of `#WATCH` expressions as they change |
-| Errors | script errors |
-| Thread start, end and resume | every script that starts (`command line started`, `trigger "x" started`, `thread 3 "worker" started`), ends, is stopped, suspended or waiting in `#WAIT`, and resumes |
+| #DEBUG messages | what scripts write with `#DEBUG` |
+| #WATCH values | the values of `#WATCH` expressions as they change |
+| Script errors | errors of zScript and Lua scripts |
+| Thread start, Thread end, Thread resume | every script that starts (`command line started`, `trigger "x" started`, `thread 3 "worker" started`), ends, is stopped, suspended or waiting in `#WAIT`, and resumes |
 | Triggers | which triggers matched, with their `%1`... captures |
-| Line changes | `"original" -> "new"`, and gags |
+| Output line changes | `"original" -> "new"`, and gags |
 | ANSI codes | the colour codes of each line, as colour triggers see them |
-| Raw input and output | the bytes sent and received, with telnet commands named |
+| Raw input/output | the bytes sent and received, with telnet commands named |
 | Text sent | what azMUD sent to the MUD |
 | Variable changes | `@hp: 100 -> 95`, and other settings that change |
 | Compiles | when a script is parsed |
@@ -127,7 +127,7 @@ The first two add expressions to the list, and [[#UNWATCH]] removes one. `#WATCH
 
 ### Seeing what the MUD sent
 
-[[#DEBUGFILE]] writes the raw data received and sent to files. Open the Raw input and output category in the debugger first:
+[[#DEBUGFILE]] writes the raw data received and sent to files. Open the Raw input/output category in the debugger first:
 it is often enough. Telnet negotiation is shown by name, for example `telnet: GMCP (201) on, done by the MUD`.
 
 ## Debugging by hand

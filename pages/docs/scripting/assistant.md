@@ -143,13 +143,14 @@ session can have its own.
 
 | Setting | What it does |
 |---|---|
-| Model | Which Claude model to use: Default, or one of the model names Claude Code lists (opus, sonnet and so on), or Other with a model ID. |
+| Model | Which Claude model to use: Default, or one of the model names Claude Code lists (opus, sonnet and so on), or Other. |
+| Other model | The model ID to use when Model is Other. |
 | Effort | How hard Claude thinks: Default, low, medium, high, xhigh or max. More effort is slower. |
 | Language of new settings | zScript (the default) or Lua. zScript keeps new settings consistent with cMUD and your existing packages. Lua may suit a harder script. Changes to an existing setting keep its language unless you ask to convert it. |
 | Let Claude see the scrollback | On by default. Turn it off to keep your output to yourself. |
 | Stop Claude after | Minutes of silence before a stuck Claude is stopped. 3 by default. The time you take to answer Allow or Deny does not count. |
 
-The same settings are available to scripts as `%pref(ClaudeModel)`, `%pref(ClaudeEffort)`, `%pref(ClaudeLanguage)`,
+The same settings are available to scripts as `%pref(ClaudeModel)`, `%pref(ClaudeModelOther)`, `%pref(ClaudeEffort)`, `%pref(ClaudeLanguage)`,
 `%pref(ClaudeScrollback)` and `%pref(ClaudeTimeout)`.
 
 ## Privacy
@@ -160,8 +161,8 @@ Using the assistant sends information to Anthropic, through Claude Code. Read th
 
 - Your messages.
 - Your settings: names, patterns and scripts, when Claude asks for them.
-- Your variables: names and values, when Claude asks. The value of a variable whose name contains `pass`, `pwd`, `secret` or
-  `token` is shown as `(hidden)`.
+- Your variables: names and values, when Claude asks. The value of a variable whose name contains `pass`, `pwd`, `secret`,
+  `token`, `apikey` or `api_key` is shown as `(hidden)`.
 - The session's recent output (at most 1000 lines), when Claude asks, **unless** you turn off *Let Claude see the scrollback*.
 - Anything a probe or an allowed action returns from the MUD.
 

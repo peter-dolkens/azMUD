@@ -1,3 +1,4 @@
+using AzMud.App.Controls;
 using AzMud.App.ViewModels;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -5,7 +6,7 @@ using Avalonia.Input;
 namespace AzMud.App.Views;
 
 /// <summary>The gauges and status items (a dock tool). A click on a gauge with a command runs it.</summary>
-public partial class StatusStripView : UserControl
+public partial class StatusStripView : BarView
 {
     public StatusStripView()
     {

@@ -20,8 +20,10 @@ list is not changed, so assign the result back.
 ## Details
 
 - Returns the list with item `n` replaced.
-- When `n` is one more than the number of items, the item is added at the end.
-- Any other position (0, negative, or further past the end) leaves the list unchanged.
+- When `n` is 0, the item is put in front of the list and nothing is replaced.
+- When `n` is past the end, the item is added at that position, with empty items in between if needed:
+  `%replaceitem("x", 5, {a|b|c})` is `a|b|c||x`.
+- A negative position leaves the list unchanged.
 
 ## Examples
 
