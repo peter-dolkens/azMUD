@@ -46,6 +46,8 @@ A countdown goes on the status bar, beside the [gauges](windows.md), unless you 
 | Over the output, at a left and top in pixels | `#COUNTDOWN Shield 2m {} 0 10 200` |
 | The top of a named window | `#COUNTDOWN Shield 2m {} {Buffs}` |
 
+![Countdowns on button bar 1, on the status bar (one of them paused) and at the top of the Chat window](../images/shots/countdowns.png){ .shot }
+
 In the editor, the same places are under **Show on**. With **Layout › Lock Buttons** off, you can drag a countdown on a
 button bar or over the output to a new place, as you would a button.
 

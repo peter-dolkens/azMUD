@@ -296,6 +296,14 @@ public sealed class DocShotTests
         await Task.Delay(500);
         Save(window, "named-windows.png");
 
+        // Countdowns: on the status bar, on a button bar and at the top of a window.
+        tab.Input.Submit("#COUNTDOWN {Stone Skin} 2m;#COUNTDOWN Bash 30 {} 1;#COUNTDOWN Food 30m {} Chat");
+        tab.Input.Submit("#COUNTDOWN Shield 90;#COUNTDOWN Shield pause");
+        await Task.Delay(2500);
+        Save(window, "countdowns.png");
+        tab.Input.Submit("#UNCOUNTDOWN {Stone Skin};#UNCOUNTDOWN Bash;#UNCOUNTDOWN Food;#UNCOUNTDOWN Shield");
+        await Task.Delay(300);
+
         // The command line: a command with several parts typed in.
         var input = window.ActiveView!.CommandInput;
         input.Text = "kk goblin;#WAIT 2000;get all corpse";
